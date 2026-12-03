@@ -28,23 +28,6 @@ export function PoolControls({
 }: Props) {
 	return (
 		<div className={css.rows}>
-			<div className={css.row} role="radiogroup" aria-label="Pool" data-tour="pools">
-				{pools.map((p) => (
-					<button
-						key={p.id}
-						type="button"
-						role="radio"
-						aria-checked={pool.id === p.id}
-						className={`${css.block} ${pool.id === p.id ? css.on : ""}`}
-						onClick={() => onPoolChange(p)}
-					>
-						<span>{p.label}</span>
-						{p.partner && <span className={css.partner}>by {p.partner}</span>}
-						{!p.deployed && <span className={css.soon}>soon</span>}
-					</button>
-				))}
-			</div>
-
 			<div
 				className={css.row}
 				role="radiogroup"
@@ -63,6 +46,23 @@ export function PoolControls({
 					>
 						{CHAINS[id].name}
 						{!CHAINS[id].deployed && <span className={css.soon}>soon</span>}
+					</button>
+				))}
+			</div>
+
+			<div className={css.row} role="radiogroup" aria-label="Pool" data-tour="pools">
+				{pools.map((p) => (
+					<button
+						key={p.id}
+						type="button"
+						role="radio"
+						aria-checked={pool.id === p.id}
+						className={`${css.block} ${pool.id === p.id ? css.on : ""}`}
+						onClick={() => onPoolChange(p)}
+					>
+						<span>{p.label}</span>
+						{p.partner && <span className={css.partner}>by {p.partner}</span>}
+						{!p.deployed && <span className={css.soon}>soon</span>}
 					</button>
 				))}
 			</div>
