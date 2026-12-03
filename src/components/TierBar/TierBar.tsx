@@ -1,14 +1,12 @@
 import type { TierState } from "../../hooks/useTier.ts";
 import css from "./TierBar.module.css";
 
-const usd = (v: number): string => `$${Math.round(v).toLocaleString("en-US")}`;
-
 function note(state: TierState): string {
 	if (!state.connected) return "Connect a wallet to start";
 	if (state.loading || state.deposited === null) return "Reading your deposits";
-	const { next, toNext } = state.progress;
+	const { next } = state.progress;
 	if (!next) return "Top tier reached";
-	return `${usd(toNext)} to ${next.name}`;
+	return `${Math.floor(state.deposited)}/${next.at} to ${next.name}`;
 }
 
 export const TierBar = ({ state }: { state: TierState }) => {
