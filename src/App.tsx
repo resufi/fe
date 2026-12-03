@@ -138,7 +138,7 @@ export default function App() {
 			</p>
 
 			<div className={css.tier}>
-				<TierBar state={tier} connected={activeAddress !== null} />
+				<TierBar state={tier} />
 			</div>
 
 			{!category && (

@@ -3,23 +3,17 @@ import css from "./TierBar.module.css";
 
 const usd = (v: number): string => `$${Math.round(v).toLocaleString("en-US")}`;
 
-function note(state: TierState, connected: boolean): string {
-	if (!connected) return "Connect a wallet to start";
+function note(state: TierState): string {
+	if (!state.connected) return "Connect a wallet to start";
 	if (state.loading || state.deposited === null) return "Reading your deposits";
 	const { next, toNext } = state.progress;
 	if (!next) return "Top tier reached";
 	return `${usd(toNext)} to ${next.name}`;
 }
 
-export const TierBar = ({
-	state,
-	connected,
-}: {
-	state: TierState;
-	connected: boolean;
-}) => {
+export const TierBar = ({ state }: { state: TierState }) => {
 	const { tier, ratio } = state.progress;
-	const known = connected && !state.loading && state.deposited !== null;
+	const known = state.connected && !state.loading && state.deposited !== null;
 
 	return (
 		<section className={css.wrap} aria-label="Your tier" data-tier>
@@ -28,7 +22,7 @@ export const TierBar = ({
 					<span className={css.caption}>Tier</span>
 					{tier.name}
 				</span>
-				<span className={css.note}>{note(state, connected)}</span>
+				<span className={css.note}>{note(state)}</span>
 			</header>
 
 			<div

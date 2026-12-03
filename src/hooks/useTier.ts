@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { tierAt, type TierProgress } from "../lib/tiers.ts";
 
 export type TierState = {
+	/** Whether there is a wallet to show a tier for. */
+	connected: boolean;
 	/** Deposited value behind the tier, in USD. Null while unknown. */
 	deposited: number | null;
 	progress: TierProgress;
@@ -9,18 +11,17 @@ export type TierState = {
 };
 
 /**
- * Stand-in for the deposited total the protocol will report.
- *
- * Everything below this line is the only fake part of the feature: swap this
- * one function for the real read and the bar starts showing live numbers.
- * Derived from the address so different wallets land on different tiers.
+ * Demo mode: pretend a wallet is connected and has this much deposited.
+ * Set to null to go back to the real wallet.
  */
-function mockDeposited(address: string): number {
-	let hash = 0;
-	for (let i = 0; i < address.length; i++) {
-		hash = (hash * 31 + address.charCodeAt(i)) >>> 0;
-	}
-	return Math.round((hash % 120_000) / 10) * 10;
+const MOCK_DEPOSITED: number | null = 90;
+
+/**
+ * Stand-in for the deposited total the protocol will report: swap this one
+ * function for the real read and the bar starts showing live numbers.
+ */
+async function readDeposited(_address: string): Promise<number> {
+	return 0;
 }
 
 export function useTier(address: string | null): TierState {
@@ -28,7 +29,7 @@ export function useTier(address: string | null): TierState {
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
-		if (!address) {
+		if (MOCK_DEPOSITED !== null || !address) {
 			setDeposited(null);
 			setLoading(false);
 			return;
@@ -36,18 +37,30 @@ export function useTier(address: string | null): TierState {
 
 		let alive = true;
 		setLoading(true);
-
-		const timer = setTimeout(() => {
+		void readDeposited(address).then((value) => {
 			if (!alive) return;
-			setDeposited(mockDeposited(address));
+			setDeposited(value);
 			setLoading(false);
-		}, 400);
+		});
 
 		return () => {
 			alive = false;
-			clearTimeout(timer);
 		};
 	}, [address]);
 
-	return { deposited, progress: tierAt(deposited ?? 0), loading };
+	if (MOCK_DEPOSITED !== null) {
+		return {
+			connected: true,
+			deposited: MOCK_DEPOSITED,
+			progress: tierAt(MOCK_DEPOSITED),
+			loading: false,
+		};
+	}
+
+	return {
+		connected: address !== null,
+		deposited,
+		progress: tierAt(deposited ?? 0),
+		loading,
+	};
 }
