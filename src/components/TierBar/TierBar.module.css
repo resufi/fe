@@ -1,0 +1,67 @@
+.wrap {
+	justify-self: stretch;
+	display: grid;
+	gap: var(--s2);
+	max-width: 420px;
+}
+
+.head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--s3);
+}
+
+.name {
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--s2);
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.caption {
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.note {
+	font-family: var(--mono);
+	font-variant-numeric: tabular-nums;
+	font-size: 12px;
+	color: var(--muted);
+	text-align: right;
+}
+
+.track {
+	position: relative;
+	height: 6px;
+	overflow: hidden;
+	background: var(--raise);
+	border-radius: 999px;
+}
+
+.fill {
+	height: 100%;
+	background: var(--brand);
+	border-radius: 999px;
+	transform-origin: left center;
+	transition: transform 520ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 560px) {
+	.wrap {
+		max-width: none;
+	}
+
+	.name {
+		font-size: 14px;
+	}
+
+	.note {
+		font-size: 11px;
+	}
+}

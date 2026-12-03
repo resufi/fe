@@ -34,6 +34,7 @@ import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
 import { evmChain, EVM_CHAINS } from "./lib/evm.ts";
 import { loadPool, savePool, type Pool } from "./lib/pools.ts";
 import { HeroSkeleton } from "./components/HeroSkeleton/HeroSkeleton.tsx";
+import { useTier } from "./hooks/useTier.ts";
 import css from "./App.module.css";
 
 export default function App() {
@@ -83,10 +84,18 @@ export default function App() {
 		if (inCat[0]) switchPool(inCat[0]);
 	}
 
+	const activeAddress =
+		(chain === "solana"
+			? solana.address
+			: chain in EVM_CHAINS
+				? evm.address
+				: wallet) || null;
+
 	const inCategory = category !== null;
 	// Data is only meaningful once a category is open; the narrow happens here so
 	// the render tree below sees a plain non-null value.
 	const live = inCategory ? data : null;
+	const tier = useTier(activeAddress);
 	const controls = category ? (
 		<PoolControls
 			category={category}
@@ -97,6 +106,8 @@ export default function App() {
 			pool={pool}
 			onPoolChange={switchPool}
 			onBack={closeCategory}
+			tier={tier}
+			connected={activeAddress !== null}
 		/>
 	) : null;
 

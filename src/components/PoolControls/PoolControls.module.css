@@ -1,6 +1,7 @@
 .rows {
 	display: grid;
 	justify-items: start;
+	justify-self: stretch;
 
 	gap: var(--s4);
 }

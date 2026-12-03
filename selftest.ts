@@ -282,5 +282,38 @@ console.log('\nbuild variables');
     );
 }
 
+console.log('deposit tiers');
+{
+    const { tierAt, TIERS } = await import('./src/lib/tiers.ts');
+
+    check('the ladder starts at zero', TIERS[0].at === 0 && TIERS[0].name === 'Novice');
+    check(
+        'thresholds only ever rise',
+        TIERS.every((t, i) => i === 0 || t.at > TIERS[i - 1].at),
+    );
+
+    check('nothing deposited is the first tier', tierAt(0).tier.name === 'Novice');
+    check('a negative value cannot drop below it', tierAt(-5).tier.name === 'Novice');
+    check('a broken number cannot either', tierAt(NaN).tier.name === 'Novice');
+
+    // A threshold belongs to the tier it opens, not to the one below it.
+    for (const t of TIERS) {
+        check(`${t.at} opens ${t.name}`, tierAt(t.at).tier.name === t.name);
+        if (t.at > 0) {
+            check(
+                `${t.at - 1} is still below ${t.name}`,
+                tierAt(t.at - 1).tier.name !== t.name,
+            );
+        }
+    }
+
+    check('progress is clamped to the step', tierAt(5500).ratio === 0.5);
+    check('what is left to the next tier is reported', tierAt(5500).toNext === 4500);
+
+    const top = TIERS[TIERS.length - 1];
+    check('the top tier has nothing above it', tierAt(top.at).next === null);
+    check('and sits at a full bar', tierAt(top.at * 10).ratio === 1);
+}
+
 console.log(failed === 0 ? '\nall checks passed' : `\nfailed: ${failed}`);
 process.exit(failed === 0 ? 0 : 1);
