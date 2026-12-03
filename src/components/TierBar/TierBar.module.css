@@ -46,7 +46,7 @@
 
 .fill {
 	height: 100%;
-	background: var(--brand);
+	background: var(--brand-vivid);
 	border-radius: 999px;
 	transform-origin: left center;
 	transition: transform 520ms cubic-bezier(0.2, 0, 0, 1);
