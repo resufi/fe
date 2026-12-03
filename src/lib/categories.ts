@@ -5,8 +5,6 @@
  * happens to run on: a person looking for stocks should not have to first know
  * that those stocks live on Base. Chain is a filter inside a category, never the
  * front door.
- *
- * Order is deliberate: the safer, more familiar classes first.
  */
 export type CategoryId =
 	| "stable"
@@ -27,13 +25,6 @@ export type Category = {
 };
 
 export const CATEGORIES: Category[] = [
-	{
-		id: "stable",
-		label: "Stable Yield",
-		blurb: "Yield-bearing stablecoins and dollar counters.",
-		senior: "Steady, dollar-denominated.",
-		junior: "Amplified dollar yield.",
-	},
 	{
 		id: "staking",
 		label: "Staking",
@@ -68,6 +59,13 @@ export const CATEGORIES: Category[] = [
 		blurb: "Lending yield from Project Ø (marginfi), tranched.",
 		senior: "Protected from pool losses.",
 		junior: "Lending rate, amplified.",
+	},
+	{
+		id: "stable",
+		label: "Stable Yield",
+		blurb: "Yield-bearing stablecoins and dollar counters.",
+		senior: "Steady, dollar-denominated.",
+		junior: "Amplified dollar yield.",
 	},
 ];
 
