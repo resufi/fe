@@ -1,8 +1,6 @@
 import { CHAINS, type ChainId } from "../../lib/chains.ts";
 import { findCategory, type CategoryId } from "../../lib/categories.ts";
 import type { Pool } from "../../lib/pools.ts";
-import { TierBar } from "../TierBar/TierBar.tsx";
-import type { TierState } from "../../hooks/useTier.ts";
 import css from "./PoolControls.module.css";
 
 type Props = {
@@ -15,8 +13,6 @@ type Props = {
 	pool: Pool;
 	onPoolChange: (p: Pool) => void;
 	onBack: () => void;
-	tier: TierState;
-	connected: boolean;
 };
 
 /**
@@ -34,8 +30,6 @@ export function PoolControls({
 	pool,
 	onPoolChange,
 	onBack,
-	tier,
-	connected,
 }: Props) {
 	const cat = findCategory(category);
 
@@ -47,8 +41,6 @@ export function PoolControls({
 				</button>
 				{cat && <span className={css.crumb}>{cat.label}</span>}
 			</div>
-
-			<TierBar state={tier} connected={connected} />
 
 			<div className={css.row} role="radiogroup" aria-label="Pool" data-tour="pools">
 				{pools.map((p) => (

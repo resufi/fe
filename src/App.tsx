@@ -34,6 +34,7 @@ import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
 import { evmChain, EVM_CHAINS } from "./lib/evm.ts";
 import { loadPool, savePool, type Pool } from "./lib/pools.ts";
 import { HeroSkeleton } from "./components/HeroSkeleton/HeroSkeleton.tsx";
+import { TierBar } from "./components/TierBar/TierBar.tsx";
 import { useTier } from "./hooks/useTier.ts";
 import css from "./App.module.css";
 
@@ -106,8 +107,6 @@ export default function App() {
 			pool={pool}
 			onPoolChange={switchPool}
 			onBack={closeCategory}
-			tier={tier}
-			connected={activeAddress !== null}
 		/>
 	) : null;
 
@@ -137,6 +136,10 @@ export default function App() {
 				ETH, staking tokens and yield-bearing stablecoins. One deposit, your
 				choice of risk.
 			</p>
+
+			<div className={css.tier}>
+				<TierBar state={tier} connected={activeAddress !== null} />
+			</div>
 
 			{!category && (
 				<CategoryGrid active={null} onPick={openCategory} />

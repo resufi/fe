@@ -1,8 +1,7 @@
 import type { TierState } from "../../hooks/useTier.ts";
 import css from "./TierBar.module.css";
 
-const usd = (v: number): string =>
-	`$${Math.round(v).toLocaleString("en-US")}`;
+const usd = (v: number): string => `$${Math.round(v).toLocaleString("en-US")}`;
 
 function note(state: TierState, connected: boolean): string {
 	if (!connected) return "Connect a wallet to start";
@@ -12,13 +11,13 @@ function note(state: TierState, connected: boolean): string {
 	return `${usd(toNext)} to ${next.name}`;
 }
 
-export function TierBar({
+export const TierBar = ({
 	state,
 	connected,
 }: {
 	state: TierState;
 	connected: boolean;
-}) {
+}) => {
 	const { tier, ratio } = state.progress;
 	const known = connected && !state.loading && state.deposited !== null;
 
@@ -47,4 +46,4 @@ export function TierBar({
 			</div>
 		</section>
 	);
-}
+};

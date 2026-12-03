@@ -40,7 +40,7 @@
 	position: relative;
 	height: 6px;
 	overflow: hidden;
-	background: var(--raise);
+	background: var(--line);
 	border-radius: 999px;
 }
 
