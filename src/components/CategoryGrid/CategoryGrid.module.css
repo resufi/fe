@@ -5,7 +5,7 @@
 	gap: 4px;
 	padding: 4px;
 	margin: 0 0 calc(var(--s5) - 11px);
-	background: var(--raise);
+	background: var(--switch-bg);
 	border: 1px solid var(--line);
 	border-radius: 14px;
 }
