@@ -26,30 +26,9 @@ export type Category = {
 
 export const CATEGORIES: Category[] = [
 	{
-		id: "staking",
-		label: "Staking",
-		blurb: "Liquid staking tokens that appreciate on their own.",
-		senior: "Protected from the pool's losses.",
-		junior: "Staking yield plus a fee on top.",
-	},
-	{
 		id: "rwa",
 		label: "RWA",
 		blurb: "Tokenized real-world assets: funds and indices.",
-		senior: "A fixed coupon, deep buffer.",
-		junior: "Leveraged price exposure.",
-	},
-	{
-		id: "stocks",
-		label: "Stocks",
-		blurb: "Tokenized single-name equities.",
-		senior: "A fixed coupon, deep buffer.",
-		junior: "Leveraged price exposure.",
-	},
-	{
-		id: "crypto",
-		label: "Crypto",
-		blurb: "Volatile crypto assets.",
 		senior: "A fixed coupon, deep buffer.",
 		junior: "Leveraged price exposure.",
 	},
@@ -66,6 +45,27 @@ export const CATEGORIES: Category[] = [
 		blurb: "Yield-bearing stablecoins and dollar counters.",
 		senior: "Steady, dollar-denominated.",
 		junior: "Amplified dollar yield.",
+	},
+	{
+		id: "stocks",
+		label: "Stocks",
+		blurb: "Tokenized single-name equities.",
+		senior: "A fixed coupon, deep buffer.",
+		junior: "Leveraged price exposure.",
+	},
+	{
+		id: "staking",
+		label: "Staking",
+		blurb: "Liquid staking tokens that appreciate on their own.",
+		senior: "Protected from the pool's losses.",
+		junior: "Staking yield plus a fee on top.",
+	},
+	{
+		id: "crypto",
+		label: "Crypto",
+		blurb: "Volatile crypto assets.",
+		senior: "A fixed coupon, deep buffer.",
+		junior: "Leveraged price exposure.",
 	},
 ];
 
