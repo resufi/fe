@@ -45,29 +45,27 @@ export function PoolControls({
 				))}
 			</div>
 
-			{chains.length > 1 && (
-				<div
-					className={css.row}
-					role="radiogroup"
-					aria-label="Network"
-					data-tour="chains"
-				>
-					<span className={css.rowLabel}>Network</span>
-					{chains.map((id) => (
-						<button
-							key={id}
-							type="button"
-							role="radio"
-							aria-checked={chain === id}
-							className={`${css.chain} ${chain === id ? css.chainOn : ""}`}
-							onClick={() => onChainChange(id)}
-						>
-							{CHAINS[id].name}
-							{!CHAINS[id].deployed && <span className={css.soon}>soon</span>}
-						</button>
-					))}
-				</div>
-			)}
+			<div
+				className={css.row}
+				role="radiogroup"
+				aria-label="Network"
+				data-tour="chains"
+			>
+				<span className={css.rowLabel}>Network</span>
+				{chains.map((id) => (
+					<button
+						key={id}
+						type="button"
+						role="radio"
+						aria-checked={chain === id}
+						className={`${css.chain} ${chain === id ? css.chainOn : ""}`}
+						onClick={() => onChainChange(id)}
+					>
+						{CHAINS[id].name}
+						{!CHAINS[id].deployed && <span className={css.soon}>soon</span>}
+					</button>
+				))}
+			</div>
 		</div>
 	);
 }

@@ -53,6 +53,10 @@
 	gap: var(--s3);
 }
 
+.content {
+	overflow-anchor: none;
+}
+
 .tier {
 	margin-bottom: var(--s6);
 }

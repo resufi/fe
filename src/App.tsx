@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
@@ -36,7 +36,16 @@ import { loadPool, savePool, type Pool } from "./lib/pools.ts";
 import { HeroSkeleton } from "./components/HeroSkeleton/HeroSkeleton.tsx";
 import { TierBar } from "./components/TierBar/TierBar.tsx";
 import { useTier } from "./hooks/useTier.ts";
+import { useHeightHold } from "./hooks/useHeightHold.ts";
 import css from "./App.module.css";
+
+function connectPrompt(chain: ChainId, network: string): string {
+	if (chain in EVM_CHAINS)
+		return "Connect an EVM wallet to deposit. Pool state above is live on-chain.";
+	if (chain === "solana")
+		return `Connect a Solana wallet to deposit. Pool state above is live from ${network}.`;
+	return "Pick a tranche, then connect a wallet to deposit.";
+}
 
 export default function App() {
 	const [pool, setPoolState] = useState<Pool>(() => {
@@ -49,6 +58,7 @@ export default function App() {
 		() => loadCategory() ?? pool.category,
 	);
 	const solana = useSolanaWallet();
+	const held = useHeightHold();
 
 	const evm = useEvmWallet(EVM_CHAINS[pool.chain] ?? evmChain("hyperevm"));
 	const { data, error, loading, refresh, network } = useProtocol(
@@ -68,6 +78,7 @@ export default function App() {
 
 	function pickCategory(id: CategoryId) {
 		if (id === category) return;
+		held.hold();
 		setCategoryState(id);
 		saveCategory(id);
 		const next = poolsOfCategory(id)[0];
@@ -91,6 +102,23 @@ export default function App() {
 				: wallet) || null;
 
 	const live = data;
+	const emptyByPool = useRef(new Map<string, boolean>());
+	if (live) {
+		emptyByPool.current.set(
+			pool.id,
+			live.tranches.every((t) => t.totalAssets === 0n),
+		);
+	}
+	const sideConnected =
+		chain in EVM_CHAINS
+			? Boolean(evm.address)
+			: chain === "solana"
+				? Boolean(solana.address)
+				: Boolean(wallet);
+	const sideHasTabs =
+		chain in EVM_CHAINS && (chainHasBaskets(chain) || chainHasIndexes(chain));
+	const sidePrompt =
+		sideConnected || sideHasTabs ? undefined : connectPrompt(chain, network);
 	const tier = useTier(activeAddress);
 	const controls = (
 		<PoolControls
@@ -136,115 +164,119 @@ export default function App() {
 
 			<CategoryGrid active={category} onPick={pickCategory} />
 
-			{!CHAINS[chain].deployed ? (
-				<div className={css.stateBlock}>
-					{controls}
-					<ChainNotReady chain={chain} />
-				</div>
-			) : !pool.deployed ? (
-				<div className={css.stateBlock}>
-					{controls}
-					<NotDeployed pool={pool} />
-				</div>
-			) : !live ? (
-				<div className={css.stateBlock}>
-					{controls}
-					{error ? (
-						<p className={css.state}>
-							{error}{" "}
-							<button className={css.linkish} onClick={() => void refresh()}>
-								Retry
-							</button>
-						</p>
-					) : (
-						<HeroSkeleton />
-					)}
-				</div>
-			) : (
-				<>
-					{(error || (chain === "ton" && !hasApiKey)) && (
-						<p className={`${css.state} small`}>
-							{error
-								? "Data may be stale."
-								: "Public node is rate-limited, so reads are slow. A toncenter API key removes the limit."}{" "}
-							<button className={css.linkish} onClick={() => void refresh()}>
-								Refresh
-							</button>
-						</p>
-					)}
-
-					<div className={css.hero}>
-						<Waterfall
-							tranches={live.tranches}
-							headroom={live.headroom}
-							mandate={pool.mandate}
-							rate={live.rate}
-							asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-							decimals={pool.decimals}
-							kind={pool.kind}
-							priceFeed={pool.priceFeed}
+			<div ref={held.outer} className={css.content}>
+				<div ref={held.inner}>
+					{!CHAINS[chain].deployed ? (
+						<div className={css.stateBlock}>
+							{controls}
+							<ChainNotReady chain={chain} />
+						</div>
+					) : !pool.deployed ? (
+						<div className={css.stateBlock}>
+							{controls}
+							<NotDeployed pool={pool} />
+						</div>
+					) : !live && error ? (
+						<div className={css.stateBlock}>
+							{controls}
+							<p className={css.state}>
+								{error}{" "}
+								<button className={css.linkish} onClick={() => void refresh()}>
+									Retry
+								</button>
+							</p>
+						</div>
+					) : !live ? (
+						<HeroSkeleton
 							controls={controls}
-							selected={selected}
-							onSelect={setSelected}
+							prompt={sidePrompt}
+							kind={pool.kind}
+							empty={emptyByPool.current.get(pool.id) ?? pool.kind === "coupon"}
+							asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+							priceFeed={pool.priceFeed}
 						/>
-
-						<div className={css.side}>
-							{chain in EVM_CHAINS ? (
-								<EvmActions
-									chain={chain}
-									data={live}
+					) : (
+						<>
+							<div className={css.hero}>
+								<Waterfall
+									tranches={live.tranches}
+									headroom={live.headroom}
+									mandate={pool.mandate}
+									rate={live.rate}
+									asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+									decimals={pool.decimals}
+									kind={pool.kind}
+									priceFeed={pool.priceFeed}
+									controls={controls}
 									selected={selected}
-									pool={pool}
-									evm={evm}
-									onDone={() => void refresh()}
+									onSelect={setSelected}
 								/>
-							) : chain === "solana" ? (
-								solana.address ? (
-									<SolanaPanel
-										data={live}
-										trancheId={selected}
-										asset={pool.asset}
-										wallet={solana}
-										onDone={() => void refresh()}
-									/>
-								) : (
-									<p className="muted state">
-										Connect a Solana wallet to deposit. Pool state above is live
-										from {network}.
-									</p>
-								)
-							) : wallet ? (
-								<>
-									<DepositPanel
-										data={live}
-										trancheId={selected}
-										pool={pool}
-										onDone={() => void refresh()}
-									/>
-									<PositionsPanel
-										data={live}
-										withdrawDelay={live.vault.withdrawDelay}
-										asset={pool.asset}
-										unit={pool.unit}
-										decimals={pool.decimals}
-										onDone={() => void refresh()}
-									/>
-								</>
-							) : (
-								<p className={css.state}>
-									Pick a tranche, then connect a wallet to deposit.
+
+								<div className={css.side}>
+									{chain in EVM_CHAINS ? (
+										<EvmActions
+											chain={chain}
+											data={live}
+											selected={selected}
+											pool={pool}
+											evm={evm}
+											onDone={() => void refresh()}
+										/>
+									) : chain === "solana" ? (
+										solana.address ? (
+											<SolanaPanel
+												data={live}
+												trancheId={selected}
+												asset={pool.asset}
+												wallet={solana}
+												onDone={() => void refresh()}
+											/>
+										) : (
+											<p className={css.state}>{connectPrompt(chain, network)}</p>
+										)
+									) : wallet ? (
+										<>
+											<DepositPanel
+												data={live}
+												trancheId={selected}
+												pool={pool}
+												onDone={() => void refresh()}
+											/>
+											<PositionsPanel
+												data={live}
+												withdrawDelay={live.vault.withdrawDelay}
+												asset={pool.asset}
+												unit={pool.unit}
+												decimals={pool.decimals}
+												onDone={() => void refresh()}
+											/>
+										</>
+									) : (
+										<p className={css.state}>{connectPrompt(chain, network)}</p>
+									)}
+								</div>
+							</div>
+
+							{(error || (chain === "ton" && !hasApiKey)) && (
+								<p className={`${css.state} small`}>
+									{error
+										? "Data may be stale."
+										: "Public node is rate-limited, so reads are slow. A toncenter API key removes the limit."}{" "}
+									<button className={css.linkish} onClick={() => void refresh()}>
+										Refresh
+									</button>
 								</p>
 							)}
-						</div>
-					</div>
 
-					<PointsPanel
-						address={chain === "solana" ? solana.address : evm.address}
-					/>
+							<PointsPanel
+								address={chain === "solana" ? solana.address : evm.address}
+							/>
 
-					<Details vault={live.vault} pool={pool} loading={loading} />
-				</>
-			)}
+							<Details vault={live.vault} pool={pool} loading={loading} />
+						</>
+					)}
+				</div>
+			</div>
 		</div>
 	);
 }
@@ -273,9 +305,7 @@ function EvmActions({
 			onDone={onDone}
 		/>
 	) : (
-		<p className="muted state">
-			Connect an EVM wallet to deposit. Pool state above is live on-chain.
-		</p>
+		<p className={css.state}>{connectPrompt(chain, "")}</p>
 	);
 
 	const tabs = [

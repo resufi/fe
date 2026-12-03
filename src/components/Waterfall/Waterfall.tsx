@@ -49,7 +49,7 @@ function rateLabel(
 	return "highest yield";
 }
 
-function rateCaption(id: number, kind: PoolKind): string {
+export function rateCaption(id: number, kind: PoolKind): string {
 	if (kind === "coupon")
 		return id === 0 ? "price leverage" : "fixed · per year";
 	if (id === 2) return "protection fee · yr";

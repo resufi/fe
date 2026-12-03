@@ -104,6 +104,12 @@ export function useProtocol(
     const addr = addrOf(pool);
     const wallet = useTonAddress();
     const [data, setData] = useState<ProtocolData | null>(null);
+    const [dataPool, setDataPool] = useState(pool);
+    const switched = dataPool !== pool;
+    if (switched) {
+        setDataPool(pool);
+        setData(null);
+    }
     const [error, setError] = useState<string | null>(null);
 
     const [paused, setPaused] = useState<string | null>(null);
@@ -277,10 +283,6 @@ export function useProtocol(
     }, [wallet, pool, solanaAddress, evmAddress]);
 
     useEffect(() => {
-        setData(null);
-    }, [pool]);
-
-    useEffect(() => {
         let stopped = false;
         let timer: ReturnType<typeof setTimeout>;
 
@@ -297,7 +299,7 @@ export function useProtocol(
     }, [refresh]);
 
     return {
-        data,
+        data: switched ? null : data,
         error,
         paused,
         loading,
