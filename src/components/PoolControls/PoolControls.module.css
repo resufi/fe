@@ -2,7 +2,7 @@
 	display: grid;
 	justify-items: start;
 
-	gap: var(--s4);
+	gap: var(--s5);
 }
 
 .row {

@@ -4,7 +4,7 @@
 	grid-template-columns: repeat(6, 1fr);
 	gap: 4px;
 	padding: 4px;
-	margin: 0 0 var(--s6);
+	margin: 0 0 calc(var(--s5) - 11px);
 	background: var(--raise);
 	border: 1px solid var(--line);
 	border-radius: 14px;
