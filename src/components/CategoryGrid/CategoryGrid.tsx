@@ -3,7 +3,7 @@ import { CATEGORIES } from "../../lib/categories.ts";
 import css from "./CategoryGrid.module.css";
 
 type Props = {
-	active: CategoryId | null;
+	active: CategoryId;
 	onPick: (id: CategoryId) => void;
 };
 
@@ -15,22 +15,22 @@ type Props = {
  */
 export function CategoryGrid({ active, onPick }: Props) {
 	return (
-		<div className={css.grid} role="list" data-tour="categories">
+		<div
+			className={css.grid}
+			role="radiogroup"
+			aria-label="Asset type"
+			data-tour="categories"
+		>
 			{CATEGORIES.map((c) => (
 				<button
 					key={c.id}
 					type="button"
-					role="listitem"
+					role="radio"
 					className={`${css.card} ${active === c.id ? css.on : ""}`}
-					aria-pressed={active === c.id}
+					aria-checked={active === c.id}
 					onClick={() => onPick(c.id)}
 				>
-					<span className={css.label}>{c.label}</span>
-					<span className={css.blurb}>{c.blurb}</span>
-					<span className={css.risk}>
-						<span>{c.senior}</span>
-						<span>{c.junior}</span>
-					</span>
+					{c.label}
 				</button>
 			))}
 		</div>

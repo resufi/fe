@@ -39,13 +39,15 @@ import { useTier } from "./hooks/useTier.ts";
 import css from "./App.module.css";
 
 export default function App() {
-	const [category, setCategoryState] = useState<CategoryId | null>(loadCategory);
 	const [pool, setPoolState] = useState<Pool>(() => {
 		// A remembered category decides the starting pool: coming back to the app
 		// must land where the person left, not on the first pool overall.
 		const saved = loadCategory();
 		return (saved ? poolsOfCategory(saved)[0] : undefined) ?? loadPool();
 	});
+	const [category, setCategoryState] = useState<CategoryId>(
+		() => loadCategory() ?? pool.category,
+	);
 	const solana = useSolanaWallet();
 
 	const evm = useEvmWallet(EVM_CHAINS[pool.chain] ?? evmChain("hyperevm"));
@@ -64,22 +66,18 @@ export default function App() {
 		saveChain(p.chain);
 	}
 
-	function openCategory(id: CategoryId) {
+	function pickCategory(id: CategoryId) {
+		if (id === category) return;
 		setCategoryState(id);
 		saveCategory(id);
 		const next = poolsOfCategory(id)[0];
 		if (next) switchPool(next);
 	}
 
-	function closeCategory() {
-		setCategoryState(null);
-		saveCategory(null);
-	}
-
 	function switchChain(id: ChainId) {
 		// Stay inside the category: switching chain must not jump to another
 		// asset class.
-		const inCat = poolsOfCategory(category ?? pool.category).filter(
+		const inCat = poolsOfCategory(category).filter(
 			(p) => p.chain === id,
 		);
 		if (inCat[0]) switchPool(inCat[0]);
@@ -92,23 +90,18 @@ export default function App() {
 				? evm.address
 				: wallet) || null;
 
-	const inCategory = category !== null;
-	// Data is only meaningful once a category is open; the narrow happens here so
-	// the render tree below sees a plain non-null value.
-	const live = inCategory ? data : null;
+	const live = data;
 	const tier = useTier(activeAddress);
-	const controls = category ? (
+	const controls = (
 		<PoolControls
-			category={category}
 			chains={[...new Set(poolsOfCategory(category).map((p) => p.chain))]}
 			chain={chain}
 			onChainChange={switchChain}
 			pools={poolsOfCategory(category)}
 			pool={pool}
 			onPoolChange={switchPool}
-			onBack={closeCategory}
 		/>
-	) : null;
+	);
 
 	return (
 		<div className={css.page}>
@@ -141,21 +134,19 @@ export default function App() {
 				<TierBar state={tier} />
 			</div>
 
-			{!category && (
-				<CategoryGrid active={null} onPick={openCategory} />
-			)}
+			<CategoryGrid active={category} onPick={pickCategory} />
 
-			{inCategory && !CHAINS[chain].deployed ? (
+			{!CHAINS[chain].deployed ? (
 				<div className={css.stateBlock}>
 					{controls}
 					<ChainNotReady chain={chain} />
 				</div>
-			) : inCategory && !pool.deployed ? (
+			) : !pool.deployed ? (
 				<div className={css.stateBlock}>
 					{controls}
 					<NotDeployed pool={pool} />
 				</div>
-			) : inCategory && !live ? (
+			) : !live ? (
 				<div className={css.stateBlock}>
 					{controls}
 					{error ? (
@@ -169,7 +160,7 @@ export default function App() {
 						<HeroSkeleton />
 					)}
 				</div>
-			) : inCategory && live ? (
+			) : (
 				<>
 					{(error || (chain === "ton" && !hasApiKey)) && (
 						<p className={`${css.state} small`}>
@@ -253,7 +244,7 @@ export default function App() {
 
 					<Details vault={live.vault} pool={pool} loading={loading} />
 				</>
-			) : null}
+			)}
 		</div>
 	);
 }
