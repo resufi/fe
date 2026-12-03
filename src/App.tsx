@@ -119,7 +119,7 @@ export default function App() {
 			chains={[...new Set(poolsOfCategory(category).map((p) => p.chain))]}
 			chain={chain}
 			onChainChange={switchChain}
-			pools={poolsOfCategory(category)}
+			pools={poolsOfCategory(category).filter((p) => p.chain === chain)}
 			pool={pool}
 			onPoolChange={switchPool}
 		/>
