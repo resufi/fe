@@ -33,7 +33,11 @@ import { poolsOfCategory } from "./lib/pools.ts";
 import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
 import { evmChain, EVM_CHAINS } from "./lib/evm.ts";
 import { loadPool, savePool, type Pool } from "./lib/pools.ts";
-import { HeroSkeleton } from "./components/HeroSkeleton/HeroSkeleton.tsx";
+import {
+	DetailsSkeleton,
+	FormSkeleton,
+	HeroSkeleton,
+} from "./components/HeroSkeleton/HeroSkeleton.tsx";
 import { TierBar } from "./components/TierBar/TierBar.tsx";
 import { useTier } from "./hooks/useTier.ts";
 import { useHeightHold } from "./hooks/useHeightHold.ts";
@@ -109,16 +113,6 @@ export default function App() {
 			live.tranches.every((t) => t.totalAssets === 0n),
 		);
 	}
-	const sideConnected =
-		chain in EVM_CHAINS
-			? Boolean(evm.address)
-			: chain === "solana"
-				? Boolean(solana.address)
-				: Boolean(wallet);
-	const sideHasTabs =
-		chain in EVM_CHAINS && (chainHasBaskets(chain) || chainHasIndexes(chain));
-	const sidePrompt =
-		sideConnected || sideHasTabs ? undefined : connectPrompt(chain, network);
 	const tier = useTier(activeAddress);
 	const controls = (
 		<PoolControls
@@ -186,31 +180,32 @@ export default function App() {
 								</button>
 							</p>
 						</div>
-					) : !live ? (
-						<HeroSkeleton
-							controls={controls}
-							prompt={sidePrompt}
-							kind={pool.kind}
-							empty={emptyByPool.current.get(pool.id) ?? pool.kind === "coupon"}
-							asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-							priceFeed={pool.priceFeed}
-						/>
 					) : (
 						<>
 							<div className={css.hero}>
-								<Waterfall
-									tranches={live.tranches}
-									headroom={live.headroom}
-									mandate={pool.mandate}
-									rate={live.rate}
-									asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-									decimals={pool.decimals}
-									kind={pool.kind}
-									priceFeed={pool.priceFeed}
-									controls={controls}
-									selected={selected}
-									onSelect={setSelected}
-								/>
+								{live ? (
+									<Waterfall
+										tranches={live.tranches}
+										headroom={live.headroom}
+										mandate={pool.mandate}
+										rate={live.rate}
+										asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+										decimals={pool.decimals}
+										kind={pool.kind}
+										priceFeed={pool.priceFeed}
+										controls={controls}
+										selected={selected}
+										onSelect={setSelected}
+									/>
+								) : (
+									<HeroSkeleton
+										controls={controls}
+										kind={pool.kind}
+										empty={emptyByPool.current.get(pool.id) ?? pool.kind === "coupon"}
+										asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+										priceFeed={pool.priceFeed}
+									/>
+								)}
 
 								<div className={css.side}>
 									{chain in EVM_CHAINS ? (
@@ -223,7 +218,9 @@ export default function App() {
 											onDone={() => void refresh()}
 										/>
 									) : chain === "solana" ? (
-										solana.address ? (
+										!solana.address ? (
+											<p className={css.state}>{connectPrompt(chain, network)}</p>
+										) : live ? (
 											<SolanaPanel
 												data={live}
 												trancheId={selected}
@@ -232,9 +229,11 @@ export default function App() {
 												onDone={() => void refresh()}
 											/>
 										) : (
-											<p className={css.state}>{connectPrompt(chain, network)}</p>
+											<FormSkeleton />
 										)
-									) : wallet ? (
+									) : !wallet ? (
+										<p className={css.state}>{connectPrompt(chain, network)}</p>
+									) : live ? (
 										<>
 											<DepositPanel
 												data={live}
@@ -252,12 +251,12 @@ export default function App() {
 											/>
 										</>
 									) : (
-										<p className={css.state}>{connectPrompt(chain, network)}</p>
+										<FormSkeleton />
 									)}
 								</div>
 							</div>
 
-							{(error || (chain === "ton" && !hasApiKey)) && (
+							{live && (error || (chain === "ton" && !hasApiKey)) && (
 								<p className={`${css.state} small`}>
 									{error
 										? "Data may be stale."
@@ -272,7 +271,11 @@ export default function App() {
 								address={chain === "solana" ? solana.address : evm.address}
 							/>
 
-							<Details vault={live.vault} pool={pool} loading={loading} />
+							{live ? (
+								<Details vault={live.vault} pool={pool} loading={loading} />
+							) : (
+								<DetailsSkeleton />
+							)}
 						</>
 					)}
 				</div>
@@ -290,13 +293,15 @@ function EvmActions({
 	onDone,
 }: {
 	chain: ChainId;
-	data: ProtocolData;
+	data: ProtocolData | null;
 	selected: number;
 	pool: Pool;
 	evm: EvmWallet;
 	onDone: () => void;
 }) {
-	const tier = evm.address ? (
+	const tier = !evm.address ? (
+		<p className={css.state}>{connectPrompt(chain, "")}</p>
+	) : data ? (
 		<EvmPanel
 			data={data}
 			trancheId={selected}
@@ -305,7 +310,7 @@ function EvmActions({
 			onDone={onDone}
 		/>
 	) : (
-		<p className={css.state}>{connectPrompt(chain, "")}</p>
+		<FormSkeleton />
 	);
 
 	const tabs = [

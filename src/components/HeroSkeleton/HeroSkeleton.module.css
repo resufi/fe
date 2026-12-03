@@ -1,28 +1,9 @@
 .line,
 .input,
 .button,
-.ghost {
+.ghost,
+.block {
 	animation: pulse 1.4s ease-in-out infinite;
-}
-
-.hero {
-	display: grid;
-	grid-template-columns: 1fr 320px;
-	gap: var(--s7);
-	align-items: start;
-}
-
-@media (max-width: 900px) {
-	.hero {
-		grid-template-columns: 1fr;
-		gap: var(--s6);
-	}
-}
-
-@media (max-width: 560px) {
-	.hero {
-		gap: var(--s5);
-	}
 }
 
 .ghost {
@@ -33,9 +14,13 @@
 	box-decoration-break: clone;
 }
 
-.side {
-	display: grid;
-	gap: var(--s6);
+.hidden {
+	color: transparent;
+}
+
+.block.block {
+	background: var(--raise);
+	cursor: default;
 }
 
 .panel {
@@ -59,10 +44,6 @@
 	height: 47px;
 	background: var(--raise);
 	border-radius: var(--radius);
-}
-
-.prompt {
-	padding: var(--s5) 0;
 }
 
 .details {
