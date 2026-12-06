@@ -26,7 +26,10 @@ export const solanaDeployed = Boolean(solanaDeployment.vault);
 
 const RPC: Record<string, string> = {
 	devnet: "https://api.devnet.solana.com",
-	mainnet: "https://api.mainnet-beta.solana.com",
+	// The official mainnet endpoint answers 403 to requests carrying an
+	// `Origin` header (i.e. every browser request), so the pool would spin
+	// forever. publicnode allows CORS and serves the same chain.
+	mainnet: "https://solana-rpc.publicnode.com",
 };
 
 const endpoint = () => {
@@ -86,8 +89,14 @@ function reader(buf: Uint8Array) {
 	};
 }
 
-export async function readSolanaVault(): Promise<SolanaVaultState> {
-	const vault = solanaDeployment.vault;
+/**
+ * Read a pool's state. The vault address is passed in, not taken from the
+ * global artifact: Solana has several pools (JitoSOL, the P0 USDC vault) and a
+ * fixed address here made every pool after the first read the wrong account —
+ * or, when that one was undeployed, show the wrong numbers silently.
+ */
+export async function readSolanaVault(vaultAddress: string): Promise<SolanaVaultState> {
+	const vault = vaultAddress;
 	if (!vault) throw new Error("Solana vault is not deployed");
 
 	const res = await rpc<{ value: { data: [string, string] } | null }>(

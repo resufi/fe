@@ -4,7 +4,7 @@ import { useTonAddress } from '@tonconnect/ui-react';
 import { addrOf, TRANCHES } from '../lib/config';
 import type { Pool } from '../lib/pools';
 import type { ChainId } from '../lib/chains';
-import { readSolanaVault, readSolanaWallet, solanaDeployed } from '../lib/solana';
+import { readSolanaVault, readSolanaWallet } from '../lib/solana';
 import { readVault as readEvmVault, readWallet as readEvmWallet, EVM_CHAINS, type EvmPoolContracts, type EvmVaultState } from '../lib/evm';
 
 function hoursUntilUsMarketOpen(): number {
@@ -121,8 +121,8 @@ export function useProtocol(
         setPaused(null);
         try {
             if (chain === "solana") {
-                if (!solanaDeployed) return;
-                const v = await readSolanaVault();
+                if (!pool.vault) return;
+                const v = await readSolanaVault(pool.vault);
                 const tranches = v.tranches.map((t) => ({
                     totalAssets: t.totalAssets,
                     totalShares: t.totalShares,

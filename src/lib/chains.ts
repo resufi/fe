@@ -16,6 +16,8 @@ export type ChainInfo = {
 };
 
 import solanaDevnet from "../deployments/solana-devnet.json" with { type: "json" };
+import solanaP0Mainnet from "../deployments/solana-p0-mainnet.json" with { type: "json" };
+import solanaP0Devnet from "../deployments/solana-p0-devnet.json" with { type: "json" };
 import { env } from "./env.ts";
 
 const SOLANA_NETWORK = (env("VITE_SOLANA_NETWORK") ?? "devnet") as
@@ -29,6 +31,15 @@ const solana = (SOLANA_NETWORK === "mainnet"
 	mandate: Mandate;
 };
 
+/**
+ * The chain is live if *any* of its pools is: the JitoSOL vault and the P0 USDC
+ * vault are separate deployments, and a second one coming online must not leave
+ * the chain marked as "not live".
+ */
+const p0 = (SOLANA_NETWORK === "mainnet"
+	? solanaP0Mainnet
+	: solanaP0Devnet) as unknown as { vault: string | null };
+
 export const CHAINS: Record<ChainId, ChainInfo> = {
 	solana: {
 		id: "solana",
@@ -36,7 +47,7 @@ export const CHAINS: Record<ChainId, ChainInfo> = {
 
 		asset: SOLANA_NETWORK === "mainnet" ? "JitoSOL" : "devSOL",
 		unit: "SOL",
-		deployed: Boolean(solana.programId),
+		deployed: Boolean(solana.programId || p0.vault),
 		mandate: solana.mandate,
 	},
 	arbitrum: {
