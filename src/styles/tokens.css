@@ -16,6 +16,8 @@
 
 	--brand: #a684ff;
 	--brand-fg: #12100e;
+	--brand-vivid: #8a5bff;
+	--switch-bg: #f6f0e6;
 
 	--tour-overlay: rgb(28 26 23 / 62%);
 
@@ -62,6 +64,8 @@
 
 		--brand: #a684ff;
 		--brand-fg: #15140f;
+		--brand-vivid: #9b72ff;
+		--switch-bg: var(--raise);
 
 		--tour-overlay: rgb(10 9 8 / 72%);
 
@@ -94,6 +98,8 @@
 
 	--brand: #a684ff;
 	--brand-fg: #15140f;
+	--brand-vivid: #9b72ff;
+	--switch-bg: var(--raise);
 
 	--tour-overlay: rgb(10 9 8 / 72%);
 

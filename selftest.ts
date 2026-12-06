@@ -192,6 +192,21 @@ console.log('\npool registry');
     check('every chain has at least one pool', poolsOfChain('ton').length > 0 && poolsOfChain('solana').length > 0);
     check('a forgotten pool choice doesn\'t crash the app', findPool('no-such') === undefined);
 
+    // Navigation is by asset type, so every pool must carry one and every
+    // category must be reachable. A pool with a typo'd category would simply
+    // vanish from the app.
+    const { CATEGORIES, findCategory } = await import('./src/lib/categories.ts');
+    check('every pool has a known category', POOLS.every((p) => Boolean(findCategory(p.category))));
+    check('category ids are unique', new Set(CATEGORIES.map((c) => c.id)).size === CATEGORIES.length);
+    // Some categories are network-specific (a stable pool exists only on TON
+    // mainnet), so an empty one is allowed — but it must be marked, or the card
+    // leads nowhere.
+    const empty = CATEGORIES.filter((c) => !POOLS.some((p) => p.category === c.id));
+    check('empty categories are the known ones', empty.every((c) => c.id === 'stable'));
+    check('a P0 pool is filed under project0', POOLS.filter((p) => p.partner === 'Project Ø').every(
+        (p) => p.category === 'project0',
+    ));
+
     // Economics differ per chain, and it's not cosmetic: in "fee" senior PAYS
     // for protection, in "coupon" it EARNS a fixed rate. The sign is
     // opposite, and swapping one for the other would show an expense as
@@ -265,6 +280,39 @@ console.log('\nbuild variables');
         'a real value is returned as-is',
         env('RESU_TEST_VALUE') === 'https://toncenter.com/api/v2/jsonRPC',
     );
+}
+
+console.log('deposit tiers');
+{
+    const { tierAt, TIERS } = await import('./src/lib/tiers.ts');
+
+    check('the ladder starts at zero', TIERS[0].at === 0 && TIERS[0].name === 'Novice');
+    check(
+        'thresholds only ever rise',
+        TIERS.every((t, i) => i === 0 || t.at > TIERS[i - 1].at),
+    );
+
+    check('nothing deposited is the first tier', tierAt(0).tier.name === 'Novice');
+    check('a negative value cannot drop below it', tierAt(-5).tier.name === 'Novice');
+    check('a broken number cannot either', tierAt(NaN).tier.name === 'Novice');
+
+    // A threshold belongs to the tier it opens, not to the one below it.
+    for (const t of TIERS) {
+        check(`${t.at} opens ${t.name}`, tierAt(t.at).tier.name === t.name);
+        if (t.at > 0) {
+            check(
+                `${t.at - 1} is still below ${t.name}`,
+                tierAt(t.at - 1).tier.name !== t.name,
+            );
+        }
+    }
+
+    check('progress is clamped to the step', tierAt(5500).ratio === 0.5);
+    check('what is left to the next tier is reported', tierAt(5500).toNext === 4500);
+
+    const top = TIERS[TIERS.length - 1];
+    check('the top tier has nothing above it', tierAt(top.at).next === null);
+    check('and sits at a full bar', tierAt(top.at * 10).ratio === 1);
 }
 
 console.log(failed === 0 ? '\nall checks passed' : `\nfailed: ${failed}`);

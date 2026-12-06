@@ -4,7 +4,7 @@ import { useTonAddress } from '@tonconnect/ui-react';
 import { addrOf, TRANCHES } from '../lib/config';
 import type { Pool } from '../lib/pools';
 import type { ChainId } from '../lib/chains';
-import { readSolanaVault, readSolanaWallet, solanaDeployed } from '../lib/solana';
+import { readSolanaVault, readSolanaWallet } from '../lib/solana';
 import { readVault as readEvmVault, readWallet as readEvmWallet, EVM_CHAINS, type EvmPoolContracts, type EvmVaultState } from '../lib/evm';
 
 function hoursUntilUsMarketOpen(): number {
@@ -104,6 +104,12 @@ export function useProtocol(
     const addr = addrOf(pool);
     const wallet = useTonAddress();
     const [data, setData] = useState<ProtocolData | null>(null);
+    const [dataPool, setDataPool] = useState(pool);
+    const switched = dataPool !== pool;
+    if (switched) {
+        setDataPool(pool);
+        setData(null);
+    }
     const [error, setError] = useState<string | null>(null);
 
     const [paused, setPaused] = useState<string | null>(null);
@@ -115,8 +121,8 @@ export function useProtocol(
         setPaused(null);
         try {
             if (chain === "solana") {
-                if (!solanaDeployed) return;
-                const v = await readSolanaVault();
+                if (!pool.vault) return;
+                const v = await readSolanaVault(pool.vault);
                 const tranches = v.tranches.map((t) => ({
                     totalAssets: t.totalAssets,
                     totalShares: t.totalShares,
@@ -277,10 +283,6 @@ export function useProtocol(
     }, [wallet, pool, solanaAddress, evmAddress]);
 
     useEffect(() => {
-        setData(null);
-    }, [pool]);
-
-    useEffect(() => {
         let stopped = false;
         let timer: ReturnType<typeof setTimeout>;
 
@@ -297,7 +299,7 @@ export function useProtocol(
     }, [refresh]);
 
     return {
-        data,
+        data: switched ? null : data,
         error,
         paused,
         loading,
