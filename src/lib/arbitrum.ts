@@ -3,13 +3,13 @@ import type { EvmPoolContracts } from "./evm.ts";
 
 export const CONTRACTS: EvmPoolContracts = {
 	chain: "arbitrum",
-	vault: "0x8a8CB825f4CCd2e93604e828f62C3ce3f5C8F464",
+	vault: "0xE078943a7C021b5d9ADCD94F2bC3A52C8fa26FE6",
 
 	asset: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
 	trancheTokens: [
-		"0xb996a0D4Fe810f6Fc863533b49B4581fC5348B49", // jrETH
-		"0xb555F9D5eF631868cF070Fe3466765E26502693A", // mlETH
-		"0xb445c52873e0dd11fa9a0571A8Ba2aE96FDf17b7", // srETH
+		"0xB5bb6A23096566c00652CBb3b8Ab8683Bfe3cBbe", // jrETH
+		"0xbb62765f8f3cB9bd06a12636aF2cF7B7BF02350f", // mlETH
+		"0xD3e5E6fa025D11b0F22b65DA16FA1d3F192B1752", // srETH
 	],
 };
 
