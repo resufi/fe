@@ -266,7 +266,7 @@ export const POOLS: Pool[] = [
 		deployed: true,
 		priceFeed: "chainlink",
 		mandate: MSFT_MANDATE,
-		minDeposit: 3_000_000n, // 0.03 MSFT (~$15)
+		minDeposit: 1_126_000n, // ~$5 at the current MSFT price
 		vault: BASE_MSFT.vault,
 		registry: null,
 		jettonMaster: BASE_MSFT.asset,
@@ -288,7 +288,7 @@ export const POOLS: Pool[] = [
 		deployed: true,
 		priceFeed: "chainlink",
 		mandate: NVDA_MANDATE,
-		minDeposit: 7_000_000n, // 0.07 NVDA (~$16)
+		minDeposit: 3_958_000n, // ~$5 at the current NVDA price
 		vault: BASE_NVDA.vault,
 		registry: null,
 		jettonMaster: BASE_NVDA.asset,

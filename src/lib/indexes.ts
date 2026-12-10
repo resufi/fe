@@ -41,7 +41,7 @@ export const INDEXES: IndexBasket[] = [
 
 	{
 		chain: "base",
-		address: envAddr("VITE_INDEX_BASE_SHIELD") || "0x3e872608AeB03ed640f052Ee4c7d2Bd192A6ec19",
+		address: envAddr("VITE_INDEX_BASE_SHIELD") || "0xf7C26f2f281B48B6FBD148C0394f0528Ca304914",
 		label: "Shield Index · MSFT + NVDA",
 		symbol: "rSHLD",
 		legs: [

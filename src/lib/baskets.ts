@@ -64,15 +64,15 @@ function profilesOver(
 export const BASKETS: Basket[] = [
 
 	...profilesOver("base", "NVDA", "0xb20000000000000000000078ee7ce2fE4908108C", "NVDA", 8, {
-		conservative: envAddr("VITE_BASKET_BASE_NVDA_CONSERVATIVE") || "0x0a2794FB6cB5091F2666A736782AF39e7F14Ca27",
-		balanced: envAddr("VITE_BASKET_BASE_NVDA_BALANCED") || "0x4Fa0650e8B34f822c32F23e45D14dA0d25ae2961",
-		aggressive: envAddr("VITE_BASKET_BASE_NVDA_AGGRESSIVE") || "0x511Ff9759f8a9e76840D8c558E7eaE4c5Dc4CB46",
+		conservative: envAddr("VITE_BASKET_BASE_NVDA_CONSERVATIVE") || "0x1ff1d6c5dc7bbf526eba94830715fd53eeada742",
+		balanced: envAddr("VITE_BASKET_BASE_NVDA_BALANCED") || "0xb3a3da638a8c8b22029b5cbc4692ae1ebf74d2e8",
+		aggressive: envAddr("VITE_BASKET_BASE_NVDA_AGGRESSIVE") || "0x781986abc2750c8d09df1a993eba4aaad2a05b5c",
 	}),
 
 	...profilesOver("base", "MSFT", "0xB200000000000000000000Ab99cFa739E253872B", "MSFT", 8, {
-		conservative: envAddr("VITE_BASKET_BASE_MSFT_CONSERVATIVE") || "0xC090361274Da6120E0694F3E992948B8A3081450",
-		balanced: envAddr("VITE_BASKET_BASE_MSFT_BALANCED") || "0x4e0376EB0740867E18fC28429db64329D30f7388",
-		aggressive: envAddr("VITE_BASKET_BASE_MSFT_AGGRESSIVE") || "0xC142f0105438456Dc78f9f3ca7E849A82099b950",
+		conservative: envAddr("VITE_BASKET_BASE_MSFT_CONSERVATIVE") || "0xa5624c9304c35a03c1a145f5cba3c78253878c03",
+		balanced: envAddr("VITE_BASKET_BASE_MSFT_BALANCED") || "0x4da2828f8fa7d3381daa4c3e626249a4f284750f",
+		aggressive: envAddr("VITE_BASKET_BASE_MSFT_AGGRESSIVE") || "0xb9e2fa6e6cfcb2ade087b6574ee30a2516501c53",
 	}),
 
 	...profilesOver("arbitrum", "WETH", "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "WETH", 18, {
@@ -158,8 +158,8 @@ export function encodeDeposit(
 }
 
 // The basket's vault enforces `mandate.minDepositUsd` on every tranche it
-// funds, so the smallest ticket that can actually clear is the vault's floor
-// divided by the profile's largest weight.
+// funds, so the smallest ticket that can clear is the vault's floor divided by
+// the profile's *smallest* weight ($10 at 20% => $50 per ticket).
 const VAULT_SIG = {
 	vault: "0xfbfa77cf", // vault()
 	mandate: "0x39b1b96d", // mandate()
@@ -198,9 +198,13 @@ export async function readBasketMinimum(b: Basket): Promise<BasketMinimum> {
 	]);
 
 	const minDepositUsd = mandate[3] ?? 0n;
-	const maxWeight = [w0[0] ?? 0n, w1[0] ?? 0n, w2[0] ?? 0n].reduce((m, x) => (x > m ? x : m), 0n);
+	// Every tranche gets `amount * weight / 10000`, and each must clear the
+	// floor, so the binding constraint is the smallest funded weight.
+	const minWeight = [w0[0] ?? 0n, w1[0] ?? 0n, w2[0] ?? 0n]
+		.filter((x) => x > 0n)
+		.reduce((m, x) => (x < m ? x : m), 10_000n);
 	const feed = "0x" + (feedWord?.[0] ?? 0n).toString(16).padStart(40, "0");
-	if (minDepositUsd === 0n || maxWeight === 0n || feed === "0x" + "0".repeat(40)) return zero;
+	if (minDepositUsd === 0n || minWeight === 10_000n || feed === "0x" + "0".repeat(40)) return zero;
 
 	const [round, [feedDec]] = await Promise.all([
 		ethCall(b.chain, feed, VAULT_SIG.latestRoundData),
@@ -213,8 +217,11 @@ export async function readBasketMinimum(b: Basket): Promise<BasketMinimum> {
 	const priceWad = (usdPerAsset * 10n ** 18n) / 10n ** dec;
 	if (priceWad === 0n) return zero;
 
-	const usd = ceilDiv(minDepositUsd * 10_000n, maxWeight);
-	const amount = ceilDiv(usd * 10n ** BigInt(b.assetDecimals), priceWad);
+	const usd = ceilDiv(minDepositUsd * 10_000n, minWeight);
+	const exact = ceilDiv(usd * 10n ** BigInt(b.assetDecimals), priceWad);
+	// 1% cushion: the split floors each portion and the oracle can tick between
+	// this read and the wallet's own simulation.
+	const amount = exact + exact / 100n + 1n;
 	return { amount, usd };
 }
 

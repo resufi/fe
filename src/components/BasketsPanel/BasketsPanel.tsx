@@ -336,6 +336,13 @@ export function BasketsPanel({
 				aria-label={payUsdc ? "USDC amount" : "Deposit amount"}
 			/>
 
+			{minTicket && (
+				<p className="small muted" style={{ marginTop: 2 }}>
+					Minimum ticket: {fmtAmount(minTicket.amount, 4, BigInt(b.assetDecimals))}{" "}
+					{b.assetSymbol} ≈ ${fmtAmount(minTicket.usd, 0, 18n)}
+				</p>
+			)}
+
 			{canZap && (
 				<p className={bs.payline}>
 					<span>Paying with {payUsdc ? "USDC" : b.assetSymbol} ·</span>
