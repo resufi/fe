@@ -159,7 +159,7 @@ export function encodeDeposit(
 
 // The basket's vault enforces `mandate.minDepositUsd` on every tranche it
 // funds, so the smallest ticket that can clear is the vault's floor divided by
-// the profile's *smallest* weight ($10 at 20% => $50 per ticket).
+// the profile's *smallest* weight ($5 at 20% => $25 per ticket).
 const VAULT_SIG = {
 	vault: "0xfbfa77cf", // vault()
 	mandate: "0x39b1b96d", // mandate()
@@ -176,13 +176,15 @@ export type BasketMinimum = {
 	amount: bigint;
 	/** That amount expressed in USD (1e18). */
 	usd: bigint;
+	/** The vault's per-tranche floor, in USD (1e18) — the immutable mandate value. */
+	floorUsd: bigint;
 };
 
 /** Reads the on-chain floor: vault mandate.minDepositUsd, the profile weights
  * and the vault's own price feed. Returns zeros when the vault is unreadable
  * (e.g. not deployed yet) so callers can skip the gate. */
 export async function readBasketMinimum(b: Basket): Promise<BasketMinimum> {
-	const zero = { amount: 0n, usd: 0n };
+	const zero = { amount: 0n, usd: 0n, floorUsd: 0n };
 
 	const [vaultWord] = await ethCall(b.chain, b.address, VAULT_SIG.vault);
 	if (vaultWord === undefined || vaultWord === 0n) return zero;
@@ -222,7 +224,7 @@ export async function readBasketMinimum(b: Basket): Promise<BasketMinimum> {
 	// 1% cushion: the split floors each portion and the oracle can tick between
 	// this read and the wallet's own simulation.
 	const amount = exact + exact / 100n + 1n;
-	return { amount, usd };
+	return { amount, usd, floorUsd: minDepositUsd };
 }
 
 /** The basket pulls the asset from you, then the vault pulls it from the

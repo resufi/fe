@@ -152,7 +152,7 @@ export function BasketsPanel({
 			: amount < minTicket.amount);
 	const minText =
 		minTicket !== null
-			? `Minimum is ${fmtAmount(minTicket.amount, 4, BigInt(b.assetDecimals))} ${b.assetSymbol} (≈ $${fmtAmount(minTicket.usd, 2, 18n)}): the vault needs $10 worth in every tier.`
+			? `Minimum is ${fmtAmount(minTicket.amount, 4, BigInt(b.assetDecimals))} ${b.assetSymbol} (≈ $${fmtAmount(minTicket.usd, 2, 18n)}): the vault needs $${fmtAmount(minTicket.floorUsd, 0, 18n)} worth in every tier.`
 			: null;
 
 	const problem = !wallet.address

@@ -73,7 +73,7 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 	);
 	const minText =
 		belowMin && mins
-			? `${x.legs[belowMin.i].assetSymbol} leg is below this vault's $10 minimum — deposit at least ${fmtAmount(
+			? `${x.legs[belowMin.i].assetSymbol} leg is below this vault's minimum deposit — deposit at least ${fmtAmount(
 					mins[belowMin.i],
 					4,
 					BigInt(x.legs[belowMin.i].assetDecimals),

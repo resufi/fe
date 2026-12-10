@@ -19,6 +19,7 @@ import { SolanaPanel } from "./components/SolanaPanel/SolanaPanel.tsx";
 import { useSolanaWallet } from "./hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "./hooks/useEvmWallet.ts";
 import { EvmPanel } from "./components/EvmPanel/EvmPanel.tsx";
+import { EvmPositions } from "./components/EvmPositions/EvmPositions.tsx";
 import { BasketsPanel } from "./components/BasketsPanel/BasketsPanel.tsx";
 import { IndexPanel } from "./components/IndexPanel/IndexPanel.tsx";
 import { Tabs } from "./components/Tabs/Tabs.tsx";
@@ -42,6 +43,16 @@ import {
 // import { useTier } from "./hooks/useTier.ts";
 import { useHeightHold } from "./hooks/useHeightHold.ts";
 import css from "./App.module.css";
+
+/**
+ * Scale of the values a vault reports for its tranches and NAV. Every EVM
+ * vault reports wad USD (1e18 = $1) whatever the asset's own decimals; TON
+ * and Solana report in asset units. Formatting wad USD with the asset's scale
+ * (Base stocks have 8) showed pools ~1e10x too large.
+ */
+function valueDecimals(pool: Pool): number {
+	return pool.chain in EVM_CHAINS ? 18 : pool.decimals;
+}
 
 function connectPrompt(chain: ChainId, network: string): string {
 	if (chain in EVM_CHAINS)
@@ -191,7 +202,7 @@ export default function App() {
 										rate={live.rate}
 										baseApy={live.baseApy}
 										asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-										decimals={pool.decimals}
+										decimals={valueDecimals(pool)}
 										kind={pool.kind}
 										priceFeed={pool.priceFeed}
 										controls={controls}
@@ -340,8 +351,26 @@ function EvmActions({
 		{ id: "tier", label: "Single tier", content: tier },
 	];
 
-	if (tabs.length === 1) return tier;
-	return <Tabs tabs={tabs} />;
+	// Wallet-level holdings sit outside the tabs: they belong to the account,
+	// not to whichever deposit form is open.
+	const positions = (
+		<EvmPositions data={data} pool={pool} wallet={evm} onDone={onDone} />
+	);
+
+	if (tabs.length === 1) {
+		return (
+			<>
+				{tier}
+				{positions}
+			</>
+		);
+	}
+	return (
+		<>
+			<Tabs tabs={tabs} />
+			{positions}
+		</>
+	);
 }
 
 function Details({
@@ -379,13 +408,13 @@ function Details({
 				<div>
 					<dt>Total deposited</dt>
 					<dd className="num">
-						{fmtAmount(vault.principalDeposited, 2, BigInt(pool.decimals))}
+						{fmtAmount(vault.principalDeposited, 2, BigInt(valueDecimals(pool)))}
 					</dd>
 				</div>
 				<div>
 					<dt>Losses applied</dt>
 					<dd className="num">
-						{fmtAmount(vault.cumulativeLoss, 2, BigInt(pool.decimals))}
+						{fmtAmount(vault.cumulativeLoss, 2, BigInt(valueDecimals(pool)))}
 					</dd>
 				</div>
 			</dl>

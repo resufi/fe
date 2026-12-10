@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EvmChainParams } from "../lib/evm.ts";
 import {
 	discover,
@@ -7,7 +7,11 @@ import {
 	type DiscoveredWallet,
 	type Eip1193,
 } from "../lib/evmWallets.ts";
-import { connectEvmWalletConnect, projectId } from "../lib/evmWalletConnect.ts";
+import {
+	connectEvmWalletConnect,
+	projectId,
+	restoreEvmWalletConnect,
+} from "../lib/evmWalletConnect.ts";
 
 const REMEMBER_KEY = "resu:evm-wallet";
 
@@ -38,6 +42,12 @@ export type EvmWallet = {
 };
 
 const WC = "walletconnect";
+
+/** WalletConnect throws "Missing or invalid. request() chainId ..." when the
+ * session has no account on the chain. It is not a user action and no retry
+ * fixes it: the session has to be re-approved. */
+const missingChain = (e: unknown) =>
+	(e instanceof Error ? e.message : "").includes("request() chainId");
 
 /** chainChanged arrives in different shapes: hex "0x2105" (injected), a decimal
  * string "8453", or CAIP "eip155:8453" (WalletConnect). Normalise all to a number. */
@@ -71,6 +81,12 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		);
 	}, []);
 
+	// A reload must not cost the connection. Injected wallets answer
+	// `eth_accounts` without prompting when the site was approved earlier;
+	// WalletConnect rebuilds its session from storage. Restore once per
+	// remembered id, silently, and simply stay disconnected on any failure.
+	const attempted = useRef<string | null>(null);
+
 	const entries = useMemo<EvmEntry[]>(() => {
 		const installed = found.length > 0 ? found : ([legacyProvider()].filter(Boolean) as DiscoveredWallet[]);
 		const list: EvmEntry[] = installed.map((w) => ({
@@ -95,6 +111,44 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		const id = (await p.request({ method: "eth_chainId" })) as string;
 		setChainId(Number(BigInt(id)));
 	}, []);
+
+	useEffect(() => {
+		const id =
+			typeof localStorage === "undefined" ? null : localStorage.getItem(REMEMBER_KEY);
+		if (!id || attempted.current === id) return;
+
+		if (id === WC) {
+			attempted.current = id;
+			void restoreEvmWalletConnect()
+				.then((s) => {
+					if (!s) return;
+					setActive({ id, provider: s.provider });
+					setWcDisconnect(() => s.disconnect);
+					setAddress(s.address);
+					setChainId(s.chainId);
+				})
+				.catch(() => undefined);
+			return;
+		}
+
+		// Wait for discovery: a remembered provider may register after mount.
+		const w = found.find((f) => f.id === id) ?? (found.length === 0 ? legacyProvider() : null);
+		if (!w) return;
+		attempted.current = id;
+		void (async () => {
+			try {
+				const accounts = (await w.provider.request({
+					method: "eth_accounts",
+				})) as string[];
+				if (!accounts[0]) return;
+				setActive({ id, provider: w.provider });
+				setAddress(accounts[0]);
+				await readChain(w.provider);
+			} catch {
+				/* stay disconnected — a manual connect still works */
+			}
+		})();
+	}, [found, readChain]);
 
 	useEffect(() => {
 		const p = active?.provider;
@@ -171,6 +225,11 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				params: [{ chainId: target.chainIdHex }],
 			});
 		} catch (e) {
+			if (missingChain(e)) {
+				throw new Error(
+					`Your wallet session has no ${target.name} account. Disconnect and reconnect the wallet.`,
+				);
+			}
 			if ((e as { code?: number })?.code !== 4902) throw e;
 			await p.request({
 				method: "wallet_addEthereumChain",
@@ -200,8 +259,6 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 					method: "eth_sendTransaction",
 					params: [{ from: address, to, data }],
 				}) as Promise<string>;
-			const missingChain = (e: unknown) =>
-				(e instanceof Error ? e.message : "").includes("request() chainId");
 
 			try {
 				return await sendOnce();
@@ -210,10 +267,20 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				// WalletConnect session has no account on the target chain. Ask the
 				// wallet to switch: WalletKit answers with a session_update that adds
 				// the chain's accounts, after which the same request goes through.
-				await p.request({
-					method: "wallet_switchEthereumChain",
-					params: [{ chainId: target.chainIdHex }],
-				});
+				// The switch itself is sent on the same session, so it fails with the
+				// same raw "Missing or invalid. request() chainId" — that is not a user
+				// action, it means this session can never serve the chain.
+				try {
+					await p.request({
+						method: "wallet_switchEthereumChain",
+						params: [{ chainId: target.chainIdHex }],
+					});
+				} catch (e) {
+					if (!missingChain(e)) throw e;
+					throw new Error(
+						`Your wallet session has no ${target.name} account. Disconnect and reconnect the wallet.`,
+					);
+				}
 				try {
 					return await sendOnce();
 				} catch (e2) {

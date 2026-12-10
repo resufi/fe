@@ -19,6 +19,69 @@ export type WcSession = {
 
 let cached: { provider: unknown } | null = null;
 
+const metadata = () => ({
+	name: "Resu",
+	description: "Staking where you pick your place in the loss queue",
+	url: window.location.origin,
+	icons: [`${window.location.origin}/icon.png`],
+});
+
+/** Reuse the provider this tab already has, or init one. UniversalProvider
+ * restores the session it stored on the last visit during `init`. */
+async function initProvider(id: string) {
+	const { default: UniversalProvider } = await import("@walletconnect/universal-provider");
+	const provider =
+		(cached?.provider as InstanceType<typeof UniversalProvider> | undefined) ??
+		(await UniversalProvider.init({ projectId: id, metadata: metadata() }));
+	cached = { provider };
+	return provider;
+}
+
+type SessionNamespaces = {
+	solana?: { accounts?: readonly string[]; methods?: readonly string[] };
+};
+
+type Provider = {
+	session?: { namespaces?: SessionNamespaces } | null;
+	request: (args: { method: string; params?: unknown }, chain?: string) => Promise<unknown>;
+	disconnect: () => Promise<void>;
+};
+
+function makeSession(provider: Provider, chain: string): WcSession | null {
+	const ns = provider.session?.namespaces?.solana;
+	const accounts = ns?.accounts ?? [];
+	if (accounts.length === 0) return null;
+
+	// A CAIP-10 account is "solana:<chain>:<address>".
+	const address = accounts[0].split(":").pop()!;
+	const methods = ns?.methods ?? [];
+
+	return {
+		address,
+		async signAndSend(transaction: Uint8Array): Promise<string> {
+			const encoded = btoa(String.fromCharCode(...transaction));
+			if (methods.includes("solana_signAndSendTransaction")) {
+				const res = (await provider.request(
+					{ method: "solana_signAndSendTransaction", params: { transaction: encoded } },
+					chain,
+				)) as { signature: string };
+				return res.signature;
+			}
+
+			const res = (await provider.request(
+				{ method: "solana_signTransaction", params: { transaction: encoded } },
+				chain,
+			)) as { transaction?: string; signature?: string };
+			if (res.signature) return res.signature;
+			throw new Error("The wallet does not support sending transactions");
+		},
+		async disconnect() {
+			await provider.disconnect().catch(() => undefined);
+			cached = null;
+		},
+	};
+}
+
 export async function connectWalletConnect(): Promise<WcSession> {
 	const id = projectId();
 	if (!id) {
@@ -28,23 +91,11 @@ export async function connectWalletConnect(): Promise<WcSession> {
 		);
 	}
 
-	const [{ default: UniversalProvider }, { WalletConnectModal }] = await Promise.all([
-		import("@walletconnect/universal-provider"),
+	const [{ WalletConnectModal }] = await Promise.all([
 		import("@walletconnect/modal"),
 	]);
 
-	const provider =
-		(cached?.provider as InstanceType<typeof UniversalProvider> | undefined) ??
-		(await UniversalProvider.init({
-			projectId: id,
-			metadata: {
-				name: "Resu",
-				description: "Staking where you pick your place in the loss queue",
-				url: window.location.origin,
-				icons: [`${window.location.origin}/icon.png`],
-			},
-		}));
-	cached = { provider };
+	const provider = await initProvider(id);
 
 	const chain = chainId();
 
@@ -85,35 +136,23 @@ export async function connectWalletConnect(): Promise<WcSession> {
 
 	if (cancelled && !session) throw new Error("Connection cancelled");
 
-	const accounts = session?.namespaces?.solana?.accounts ?? [];
-    if (accounts.length === 0) throw new Error("The wallet returned no accounts");
+	const built = makeSession(provider as unknown as Provider, chain);
+	if (!built) throw new Error("The wallet returned no accounts");
+	return built;
+}
 
-	const address = accounts[0].split(":").pop()!;
+/**
+ * Rebuild a Solana WalletConnect session from the one the provider keeps in
+ * storage, without opening the modal. Null when nothing is saved.
+ */
+export async function restoreWalletConnect(): Promise<WcSession | null> {
+	const id = projectId();
+	if (!id) return null;
 
-	const methods = session?.namespaces?.solana?.methods ?? [];
-
-	return {
-		address,
-		async signAndSend(transaction: Uint8Array): Promise<string> {
-			const encoded = btoa(String.fromCharCode(...transaction));
-			if (methods.includes("solana_signAndSendTransaction")) {
-				const res = (await provider.request(
-					{ method: "solana_signAndSendTransaction", params: { transaction: encoded } },
-					chain,
-				)) as { signature: string };
-				return res.signature;
-			}
-
-			const res = (await provider.request(
-				{ method: "solana_signTransaction", params: { transaction: encoded } },
-				chain,
-			)) as { transaction?: string; signature?: string };
-			if (res.signature) return res.signature;
-			throw new Error("The wallet does not support sending transactions");
-		},
-		async disconnect() {
-			await provider.disconnect().catch(() => undefined);
-			cached = null;
-		},
-	};
+	try {
+		const provider = await initProvider(id);
+		return makeSession(provider as unknown as Provider, chainId());
+	} catch {
+		return null;
+	}
 }
