@@ -22,7 +22,11 @@ import { CONTRACTS as MONAD, MANDATE as MONAD_MANDATE } from "./monad.ts";
 
 export type PoolKind = "fee" | "coupon";
 
-export type YieldSource = { kind: "tonstakers" } | { kind: "p0"; bank: string };
+export type YieldSource =
+	| { kind: "tonstakers" }
+	| { kind: "p0"; bank: string }
+	/** tsUSDe is TON's staked USDe; it accrues Ethena's sUSDe yield. */
+	| { kind: "ethena" };
 
 export type Pool = {
 	id: string;
@@ -106,9 +110,13 @@ function tonPool(
 				: undefined,
 		// Tonstakers only stakes on mainnet; there is no testnet feed.
 		yieldSource:
-			asset === "tsTON" && a.network === "mainnet"
-				? { kind: "tonstakers" }
-				: undefined,
+			a.network !== "mainnet"
+				? undefined
+				: asset === "tsTON"
+					? { kind: "tonstakers" }
+					: asset === "tsUSDe"
+						? { kind: "ethena" }
+						: undefined,
 		vault: a.vault ?? null,
 		registry: a.registry ?? null,
 		jettonMaster: a.jettonMaster ?? null,

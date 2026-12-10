@@ -64,6 +64,31 @@ async function p0(bank: string): Promise<number | null> {
 	return Number.isFinite(apy) ? sane(apy) : null;
 }
 
+/**
+ * tsUSDe is TON's staked USDe: it accrues the same yield as Ethena's sUSDe.
+ * Ethena's own API is closed to browser reads, so take sUSDe's rate from
+ * DeFiLlama's chart series for it — the last point is the current APY, in
+ * percent.
+ */
+const SUSDE_CHART =
+	"https://yields.llama.fi/chart/66985a81-9c51-46ca-9977-42b4fe7bc6df";
+
+async function ethena(): Promise<number | null> {
+	const body = (await getJson(SUSDE_CHART)) as {
+		data?: { timestamp?: string; apy?: number }[];
+	};
+	const rows = body.data;
+	const last = rows?.[rows.length - 1];
+	const pct = last?.apy;
+	if (typeof pct !== "number") return null;
+	// The series updates hourly; a week-old tail means the feed has stalled.
+	const at = Date.parse(last?.timestamp ?? "");
+	if (Number.isFinite(at) && Date.now() - at > 7 * 24 * 60 * 60 * 1000) {
+		return null;
+	}
+	return sane(pct / 100);
+}
+
 export async function readBaseApy(pool: Pool): Promise<number | null> {
 	const source = pool.yieldSource;
 	if (!source) return null;
@@ -75,7 +100,12 @@ export async function readBaseApy(pool: Pool): Promise<number | null> {
 
 	let value: number | null;
 	try {
-		value = source.kind === "tonstakers" ? await tonstakers() : await p0(source.bank);
+		value =
+			source.kind === "tonstakers"
+				? await tonstakers()
+				: source.kind === "p0"
+					? await p0(source.bank)
+					: await ethena();
 	} catch {
 		value = null;
 	}

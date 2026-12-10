@@ -30,7 +30,7 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 		metadata: {
 			name: "Resu",
 			description: "Staking where you pick your place in the loss queue",
-			url: globalThis.location?.origin ?? "https://resufi.github.io",
+			url: globalThis.location?.origin ?? "https://app.resu.finance",
 			icons: [`${globalThis.location?.origin ?? ""}/icon-1024.png`],
 		},
 	});
