@@ -168,6 +168,7 @@ function solanaContracts(a: {
 	assetMint?: string | null;
 	assetVault?: string | null;
 	trancheMints?: string[];
+	strategy?: { enabled?: boolean; program?: string | null; bank?: string | null };
 }): SolanaContracts | undefined {
 	if (!a.programId || !a.vault || !a.assetMint || !a.assetVault) return undefined;
 	return {
@@ -176,6 +177,9 @@ function solanaContracts(a: {
 		assetMint: a.assetMint,
 		assetVault: a.assetVault,
 		trancheMints: a.trancheMints ?? [],
+		...(a.strategy?.enabled && a.strategy.program && a.strategy.bank
+			? { strategy: { program: a.strategy.program, bank: a.strategy.bank } }
+			: {}),
 	};
 }
 

@@ -70,6 +70,84 @@ export const shareAccount = (
 	c: SolanaContracts,
 ) => getAssociatedTokenAddressSync(trancheMint(trancheId, c), owner);
 
+// Marginfi `Bank` layout, mirroring programs/resu-vault/src/strategy.rs.
+const W_ADDR = 32;
+const BANK_MINT_OFF = 8;
+const BANK_GROUP_OFF = 8 + 33;
+const BANK_LIQUIDITY_VAULT_OFF = 8 + 104;
+const BANK_ORACLE_KEYS_OFF = 8 + 288 + 314;
+const MAX_ORACLE_KEYS = 5;
+
+type StrategyKeys = {
+	program: PublicKey;
+	marginfiAccount: PublicKey;
+	group: PublicKey;
+	bank: PublicKey;
+	liquidityVault: PublicKey;
+	liquidityVaultAuthority: PublicKey;
+	oracle: PublicKey;
+	bankMint: PublicKey;
+};
+
+/**
+ * Resolve the accounts the strategy CPI needs. The program and bank come from
+ * the pool's artifact; the rest is read from the bank itself, the same way the
+ * on-chain program does, so nothing here can drift from the deployment.
+ */
+async function strategyKeys(
+	conn: Connection,
+	c: SolanaContracts,
+): Promise<StrategyKeys | null> {
+	const s = c.strategy;
+	if (!s) return null;
+
+	const bank = key(s.bank);
+	const info = await conn.getAccountInfo(bank);
+	if (!info) throw new Error("Strategy bank account not found");
+	const data = info.data;
+	if (data.length < BANK_ORACLE_KEYS_OFF + MAX_ORACLE_KEYS * W_ADDR) {
+		throw new Error("Strategy bank account is too short");
+	}
+	const at = (off: number) => new PublicKey(data.subarray(off, off + W_ADDR));
+
+	const group = at(BANK_GROUP_OFF);
+	const bankMint = at(BANK_MINT_OFF);
+	const liquidityVault = at(BANK_LIQUIDITY_VAULT_OFF);
+
+	let oracle: PublicKey | null = null;
+	for (let i = 0; i < MAX_ORACLE_KEYS; i++) {
+		const candidate = at(BANK_ORACLE_KEYS_OFF + i * W_ADDR);
+		if (candidate.toBuffer().some((b) => b !== 0)) {
+			oracle = candidate;
+			break;
+		}
+	}
+	if (!oracle) throw new Error("Strategy bank has no oracle");
+
+	return {
+		program: key(s.program),
+		marginfiAccount: pda(
+			[
+				Buffer.from("marginfi_account"),
+				group.toBuffer(),
+				key(c.vault).toBuffer(),
+				new Uint8Array([0, 0]),
+				new Uint8Array([0, 0]),
+			],
+			s.program,
+		),
+		group,
+		bank,
+		liquidityVault,
+		liquidityVaultAuthority: pda(
+			[Buffer.from("liquidity_vault_auth"), bank.toBuffer()],
+			s.program,
+		),
+		oracle,
+		bankMint,
+	};
+}
+
 async function ensureAccount(
 	conn: Connection,
 	tx: Transaction,
@@ -105,7 +183,12 @@ export async function buildDeposit(
 	const tx = new Transaction();
 
 	const shares = shareAccount(owner, trancheId, d);
-	await ensureAccount(conn, tx, owner, trancheMint(trancheId, d), shares);
+	const asset = assetAccount(owner, d);
+	const [, strategy] = await Promise.all([
+		ensureAccount(conn, tx, owner, trancheMint(trancheId, d), shares),
+		strategyKeys(conn, d),
+	]);
+	await ensureAccount(conn, tx, owner, key(d.assetMint), asset);
 
 	const data = new Uint8Array([
 		...(await discriminator("deposit")),
@@ -121,9 +204,18 @@ export async function buildDeposit(
 			{ pubkey: key(d.assetVault), isSigner: false, isWritable: true },
 			{ pubkey: trancheMint(trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: owner, isSigner: true, isWritable: true },
-			{ pubkey: assetAccount(owner, d), isSigner: false, isWritable: true },
+			{ pubkey: asset, isSigner: false, isWritable: true },
 			{ pubkey: shares, isSigner: false, isWritable: true },
+			{ pubkey: strategy?.program ?? SystemProgram.programId, isSigner: false, isWritable: false },
 			{ pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+			...(strategy
+				? [
+						{ pubkey: strategy.marginfiAccount, isSigner: false, isWritable: true },
+						{ pubkey: strategy.group, isSigner: false, isWritable: false },
+						{ pubkey: strategy.bank, isSigner: false, isWritable: true },
+						{ pubkey: strategy.liquidityVault, isSigner: false, isWritable: true },
+					]
+				: []),
 		],
 		data: Buffer.from(data),
 	});
@@ -151,6 +243,7 @@ export async function buildRequestWithdrawal(
 		programId: key(d.programId),
 		keys: [
 			{ pubkey: key(d.vault), isSigner: false, isWritable: true },
+			{ pubkey: key(d.assetMint), isSigner: false, isWritable: false },
 			{ pubkey: trancheMint(trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: owner, isSigner: true, isWritable: true },
 			{ pubkey: shareAccount(owner, trancheId, d), isSigner: false, isWritable: true },
@@ -174,7 +267,10 @@ export async function buildClaim(
 	const tx = new Transaction();
 
 	const asset = assetAccount(owner, d);
-	await ensureAccount(conn, tx, owner, key(d.assetMint), asset);
+	const [, strategy] = await Promise.all([
+		ensureAccount(conn, tx, owner, key(d.assetMint), asset),
+		strategyKeys(conn, d),
+	]);
 
 	tx.add({
 		programId: key(d.programId),
@@ -185,7 +281,22 @@ export async function buildClaim(
 			{ pubkey: owner, isSigner: true, isWritable: true },
 			{ pubkey: asset, isSigner: false, isWritable: true },
 			{ pubkey: ticketAddress(owner, trancheId, d), isSigner: false, isWritable: true },
+			{ pubkey: strategy?.program ?? SystemProgram.programId, isSigner: false, isWritable: false },
 			{ pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+			// The program parses the strategy twice: once to accrue, then — because a
+			// payout may withdraw from the lending position — with the extra accounts
+			// the marginfi withdraw CPI needs.
+			...(strategy
+				? [
+						{ pubkey: strategy.marginfiAccount, isSigner: false, isWritable: true },
+						{ pubkey: strategy.group, isSigner: false, isWritable: false },
+						{ pubkey: strategy.bank, isSigner: false, isWritable: true },
+						{ pubkey: strategy.liquidityVault, isSigner: false, isWritable: true },
+						{ pubkey: strategy.liquidityVaultAuthority, isSigner: false, isWritable: false },
+						{ pubkey: strategy.oracle, isSigner: false, isWritable: false },
+						{ pubkey: strategy.bankMint, isSigner: false, isWritable: false },
+					]
+				: []),
 		],
 		data: Buffer.from(await discriminator("claim")),
 	});

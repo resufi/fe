@@ -283,6 +283,13 @@ export type SolanaContracts = {
 	assetMint: string;
 	assetVault: string;
 	trancheMints: string[];
+	/**
+	 * The lending strategy the vault deposits into, when enabled. The program and
+	 * bank come from the artifact; everything else (group, liquidity vault,
+	 * oracle, bank mint) is read from the bank account, exactly as the on-chain
+	 * program does, so the addresses cannot drift from the deployment.
+	 */
+	strategy?: { program: string; bank: string };
 };
 
 export async function readSolanaWallet(
