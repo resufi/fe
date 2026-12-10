@@ -5,11 +5,12 @@ const SIG = {
 	sharePrice: "0x87269729", // sharePrice()
 	totalValueUsd: "0x7f05a730", // totalValueUsd()
 	totalSupply: "0x18160ddd", // totalSupply()
-	deposit: "0xb6b55f25", // deposit(uint256)
+	deposit: "0xe2bbb158", // deposit(uint256 assetAmount, uint256 minShares)
 	redeem: "0xdb006a75", // redeem(uint256)
 	balanceOf: "0x70a08231", // balanceOf(address)
 	allowance: "0xdd62ed3e", // allowance(address,address)
 	approve: "0x095ea7b3", // approve(address,uint256)
+	ensureVaultApproval: "0xb44b8245", // ensureVaultApproval()
 } as const;
 
 export type Profile = "conservative" | "balanced" | "aggressive";
@@ -146,8 +147,92 @@ export function encodeApprove(b: Basket): { to: string; data: string } {
 	return { to: b.asset, data: encode(SIG.approve, b.address, MAX_UINT) };
 }
 
-export function encodeDeposit(b: Basket, amount: bigint): { to: string; data: string } {
-	return { to: b.address, data: SIG.deposit + word(amount) };
+/** `minShares` guards the mint against an oracle move between quote and
+ * inclusion; the contract prices off a live feed, so 0 skips only that check. */
+export function encodeDeposit(
+	b: Basket,
+	amount: bigint,
+	minShares = 0n,
+): { to: string; data: string } {
+	return { to: b.address, data: SIG.deposit + word(amount) + word(minShares) };
+}
+
+// The basket's vault enforces `mandate.minDepositUsd` on every tranche it
+// funds, so the smallest ticket that can actually clear is the vault's floor
+// divided by the profile's largest weight.
+const VAULT_SIG = {
+	vault: "0xfbfa77cf", // vault()
+	mandate: "0x39b1b96d", // mandate()
+	weightsBps: "0x45baae3a", // weightsBps(uint256)
+	priceFeed: "0x741bef1a", // priceFeed()
+	latestRoundData: "0xfeaf968c", // latestRoundData()
+	feedDecimals: "0x313ce567", // decimals()
+} as const;
+
+const ceilDiv = (a: bigint, b: bigint): bigint => (a + b - 1n) / b;
+
+export type BasketMinimum = {
+	/** Whole asset units needed for the smallest tranche to clear the vault floor. */
+	amount: bigint;
+	/** That amount expressed in USD (1e18). */
+	usd: bigint;
+};
+
+/** Reads the on-chain floor: vault mandate.minDepositUsd, the profile weights
+ * and the vault's own price feed. Returns zeros when the vault is unreadable
+ * (e.g. not deployed yet) so callers can skip the gate. */
+export async function readBasketMinimum(b: Basket): Promise<BasketMinimum> {
+	const zero = { amount: 0n, usd: 0n };
+
+	const [vaultWord] = await ethCall(b.chain, b.address, VAULT_SIG.vault);
+	if (vaultWord === undefined || vaultWord === 0n) return zero;
+	const vault = "0x" + vaultWord.toString(16).padStart(40, "0");
+
+	const [mandate, w0, w1, w2, feedWord] = await Promise.all([
+		ethCall(b.chain, vault, VAULT_SIG.mandate),
+		// The blend is fixed on the basket; the vault just receives the slices.
+		ethCall(b.chain, b.address, encode(VAULT_SIG.weightsBps, 0n)),
+		ethCall(b.chain, b.address, encode(VAULT_SIG.weightsBps, 1n)),
+		ethCall(b.chain, b.address, encode(VAULT_SIG.weightsBps, 2n)),
+		ethCall(b.chain, vault, VAULT_SIG.priceFeed),
+	]);
+
+	const minDepositUsd = mandate[3] ?? 0n;
+	const maxWeight = [w0[0] ?? 0n, w1[0] ?? 0n, w2[0] ?? 0n].reduce((m, x) => (x > m ? x : m), 0n);
+	const feed = "0x" + (feedWord?.[0] ?? 0n).toString(16).padStart(40, "0");
+	if (minDepositUsd === 0n || maxWeight === 0n || feed === "0x" + "0".repeat(40)) return zero;
+
+	const [round, [feedDec]] = await Promise.all([
+		ethCall(b.chain, feed, VAULT_SIG.latestRoundData),
+		ethCall(b.chain, feed, VAULT_SIG.feedDecimals),
+	]);
+	const usdPerAsset = round[1] ?? 0n; // answer
+	const dec = feedDec ?? 0n;
+	if (usdPerAsset <= 0n || dec > 36n) return zero;
+
+	const priceWad = (usdPerAsset * 10n ** 18n) / 10n ** dec;
+	if (priceWad === 0n) return zero;
+
+	const usd = ceilDiv(minDepositUsd * 10_000n, maxWeight);
+	const amount = ceilDiv(usd * 10n ** BigInt(b.assetDecimals), priceWad);
+	return { amount, usd };
+}
+
+/** The basket pulls the asset from you, then the vault pulls it from the
+ * basket — and that second approval starts at zero, so the first deposit into
+ * a fresh basket needs this one-time, permissionless setup call. */
+export async function readBasketVaultReady(
+	b: Basket,
+): Promise<{ vault: string; ready: boolean }> {
+	const [vaultWord] = await ethCall(b.chain, b.address, VAULT_SIG.vault);
+	if (vaultWord === undefined || vaultWord === 0n) return { vault: "", ready: false };
+	const vault = "0x" + vaultWord.toString(16).padStart(40, "0");
+	const [allow] = await ethCall(b.chain, b.asset, encode(SIG.allowance, b.address, vault));
+	return { vault, ready: allow > 0n };
+}
+
+export function encodeEnsureVaultApproval(b: Basket): { to: string; data: string } {
+	return { to: b.address, data: SIG.ensureVaultApproval };
 }
 
 export function encodeRedeem(b: Basket, shares: bigint): { to: string; data: string } {

@@ -5,8 +5,11 @@ import { fmtAmount, parseAmount } from "../../lib/format.ts";
 import {
 	indexesOfChain,
 	readIndex,
+	readIndexMinimum,
+	readIndexReady,
 	readIndexWallet,
 	encodeApproveLeg,
+	encodeEnsureApprovals,
 	encodeDeposit,
 	encodeRedeem,
 	type IndexBasket,
@@ -20,6 +23,8 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 	const [sel, setSel] = useState(0);
 	const [raws, setRaws] = useState<string[]>([]);
 	const [state, setState] = useState<IndexState | null>(null);
+	const [mins, setMins] = useState<bigint[] | null>(null);
+	const [ready, setReady] = useState<boolean | null>(null);
 	const [w, setW] = useState<IndexWalletState | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
@@ -32,6 +37,8 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 		if (!x) return;
 		try {
 			setState(await readIndex(x));
+			setMins(await readIndexMinimum(x).catch(() => null));
+			setReady(await readIndexReady(x).catch(() => null));
 			if (wallet.address && !wallet.wrongChain) setW(await readIndexWallet(x, wallet.address));
 			else setW(null);
 		} catch {
@@ -59,6 +66,20 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 	const overBalance =
 		w && funded.some((e) => w.legs[e.i] && e.amt > w.legs[e.i].assetBalance);
 
+	// Each funded leg goes through its vault's deposit, which rejects anything
+	// under `mandate.minDepositUsd` — so a small leg would revert the whole call.
+	const belowMin = funded.find(
+		(e) => mins && mins[e.i] !== undefined && mins[e.i] > 0n && e.amt < mins[e.i],
+	);
+	const minText =
+		belowMin && mins
+			? `${x.legs[belowMin.i].assetSymbol} leg is below this vault's $10 minimum — deposit at least ${fmtAmount(
+					mins[belowMin.i],
+					4,
+					BigInt(x.legs[belowMin.i].assetDecimals),
+				)} ${x.legs[belowMin.i].assetSymbol}.`
+			: null;
+
 	const problem = !wallet.address
 		? "Connect a wallet"
 		: wallet.wrongChain
@@ -69,17 +90,20 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 					? "Invalid amount"
 					: overBalance
 						? "Exceeds your balance"
-						: funded.length === 0
-							? "Enter an amount for at least one leg"
-							: null;
+						: belowMin
+							? minText
+							: funded.length === 0
+								? "Enter an amount for at least one leg"
+								: null;
 
-	async function run(to: string, data: string, done: string) {
+	async function run(to: string, data: string, done: string, after?: () => void) {
 		setBusy(true);
 		setNote(null);
 		try {
 			const hash = await wallet.send(to, data);
 			setNote(`${done} ${hash.slice(0, 10)}…`);
 			setTimeout(() => void refresh(), 4000);
+			after?.();
 		} catch (e) {
 			setNote(e instanceof Error ? e.message : "Transaction rejected");
 		} finally {
@@ -89,6 +113,11 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 
 	function onPrimary() {
 		if (!x || problem) return;
+		if (ready === false) {
+			const { to, data } = encodeEnsureApprovals(x);
+			void run(to, data, "Index prepared.", () => setReady(true));
+			return;
+		}
 		if (toApprove) {
 			const { to, data } = encodeApproveLeg(x, toApprove.i);
 			void run(to, data, `Approved ${x.legs[toApprove.i].assetSymbol}.`);
@@ -117,7 +146,9 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 	const positionUsd = w && state ? (w.shares * state.sharePrice) / 10n ** 18n : 0n;
 	const primaryLabel = busy
 		? "Sending…"
-		: toApprove
+		: ready === false
+			? "Prepare index (one-time)"
+			: toApprove
 			? `Approve ${x.legs[toApprove.i].assetSymbol}`
 			: `Deposit into ${x.symbol}`;
 

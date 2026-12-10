@@ -5,13 +5,17 @@ import { fmtAmount, parseAmount } from "../../lib/format.ts";
 import {
 	basketsOfChain,
 	readBasket,
+	readBasketMinimum,
+	readBasketVaultReady,
 	readBasketWallet,
 	encodeApprove,
+	encodeEnsureVaultApproval,
 	encodeDeposit,
 	encodeRedeem,
 	type Basket,
 	type Profile,
 	type BasketState,
+	type BasketMinimum,
 	type BasketWalletState,
 } from "../../lib/baskets.ts";
 import {
@@ -43,6 +47,8 @@ export function BasketsPanel({
 	const [profileSel, setProfileSel] = useState<Profile>("balanced");
 	const [raw, setRaw] = useState("");
 	const [state, setState] = useState<BasketState | null>(null);
+	const [min, setMin] = useState<BasketMinimum | null>(null);
+	const [ready, setReady] = useState<boolean | null>(null);
 	const [w, setW] = useState<BasketWalletState | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
@@ -67,6 +73,8 @@ export function BasketsPanel({
 		if (!b) return;
 		try {
 			setState(await readBasket(b));
+			setMin(await readBasketMinimum(b).catch(() => null));
+			setReady(await readBasketVaultReady(b).then((r) => r.ready).catch(() => null));
 			if (wallet.address && !wallet.wrongChain) {
 				setW(await readBasketWallet(b, wallet.address));
 				if (canZap) setUsdcBal(await readUsdcBalance(chain, wallet.address));
@@ -131,6 +139,22 @@ export function BasketsPanel({
 		amount !== null &&
 		usdcAllowance < amount;
 
+	// The basket funds each tier in the vault separately and the vault rejects
+	// any tranche under `mandate.minDepositUsd`, so the ticket has to cover the
+	// floor divided by the profile's largest weight.
+	const minTicket = min && min.amount > 0n ? min : null;
+	const belowMin =
+		minTicket !== null &&
+		amount !== null &&
+		amount > 0n &&
+		(payUsdc
+			? !!quote && quote.ok && quote.buyAmount < minTicket.amount
+			: amount < minTicket.amount);
+	const minText =
+		minTicket !== null
+			? `Minimum is ${fmtAmount(minTicket.amount, 4, BigInt(b.assetDecimals))} ${b.assetSymbol} (≈ $${fmtAmount(minTicket.usd, 2, 18n)}): the vault needs $10 worth in every tier.`
+			: null;
+
 	const problem = !wallet.address
 		? "Connect a wallet"
 		: wallet.wrongChain
@@ -139,15 +163,17 @@ export function BasketsPanel({
 				? "Loading…"
 				: raw && amount === null
 					? "Invalid amount"
-					: payUsdc
-						? usdcBal !== null && amount !== null && amount > usdcBal
-							? "Exceeds your USDC balance"
-							: amount !== null && amount > 0n && !quoting && quote && !quote.ok
-								? "No swap route for this amount"
-								: null
-						: amount !== null && amount > w.assetBalance
-							? "Exceeds your balance"
-							: null;
+					: belowMin
+						? minText
+						: payUsdc
+							? usdcBal !== null && amount !== null && amount > usdcBal
+								? "Exceeds your USDC balance"
+								: amount !== null && amount > 0n && !quoting && quote && !quote.ok
+									? "No swap route for this amount"
+									: null
+							: amount !== null && amount > w.assetBalance
+								? "Exceeds your balance"
+								: null;
 
 	async function run(
 		to: string,
@@ -192,7 +218,10 @@ export function BasketsPanel({
 			}
 			return;
 		}
-		if (needsApproval) {
+		if (ready === false) {
+			const { to, data } = encodeEnsureVaultApproval(b);
+			void run(to, data, "Basket prepared.", () => setReady(true));
+		} else if (needsApproval) {
 			const { to, data } = encodeApprove(b);
 			void run(to, data, "Approved.");
 		} else {
@@ -220,7 +249,9 @@ export function BasketsPanel({
 			? needsUsdcApproval
 				? "Approve USDC"
 				: `Swap USDC → ${b.assetSymbol}`
-			: needsApproval
+			: ready === false
+					? "Prepare basket (one-time)"
+					: needsApproval
 				? `Approve ${b.assetSymbol}`
 				: `Deposit into ${b.label}`;
 
