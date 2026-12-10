@@ -67,11 +67,30 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 		modal.closeModal();
 	}
 
+	const onTarget = (list: string[]) =>
+		list.find((a) => a.split(":")[1] === String(chainId));
+
+	// Wallets may approve a subset of the requested namespaces. If the session
+	// has no account on the target chain, request a switch: WalletKit wallets
+	// answer with a session_update that adds the chain's accounts, and
+	// UniversalProvider also pins its default chain to it.
+	if (!onTarget(provider.session?.namespaces?.eip155?.accounts ?? [])) {
+		try {
+			await provider.request({
+				method: "wallet_switchEthereumChain",
+				params: [{ chainId: `0x${chainId.toString(16)}` }],
+			});
+		} catch {
+			/* fall through — the caller reports the wallet's actual chain */
+		}
+	}
+
 	const accounts = provider.session?.namespaces?.eip155?.accounts ?? [];
 
-	// A CAIP-10 account is "eip155:<chainId>:<address>". Read both from it: the
-	// address is the last segment, the approved chain the middle one.
-	const parts = accounts[0]?.split(":") ?? [];
+	// A CAIP-10 account is "eip155:<chainId>:<address>". Prefer an account on
+	// the chain we asked for; read the address and the chain from it.
+	const chosen = onTarget(accounts) ?? accounts[0];
+	const parts = chosen?.split(":") ?? [];
 	const address = parts.length === 3 ? parts[2] : null;
 	const sessionChainId = parts.length === 3 ? Number(parts[1]) : NaN;
 	if (!address) {

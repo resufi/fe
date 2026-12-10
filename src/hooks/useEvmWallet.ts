@@ -195,10 +195,36 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 			if (chainId !== target.chainId) {
 				throw new Error(`Switch the wallet to ${target.name} first`);
 			}
-			return (await p.request({
-				method: "eth_sendTransaction",
-				params: [{ from: address, to, data }],
-			})) as string;
+			const sendOnce = () =>
+				p.request({
+					method: "eth_sendTransaction",
+					params: [{ from: address, to, data }],
+				}) as Promise<string>;
+			const missingChain = (e: unknown) =>
+				(e instanceof Error ? e.message : "").includes("request() chainId");
+
+			try {
+				return await sendOnce();
+			} catch (e) {
+				if (!missingChain(e)) throw e;
+				// WalletConnect session has no account on the target chain. Ask the
+				// wallet to switch: WalletKit answers with a session_update that adds
+				// the chain's accounts, after which the same request goes through.
+				await p.request({
+					method: "wallet_switchEthereumChain",
+					params: [{ chainId: target.chainIdHex }],
+				});
+				try {
+					return await sendOnce();
+				} catch (e2) {
+					if (missingChain(e2)) {
+						throw new Error(
+							`Your wallet session has no ${target.name} account. Disconnect and reconnect the wallet.`,
+						);
+					}
+					throw e2;
+				}
+			}
 		},
 		[active, address, chainId, target],
 	);
