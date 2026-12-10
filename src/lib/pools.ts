@@ -45,6 +45,13 @@ export type Pool = {
 	unit: string;
 
 	decimals: number;
+	/**
+	 * Decimals of the tranche share tokens, when they differ from the asset's.
+	 * Base MSFT/NVDA vaults mint 18-decimal shares against an 8-decimal asset;
+	 * formatting shares with `decimals` there would be off by 10^10.
+	 * Defaults to `decimals` when omitted.
+	 */
+	shareDecimals?: number;
 	network: string;
 	deployed: boolean;
 	mandate: Mandate;
@@ -249,6 +256,8 @@ export const POOLS: Pool[] = [
 		asset: "MSFT",
 		unit: "USD",
 		decimals: 8,
+		// Base vaults mint 18-decimal shares regardless of the asset's decimals.
+		shareDecimals: 18,
 		network: "mainnet",
 		deployed: true,
 		priceFeed: "chainlink",
@@ -269,6 +278,8 @@ export const POOLS: Pool[] = [
 		asset: "NVDA",
 		unit: "USD",
 		decimals: 8,
+		// Base vaults mint 18-decimal shares regardless of the asset's decimals.
+		shareDecimals: 18,
 		network: "mainnet",
 		deployed: true,
 		priceFeed: "chainlink",
@@ -351,6 +362,14 @@ export const poolsOfCategory = (category: CategoryId): Pool[] =>
 
 export const findPool = (id: string): Pool | undefined =>
 	POOLS.find((p) => p.id === id);
+
+/**
+ * Decimals to format tranche shares with. Do not reach for `pool.decimals`
+ * directly anywhere shares are displayed or parsed — they coincide today for
+ * every pool except Base, where they do not.
+ */
+export const shareDecimalsOf = (pool: Pool): number =>
+	pool.shareDecimals ?? pool.decimals;
 
 const STORAGE_KEY = "resu:pool";
 

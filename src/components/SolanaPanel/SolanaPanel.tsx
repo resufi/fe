@@ -13,6 +13,9 @@ type Props = {
 	data: ProtocolData;
 	trancheId: number;
 	asset: string;
+	decimals: number;
+	/** Tranche share decimals; defaults to `decimals` when the pool omits them. */
+	shareDecimals?: number;
 	contracts?: SolanaContracts;
 	wallet: ReturnType<typeof useSolanaWallet>;
 	onDone: () => void;
@@ -20,12 +23,28 @@ type Props = {
 
 const MIN_DEPOSIT = 1_000_000n;
 
-export function SolanaPanel({ data, trancheId, asset, contracts, wallet, onDone }: Props) {
+export function SolanaPanel({
+	data,
+	trancheId,
+	asset,
+	decimals,
+	shareDecimals,
+	contracts,
+	wallet,
+	onDone,
+}: Props) {
 	const [raw, setRaw] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
 
-	const amount = parseAmount(raw);
+	// Token units are not the same across Solana pools: USDC has 6 decimals,
+	// JitoSOL 9. Parsing or formatting with any fixed number turns 1 USDC into
+	// 1000 (or shifts a balance by three zeros), so every amount here goes
+	// through the pool's own decimals.
+	const d = BigInt(decimals);
+	// Shares are their own SPL token and may not share the asset's decimals.
+	const sd = BigInt(shareDecimals ?? decimals);
+	const amount = parseAmount(raw, d);
 	const meta = TRANCHES[trancheId];
 	const w = data.wallet;
 
@@ -72,10 +91,10 @@ export function SolanaPanel({ data, trancheId, asset, contracts, wallet, onDone 
 					<button
 						type="button"
 						className={`${css.linkish} num`}
-						onClick={() => w && setRaw(fmtAmount(w.balance, 9).replace(/[\s,]/g, ""))}
+						onClick={() => w && setRaw(fmtAmount(w.balance, decimals, d).replace(/[\s,]/g, ""))}
 						disabled={!w || w.balance === 0n}
 					>
-						{w ? fmtAmount(w.balance) : "…"}
+						{w ? fmtAmount(w.balance, 2, d) : "…"}
 					</button>
 				</header>
 
@@ -119,18 +138,18 @@ export function SolanaPanel({ data, trancheId, asset, contracts, wallet, onDone 
 										<span className="muted small">{TRANCHES[p.trancheId].name}</span>
 										<div className={pos.figures}>
 											<div className={`${pos.value} num`}>
-												{fmtAmount(p.valueNow)}
+												{fmtAmount(p.valueNow, 2, d)}
 												<span className="muted"> {asset}</span>
 											</div>
 											<div className="muted small num">
-												{fmtAmount(p.shares + p.pendingShares, 4)} shares
+												{fmtAmount(p.shares + p.pendingShares, 4, sd)} shares
 											</div>
 										</div>
 									</div>
 
 									{waiting && (
 										<p className={pos.hint}>
-											{fmtAmount(p.pendingShares, 4)} exiting · available in{" "}
+											{fmtAmount(p.pendingShares, 4, sd)} exiting · available in{" "}
 											{fmtDuration(p.unlockAt - now)}
 										</p>
 									)}

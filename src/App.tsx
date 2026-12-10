@@ -32,7 +32,7 @@ import { loadCategory, saveCategory, type CategoryId } from "./lib/categories.ts
 import { poolsOfCategory } from "./lib/pools.ts";
 import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
 import { evmChain, EVM_CHAINS } from "./lib/evm.ts";
-import { loadPool, savePool, type Pool } from "./lib/pools.ts";
+import { loadPool, savePool, shareDecimalsOf, type Pool } from "./lib/pools.ts";
 import {
 	DetailsSkeleton,
 	FormSkeleton,
@@ -226,6 +226,8 @@ export default function App() {
 												data={live}
 												trancheId={selected}
 												asset={pool.asset}
+												decimals={pool.decimals}
+												shareDecimals={shareDecimalsOf(pool)}
 												contracts={pool.solana}
 												wallet={solana}
 												onDone={() => void refresh()}
@@ -249,6 +251,7 @@ export default function App() {
 												asset={pool.asset}
 												unit={pool.unit}
 												decimals={pool.decimals}
+												shareDecimals={shareDecimalsOf(pool)}
 												onDone={() => void refresh()}
 											/>
 										</>

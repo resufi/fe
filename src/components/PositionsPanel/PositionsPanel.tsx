@@ -15,6 +15,8 @@ type Props = {
 	unit: string;
 
 	decimals: number;
+	/** Tranche share decimals; defaults to `decimals` when the pool omits them. */
+	shareDecimals?: number;
 	onDone: () => void;
 };
 
@@ -24,6 +26,7 @@ export function PositionsPanel({
 	asset,
 	unit,
 	decimals,
+	shareDecimals,
 	onDone,
 }: Props) {
 	if (!data.wallet || data.wallet.positions.length === 0) {
@@ -42,6 +45,7 @@ export function PositionsPanel({
 						asset={asset}
 						unit={unit}
 						decimals={decimals}
+						shareDecimals={shareDecimals}
 						withdrawDelay={withdrawDelay}
 						onDone={onDone}
 					/>
@@ -57,6 +61,7 @@ function PositionRow({
 	asset,
 	unit,
 	decimals,
+	shareDecimals,
 	withdrawDelay,
 	onDone,
 }: {
@@ -65,6 +70,7 @@ function PositionRow({
 	asset: string;
 	unit: string;
 	decimals: number;
+	shareDecimals?: number;
 	withdrawDelay: number;
 	onDone: () => void;
 }) {
@@ -72,6 +78,8 @@ function PositionRow({
 	const wallet = useTonAddress();
 	const [busy, setBusy] = useState(false);
 	const meta = TRANCHES[pos.trancheId];
+	// Shares are separate jetton masters; they need not match the asset.
+	const sd = BigInt(shareDecimals ?? decimals);
 
 	const { shareWallet, ticket } = pos;
 	const now = Math.floor(Date.now() / 1000);
@@ -105,14 +113,14 @@ function PositionRow({
 					</div>
 					<div className="muted small num">
 						{rate === null ? null : <>{fmtAmount(pos.valueNow, 4, BigInt(decimals))} {asset} · </>}
-						{fmtAmount(pos.shares + pos.pendingShares, 4, BigInt(decimals))} shares
+						{fmtAmount(pos.shares + pos.pendingShares, 4, sd)} shares
 					</div>
 				</div>
 			</div>
 
 			{waiting && (
 				<p className={css.hint}>
-					{fmtAmount(pos.pendingShares, 4, BigInt(decimals))} exiting · available in{" "}
+					{fmtAmount(pos.pendingShares, 4, sd)} exiting · available in{" "}
 					{fmtDuration(pos.unlockAt - now)}
 				</p>
 			)}
