@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { TrancheState } from "../../lib/chain.ts";
 import { Mandate, TRANCHES } from "../../lib/config.ts";
 import type { Pool, PoolKind } from "../../lib/pools.ts";
-import { fmtAmount, fmtBps, toGram } from "../../lib/format.ts";
+import { fmtAmount, fmtApy, fmtBps, toGram } from "../../lib/format.ts";
 import s from "./Waterfall.module.css";
 
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
 	headroom: bigint;
 	mandate: Mandate;
 	rate: number | null;
+	baseApy: number | null;
 
 	asset: string;
 
@@ -24,37 +25,89 @@ type Props = {
 	onSelect: (id: number) => void;
 };
 
-function rateLabel(
+type RateView = { label: string; caption: string };
+
+/**
+ * What a tranche earns per year under the current mix, mirroring
+ * accrue_protection() in the vault: the senior fee is taken from senior
+ * assets and passed down (to mezz first, then junior); the mezz fee is
+ * charged only while a junior tranche exists. No protected tranche means no
+ * fee at all, so senior simply earns the base yield.
+ *
+ * Returns null when the tranche has no deposits — nobody earns there yet.
+ */
+function trancheApy(
+	id: number,
+	m: Mandate,
+	tranches: TrancheState[],
+	baseApy: number,
+): number | null {
+	const hasJ = tranches[0].totalShares > 0n;
+	const hasM = tranches[1].totalShares > 0n;
+	const protectedExists = hasJ || hasM;
+
+	const seniorFee = m.seniorFeeBps / 10000;
+	const mezzFee = m.mezzFeeBps / 10000;
+	const toMezz = m.seniorFeeToMezzBps / 10000;
+
+	const S = Number(tranches[2].totalAssets);
+	const M = Number(tranches[1].totalAssets);
+	const J = Number(tranches[0].totalAssets);
+
+	if (id === 2) return protectedExists ? baseApy - seniorFee : baseApy;
+
+	if (id === 1) {
+		if (!hasM || M <= 0) return null;
+		// With no junior tranche the whole senior fee lands on mezz.
+		const fromSenior = seniorFee * (hasJ ? toMezz : 1) * (S / M);
+		// The mezz fee is only charged while junior exists to protect.
+		return baseApy + fromSenior - (hasJ ? mezzFee : 0);
+	}
+
+	if (!hasJ || J <= 0) return null;
+	// With no mezz tranche its share of the senior fee goes to junior.
+	const fromSenior = seniorFee * (hasM ? 1 - toMezz : 1) * (S / J);
+	const fromMezz = hasM ? mezzFee * (M / J) : 0;
+	return baseApy + fromSenior + fromMezz;
+}
+
+function rateView(
 	id: number,
 	m: Mandate,
 	kind: PoolKind,
-	juniorAssets: bigint,
+	tranches: TrancheState[],
 	total: bigint,
-): string {
+	baseApy: number | null,
+): RateView {
 	if (kind === "coupon") {
-		if (id === 2) return `+${fmtBps(m.seniorRateBps ?? 0)}`;
-		if (id === 1) return `+${fmtBps(m.mezzRateBps ?? 0)}`;
-
+		if (id === 2) return { label: `+${fmtBps(m.seniorRateBps ?? 0)}`, caption: "fixed · per year" };
+		if (id === 1) return { label: `+${fmtBps(m.mezzRateBps ?? 0)}`, caption: "fixed · per year" };
+		const juniorAssets = tranches[0].totalAssets;
 		if (juniorAssets > 0n)
-			return `${(Number(total) / Number(juniorAssets)).toFixed(1)}×`;
+			return {
+				label: `${(Number(total) / Number(juniorAssets)).toFixed(1)}×`,
+				caption: "price leverage",
+			};
 		if (m.weights && m.weights[0] > 0)
-			return `${(100 / m.weights[0]).toFixed(1)}×`;
-		return "highest yield";
+			return { label: `${(100 / m.weights[0]).toFixed(1)}×`, caption: "price leverage" };
+		return { label: "—", caption: "price leverage" };
 	}
-	if (id === 2) return `−${fmtBps(m.seniorFeeBps)}`;
-	if (id === 1) {
-		const net = (m.seniorFeeBps * m.seniorFeeToMezzBps) / 10000 - m.mezzFeeBps;
-		return `${net >= 0 ? "+" : "−"}${fmtBps(Math.abs(net))}`;
-	}
-	return "highest yield";
+
+	if (baseApy === null) return { label: "—", caption: "no live APY feed" };
+
+	// Nothing deposited at all: the first depositor keeps the full base yield,
+	// whichever tier they pick — no fee is charged without protected assets.
+	if (total === 0n) return { label: fmtApy(baseApy), caption: "est. APY · base yield" };
+
+	const apy = trancheApy(id, m, tranches, baseApy);
+	if (apy === null) return { label: "—", caption: "waiting for deposits" };
+
+	return { label: fmtApy(apy), caption: "est. APY · current mix" };
 }
 
 export function rateCaption(id: number, kind: PoolKind): string {
-	if (kind === "coupon")
-		return id === 0 ? "price leverage" : "fixed · per year";
-	if (id === 2) return "protection fee · yr";
-	if (id === 1) return "net · per year";
-	return "variable yield";
+	if (kind === "coupon") return id === 0 ? "price leverage" : "fixed · per year";
+	return "est. APY · current mix";
 }
 
 export function Waterfall({
@@ -62,6 +115,7 @@ export function Waterfall({
 	headroom,
 	mandate,
 	rate,
+	baseApy,
 	asset,
 	decimals,
 	kind,
@@ -122,25 +176,25 @@ export function Waterfall({
 
 							<span className={s.figures}>
 								{(() => {
-									const label = rateLabel(
+									const view = rateView(
 										id,
 										mandate,
 										kind,
-										tranches[0].totalAssets,
+										tranches,
 										total,
+										baseApy,
 									);
-									const figure = /\d/.test(label);
 									return (
-										<span
-											className={
-												figure ? `${s.rate} num` : `${s.rate} ${s.rateWord}`
-											}
-										>
-											{label}
-										</span>
+										<>
+											<span
+												className={`${s.rate} ${/\d/.test(view.label) ? "num" : s.rateWord}`}
+											>
+												{view.label}
+											</span>
+											<span className={s.caption}>{view.caption}</span>
+										</>
 									);
 								})()}
-								<span className={s.caption}>{rateCaption(id, kind)}</span>
 								<span className={`${s.pool} num`}>
 									{rate === null
 										? `${fmtAmount(state.totalAssets, 2, BigInt(decimals))} ${asset}`

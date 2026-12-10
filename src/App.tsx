@@ -189,6 +189,7 @@ export default function App() {
 										headroom={live.headroom}
 										mandate={pool.mandate}
 										rate={live.rate}
+										baseApy={live.baseApy}
 										asset={pool.kind === "coupon" ? pool.unit : pool.asset}
 										decimals={pool.decimals}
 										kind={pool.kind}

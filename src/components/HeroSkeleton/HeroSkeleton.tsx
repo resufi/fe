@@ -56,15 +56,9 @@ export const HeroSkeleton = ({
 						</span>
 					</span>
 					<span className={wf.figures}>
-						{kind === "fee" && id === 0 ? (
-							<span className={`${wf.rate} ${wf.rateWord}`}>
-								<Hidden>highest yield</Hidden>
-							</span>
-						) : (
-							<span className={`${wf.rate} num`}>
-								<Hidden>+0.0%</Hidden>
-							</span>
-						)}
+						<span className={`${wf.rate} num`}>
+							<Hidden>+0.00%</Hidden>
+						</span>
 						<span className={wf.caption}>
 							<Hidden>{rateCaption(id, kind)}</Hidden>
 						</span>

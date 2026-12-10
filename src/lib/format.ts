@@ -50,6 +50,13 @@ export function fmtBps(bps: number): string {
     return `${bps / 100}%`;
 }
 
+/** A decimal fraction as a signed percentage: 0.0521 → "+5.21%". */
+export function fmtApy(fraction: number): string {
+    const pct = fraction * 100;
+    const sign = pct < 0 ? '−' : '+';
+    return `${sign}${Math.abs(pct).toFixed(2)}%`;
+}
+
 export function fmtDuration(seconds: number): string {
     const days = Math.round(seconds / 86400);
     if (days >= 1) return days === 1 ? '1 day' : `${days} days`;

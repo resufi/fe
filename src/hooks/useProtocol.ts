@@ -5,6 +5,7 @@ import { addrOf, TRANCHES } from '../lib/config';
 import type { Pool } from '../lib/pools';
 import type { ChainId } from '../lib/chains';
 import { readSolanaVault, readSolanaWallet } from '../lib/solana';
+import { readBaseApy } from '../lib/apy';
 import { readVault as readEvmVault, readWallet as readEvmWallet, EVM_CHAINS, type EvmPoolContracts, type EvmVaultState } from '../lib/evm';
 
 function hoursUntilUsMarketOpen(): number {
@@ -76,6 +77,9 @@ export type ProtocolData = {
     wallet: WalletData | null;
 
     rate: number | null;
+
+    /** Underlying asset's live yield before the vault's fee, as a fraction. */
+    baseApy: number | null;
 };
 
 function assetsForShares(t: TrancheState, shares: bigint): bigint {
@@ -122,7 +126,11 @@ export function useProtocol(
         try {
             if (chain === "solana") {
                 if (!pool.vault) return;
-                const v = await readSolanaVault(pool.vault);
+                // Cached for minutes upstream; fetched alongside the vault.
+                const [v, baseApy] = await Promise.all([
+                    readSolanaVault(pool.vault),
+                    readBaseApy(pool),
+                ]);
                 const tranches = v.tranches.map((t) => ({
                     totalAssets: t.totalAssets,
                     totalShares: t.totalShares,
@@ -139,6 +147,7 @@ export function useProtocol(
                     vault,
                     headroom: lossHeadroom(tranches, vault),
                     rate: null,
+                    baseApy,
                 };
 
                 if (!solanaAddress) {
@@ -191,7 +200,7 @@ export function useProtocol(
                     withdrawDelay: pool.mandate.withdrawDelay,
                 };
 
-                const base = { tranches, vault, headroom: 0n, rate: null };
+                const base = { tranches, vault, headroom: 0n, rate: null, baseApy: null };
 
                 if (isPaused || !evmAddress) {
                     setData({ ...base, wallet: null });
@@ -219,6 +228,7 @@ export function useProtocol(
             }
 
             if (!pool.deployed) return;
+            const apyPromise = readBaseApy(pool);
             const vaultAddr = addr.vault();
             const tranches: TrancheState[] = [];
             for (const t of TRANCHES) {
@@ -226,11 +236,12 @@ export function useProtocol(
             }
             const vault = await readVaultState(vaultAddr);
             const headroom = lossHeadroom(tranches, vault);
+            const baseApy = await apyPromise;
 
             const ratePool = addr.assetPool();
             const rate = ratePool ? await readAssetRate(ratePool, addr.jettonMaster()) : null;
 
-            setData({ tranches, vault, headroom, rate, wallet: null });
+            setData({ tranches, vault, headroom, rate, baseApy, wallet: null });
             if (!wallet) {
                 return;
             }
@@ -263,7 +274,7 @@ export function useProtocol(
                 });
             }
 
-            setData({ tranches, vault, headroom, rate, wallet: { balance, jettonWallet, positions } });
+            setData({ tranches, vault, headroom, rate, baseApy, wallet: { balance, jettonWallet, positions } });
         } catch (e) {
             const raw = e instanceof Error ? e.message : 'Could not read network data';
 

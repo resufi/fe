@@ -22,6 +22,8 @@ import { CONTRACTS as MONAD, MANDATE as MONAD_MANDATE } from "./monad.ts";
 
 export type PoolKind = "fee" | "coupon";
 
+export type YieldSource = { kind: "tonstakers" } | { kind: "p0"; bank: string };
+
 export type Pool = {
 	id: string;
 	chain: ChainId;
@@ -45,6 +47,9 @@ export type Pool = {
 	minDeposit: bigint;
 
 	ratePool?: string;
+
+	/** Where the underlying asset's live base yield comes from, if anywhere. */
+	yieldSource?: YieldSource;
 
 	priceFeed?: "chainlink";
 
@@ -99,6 +104,11 @@ function tonPool(
 			asset === "tsTON"
 				? "EQCkWxfyhAkim3g2DjKQQg8T5P4g-Q1-K_jErGcDJZ4i-vqR"
 				: undefined,
+		// Tonstakers only stakes on mainnet; there is no testnet feed.
+		yieldSource:
+			asset === "tsTON" && a.network === "mainnet"
+				? { kind: "tonstakers" }
+				: undefined,
 		vault: a.vault ?? null,
 		registry: a.registry ?? null,
 		jettonMaster: a.jettonMaster ?? null,
@@ -125,6 +135,7 @@ const solanaRaw = (SOLANA_NETWORK === "mainnet" ? solanaMainnet : solanaDevnet) 
 const p0Raw = (SOLANA_NETWORK === "mainnet" ? solanaP0Mainnet : solanaP0Devnet) as unknown as Artifact & {
 	assetMint?: string | null;
 	trancheMints?: string[];
+	strategy?: { enabled?: boolean; bank?: string };
 };
 
 export const POOLS: Pool[] = [
@@ -285,6 +296,9 @@ export const POOLS: Pool[] = [
 		network: SOLANA_NETWORK,
 		deployed: Boolean(p0Raw.vault),
 		mandate: p0Raw.mandate,
+		yieldSource: p0Raw.strategy?.bank
+			? { kind: "p0", bank: p0Raw.strategy.bank }
+			: undefined,
 		minDeposit: minDepositOf(p0Raw, 6),
 		vault: p0Raw.vault ?? null,
 		registry: p0Raw.registry ?? null,

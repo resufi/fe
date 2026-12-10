@@ -65,7 +65,7 @@ export const TRANCHES = [
 
 		name: "Aggressive",
 		tech: "Junior",
-		order: "Highest yield · takes the first loss",
+		order: "Takes the first loss",
 		hue: "--junior",
 	},
 	{
