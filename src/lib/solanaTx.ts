@@ -10,7 +10,7 @@ import {
 	getAssociatedTokenAddressSync,
 	createAssociatedTokenAccountInstruction,
 } from "@solana/spl-token";
-import { solanaDeployment } from "./solana.ts";
+import { solanaDeployment, type SolanaContracts } from "./solana.ts";
 import { env } from "./env.ts";
 
 const RPC: Record<string, string> = {
@@ -40,24 +40,35 @@ const u64 = (v: bigint): Uint8Array => {
 
 const key = (s: string) => new PublicKey(s);
 
-const pda = (seeds: (Buffer | Uint8Array)[]) =>
-	PublicKey.findProgramAddressSync(seeds, key(solanaDeployment.programId!))[0];
+const pda = (seeds: (Buffer | Uint8Array)[], programId: string) =>
+	PublicKey.findProgramAddressSync(seeds, key(programId))[0];
 
-export const trancheMint = (id: number) => key(solanaDeployment.trancheMints[id]);
+export const trancheMint = (id: number, c: SolanaContracts) =>
+	key(c.trancheMints[id]);
 
-export const ticketAddress = (owner: PublicKey, trancheId: number) =>
-	pda([
-		Buffer.from("ticket"),
-		key(solanaDeployment.vault!).toBuffer(),
-		owner.toBuffer(),
-		Buffer.from([trancheId]),
-	]);
+export const ticketAddress = (
+	owner: PublicKey,
+	trancheId: number,
+	c: SolanaContracts,
+) =>
+	pda(
+		[
+			Buffer.from("ticket"),
+			key(c.vault).toBuffer(),
+			owner.toBuffer(),
+			Buffer.from([trancheId]),
+		],
+		c.programId,
+	);
 
-export const assetAccount = (owner: PublicKey) =>
-	getAssociatedTokenAddressSync(key(solanaDeployment.assetMint!), owner);
+export const assetAccount = (owner: PublicKey, c: SolanaContracts) =>
+	getAssociatedTokenAddressSync(key(c.assetMint), owner);
 
-export const shareAccount = (owner: PublicKey, trancheId: number) =>
-	getAssociatedTokenAddressSync(trancheMint(trancheId), owner);
+export const shareAccount = (
+	owner: PublicKey,
+	trancheId: number,
+	c: SolanaContracts,
+) => getAssociatedTokenAddressSync(trancheMint(trancheId, c), owner);
 
 async function ensureAccount(
 	conn: Connection,
@@ -87,13 +98,14 @@ export async function buildDeposit(
 	owner: PublicKey,
 	trancheId: number,
 	amount: bigint,
+	c: SolanaContracts,
 ): Promise<Uint8Array> {
 	const conn = connection();
-	const d = solanaDeployment;
+	const d = c;
 	const tx = new Transaction();
 
-	const shares = shareAccount(owner, trancheId);
-	await ensureAccount(conn, tx, owner, trancheMint(trancheId), shares);
+	const shares = shareAccount(owner, trancheId, d);
+	await ensureAccount(conn, tx, owner, trancheMint(trancheId, d), shares);
 
 	const data = new Uint8Array([
 		...(await discriminator("deposit")),
@@ -102,14 +114,14 @@ export async function buildDeposit(
 	]);
 
 	tx.add({
-		programId: key(d.programId!),
+		programId: key(d.programId),
 		keys: [
-			{ pubkey: key(d.vault!), isSigner: false, isWritable: true },
-			{ pubkey: key(d.assetMint!), isSigner: false, isWritable: false },
-			{ pubkey: key(d.assetVault!), isSigner: false, isWritable: true },
-			{ pubkey: trancheMint(trancheId), isSigner: false, isWritable: true },
+			{ pubkey: key(d.vault), isSigner: false, isWritable: true },
+			{ pubkey: key(d.assetMint), isSigner: false, isWritable: false },
+			{ pubkey: key(d.assetVault), isSigner: false, isWritable: true },
+			{ pubkey: trancheMint(trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: owner, isSigner: true, isWritable: true },
-			{ pubkey: assetAccount(owner), isSigner: false, isWritable: true },
+			{ pubkey: assetAccount(owner, d), isSigner: false, isWritable: true },
 			{ pubkey: shares, isSigner: false, isWritable: true },
 			{ pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
 		],
@@ -123,9 +135,10 @@ export async function buildRequestWithdrawal(
 	owner: PublicKey,
 	trancheId: number,
 	shares: bigint,
+	c: SolanaContracts,
 ): Promise<Uint8Array> {
 	const conn = connection();
-	const d = solanaDeployment;
+	const d = c;
 	const tx = new Transaction();
 
 	const data = new Uint8Array([
@@ -135,13 +148,13 @@ export async function buildRequestWithdrawal(
 	]);
 
 	tx.add({
-		programId: key(d.programId!),
+		programId: key(d.programId),
 		keys: [
-			{ pubkey: key(d.vault!), isSigner: false, isWritable: true },
-			{ pubkey: trancheMint(trancheId), isSigner: false, isWritable: true },
+			{ pubkey: key(d.vault), isSigner: false, isWritable: true },
+			{ pubkey: trancheMint(trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: owner, isSigner: true, isWritable: true },
-			{ pubkey: shareAccount(owner, trancheId), isSigner: false, isWritable: true },
-			{ pubkey: ticketAddress(owner, trancheId), isSigner: false, isWritable: true },
+			{ pubkey: shareAccount(owner, trancheId, d), isSigner: false, isWritable: true },
+			{ pubkey: ticketAddress(owner, trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
 			{ pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
 		],
@@ -154,23 +167,24 @@ export async function buildRequestWithdrawal(
 export async function buildClaim(
 	owner: PublicKey,
 	trancheId: number,
+	c: SolanaContracts,
 ): Promise<Uint8Array> {
 	const conn = connection();
-	const d = solanaDeployment;
+	const d = c;
 	const tx = new Transaction();
 
-	const asset = assetAccount(owner);
-	await ensureAccount(conn, tx, owner, key(d.assetMint!), asset);
+	const asset = assetAccount(owner, d);
+	await ensureAccount(conn, tx, owner, key(d.assetMint), asset);
 
 	tx.add({
-		programId: key(d.programId!),
+		programId: key(d.programId),
 		keys: [
-			{ pubkey: key(d.vault!), isSigner: false, isWritable: true },
-			{ pubkey: key(d.assetMint!), isSigner: false, isWritable: false },
-			{ pubkey: key(d.assetVault!), isSigner: false, isWritable: true },
+			{ pubkey: key(d.vault), isSigner: false, isWritable: true },
+			{ pubkey: key(d.assetMint), isSigner: false, isWritable: false },
+			{ pubkey: key(d.assetVault), isSigner: false, isWritable: true },
 			{ pubkey: owner, isSigner: true, isWritable: true },
 			{ pubkey: asset, isSigner: false, isWritable: true },
-			{ pubkey: ticketAddress(owner, trancheId), isSigner: false, isWritable: true },
+			{ pubkey: ticketAddress(owner, trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
 		],
 		data: Buffer.from(await discriminator("claim")),

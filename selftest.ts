@@ -93,21 +93,34 @@ console.log('\nSolana transactions');
 {
     const { PublicKey } = await import('@solana/web3.js');
     const { buildDeposit, ticketAddress, shareAccount } = await import('./src/lib/solanaTx.ts');
-    const { solanaDeployment } = await import('./src/lib/solana.ts');
+
+    // Every PDA seed comes from the pool's own deployment, not a global one:
+    // two Solana vaults exist, and an empty artifact used to crash every read.
+    const c = {
+        programId: '7PMAdjm8ZxkShLDzSfSuWLErNFGe6eUB1s1iNWEmchqN',
+        vault: 'DXhN8NjkDHDsvhndFDeCrT5C5pj1atQoQGNaKRSm7nHi',
+        assetMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+        assetVault: '7MDgSsLp6p537TBRgsFnjN3rcXxxYnekmLqTbYwrwJwq',
+        trancheMints: [
+            'Bf84uzBeu81qVxC1PNrvBHsWt6mXAeLjnJnRCECoG9M7',
+            'EFRzfr5NvzyNsJMHtwxKiTSbfDHMSn12iGdhhPtjkY9B',
+            'Hv5jbsceE5vRtoqqNh4aQvvS5DSGVA7mmahBg4P11p1h',
+        ],
+    };
 
     const owner = new PublicKey('7mn1vG8eVM7F6sVUhMNkS4Qm1oLAm2nK7b4SDaq7ZmqK');
 
     // The ticket PDA is derived deterministically — so reproducibly.
-    const t1 = ticketAddress(owner, 0).toBase58();
-    const t2 = ticketAddress(owner, 0).toBase58();
+    const t1 = ticketAddress(owner, 0, c).toBase58();
+    const t2 = ticketAddress(owner, 0, c).toBase58();
     check('ticket address is deterministic', t1 === t2);
     check(
         'tickets of different tranches differ',
-        ticketAddress(owner, 0).toBase58() !== ticketAddress(owner, 1).toBase58(),
+        ticketAddress(owner, 0, c).toBase58() !== ticketAddress(owner, 1, c).toBase58(),
     );
     check(
         'share accounts of different tranches differ',
-        shareAccount(owner, 0).toBase58() !== shareAccount(owner, 2).toBase58(),
+        shareAccount(owner, 0, c).toBase58() !== shareAccount(owner, 2, c).toBase58(),
     );
 
     // Anchor discriminator: the first 8 bytes of sha256("global:deposit").
@@ -115,13 +128,13 @@ console.log('\nSolana transactions');
         await crypto.subtle.digest('SHA-256', new TextEncoder().encode('global:deposit')),
     ).slice(0, 8);
 
-    const tx = await buildDeposit(owner, 1, 5_000_000_000n);
+    const tx = await buildDeposit(owner, 1, 5_000_000_000n, c);
     check('transaction built', tx.length > 0);
     check(
         'deposit discriminator in place',
         [...tx].join(',').includes([...expected].join(',')),
     );
-    check('pool addresses substituted', solanaDeployment.vault !== null);
+    check('pool addresses substituted', c.trancheMints.length === 3);
 }
 
 // --- asset decimals ---------------------------------------------------

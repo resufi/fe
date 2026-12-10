@@ -226,6 +226,7 @@ export default function App() {
 												data={live}
 												trancheId={selected}
 												asset={pool.asset}
+												contracts={pool.solana}
 												wallet={solana}
 												onDone={() => void refresh()}
 											/>
@@ -260,7 +261,7 @@ export default function App() {
 							{live && (error || (chain === "ton" && !hasApiKey)) && (
 								<p className={`${css.state} small`}>
 									{error
-										? "Data may be stale."
+										? `Couldn't read live data: ${error}`
 										: "Public node is rate-limited, so reads are slow. A toncenter API key removes the limit."}{" "}
 									<button className={css.linkish} onClick={() => void refresh()}>
 										Refresh

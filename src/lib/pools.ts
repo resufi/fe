@@ -9,6 +9,7 @@ import solanaMainnet from "../deployments/solana-mainnet.json" with { type: "jso
 import solanaP0Mainnet from "../deployments/solana-p0-mainnet.json" with { type: "json" };
 import solanaP0Devnet from "../deployments/solana-p0-devnet.json" with { type: "json" };
 import { env } from "./env.ts";
+import type { SolanaContracts } from "./solana.ts";
 import { CONTRACTS, MANDATE as HYPEREVM_MANDATE } from "./hyperevm.ts";
 import { CONTRACTS as ROBINHOOD, MANDATE as ROBINHOOD_MANDATE } from "./robinhood.ts";
 import { CONTRACTS as ARBITRUM, MANDATE as ARBITRUM_MANDATE } from "./arbitrum.ts";
@@ -61,6 +62,8 @@ export type Pool = {
 	registry: string | null;
 	jettonMaster: string | null;
 	trancheMasters: string[];
+	/** Solana only: the deployment's own addresses (PDA seeds depend on them). */
+	solana?: SolanaContracts;
 };
 
 type Artifact = {
@@ -145,6 +148,29 @@ const p0Raw = (SOLANA_NETWORK === "mainnet" ? solanaP0Mainnet : solanaP0Devnet) 
 	trancheMints?: string[];
 	strategy?: { enabled?: boolean; bank?: string };
 };
+
+/**
+ * Complete on-chain addressing for a Solana pool, taken from its own artifact.
+ * The artifact is empty until that vault is deployed, so this returns
+ * undefined rather than half-filled addresses (which used to reach
+ * `new PublicKey(null)` and silently kill every wallet read).
+ */
+function solanaContracts(a: {
+	programId?: string | null;
+	vault?: string | null;
+	assetMint?: string | null;
+	assetVault?: string | null;
+	trancheMints?: string[];
+}): SolanaContracts | undefined {
+	if (!a.programId || !a.vault || !a.assetMint || !a.assetVault) return undefined;
+	return {
+		programId: a.programId,
+		vault: a.vault,
+		assetMint: a.assetMint,
+		assetVault: a.assetVault,
+		trancheMints: a.trancheMints ?? [],
+	};
+}
 
 export const POOLS: Pool[] = [
 	TON_NETWORK === "mainnet"
@@ -290,6 +316,7 @@ export const POOLS: Pool[] = [
 		registry: solanaRaw.registry ?? null,
 		jettonMaster: solanaRaw.assetMint ?? null,
 		trancheMasters: solanaRaw.trancheMints ?? [],
+		solana: solanaContracts(solanaRaw),
 	},
 	{
 		id: "solana-p0",
@@ -312,6 +339,7 @@ export const POOLS: Pool[] = [
 		registry: p0Raw.registry ?? null,
 		jettonMaster: p0Raw.assetMint ?? null,
 		trancheMasters: p0Raw.trancheMints ?? [],
+		solana: solanaContracts(p0Raw),
 	},
 ];
 

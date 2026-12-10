@@ -3,6 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import { TRANCHES, hueStyle } from "../../lib/config.ts";
 import { fmtAmount, fmtDuration, parseAmount } from "../../lib/format.ts";
 import { buildClaim, buildDeposit, buildRequestWithdrawal } from "../../lib/solanaTx.ts";
+import type { SolanaContracts } from "../../lib/solana.ts";
 import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
@@ -12,13 +13,14 @@ type Props = {
 	data: ProtocolData;
 	trancheId: number;
 	asset: string;
+	contracts?: SolanaContracts;
 	wallet: ReturnType<typeof useSolanaWallet>;
 	onDone: () => void;
 };
 
 const MIN_DEPOSIT = 1_000_000n;
 
-export function SolanaPanel({ data, trancheId, asset, wallet, onDone }: Props) {
+export function SolanaPanel({ data, trancheId, asset, contracts, wallet, onDone }: Props) {
 	const [raw, setRaw] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
@@ -29,6 +31,8 @@ export function SolanaPanel({ data, trancheId, asset, wallet, onDone }: Props) {
 
 	const problem = !wallet.address
 		? "Connect a wallet"
+		: !contracts
+			? "Pool is not deployed"
 		: !w
 			? "Loading balance…"
 			: raw && amount === null
@@ -40,7 +44,7 @@ export function SolanaPanel({ data, trancheId, asset, wallet, onDone }: Props) {
 						: null;
 
 	async function submit(build: (owner: PublicKey) => Promise<Uint8Array>, done: string) {
-		if (!wallet.address) return;
+		if (!wallet.address || !contracts) return;
 		setBusy(true);
 		setNote(null);
 		try {
@@ -89,7 +93,7 @@ export function SolanaPanel({ data, trancheId, asset, wallet, onDone }: Props) {
 					disabled={busy || !!problem || amount === null}
 					onClick={() =>
 						void submit(
-							(owner) => buildDeposit(owner, trancheId, amount!),
+							(owner) => buildDeposit(owner, trancheId, amount!, contracts!),
 							"Deposited",
 						)
 					}
@@ -139,7 +143,7 @@ export function SolanaPanel({ data, trancheId, asset, wallet, onDone }: Props) {
 												onClick={() =>
 													void submit(
 														(owner) =>
-															buildRequestWithdrawal(owner, p.trancheId, p.shares),
+															buildRequestWithdrawal(owner, p.trancheId, p.shares, contracts!),
 														"Withdrawal requested",
 													)
 												}
@@ -152,7 +156,7 @@ export function SolanaPanel({ data, trancheId, asset, wallet, onDone }: Props) {
 												className={pos.btn}
 												disabled={busy}
 												onClick={() =>
-													void submit((owner) => buildClaim(owner, p.trancheId), "Claimed")
+													void submit((owner) => buildClaim(owner, p.trancheId, contracts!), "Claimed")
 												}
 											>
 												Claim

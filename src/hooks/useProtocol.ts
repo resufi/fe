@@ -156,7 +156,10 @@ export function useProtocol(
                 }
 
                 setData({ ...base, wallet: null });
-                const w = await readSolanaWallet(solanaAddress, tranches);
+                if (!pool.solana) {
+                    throw new Error("This Solana vault is not deployed yet.");
+                }
+                const w = await readSolanaWallet(solanaAddress, tranches, pool.solana);
                 setData({ ...base, wallet: w });
                 return;
             }

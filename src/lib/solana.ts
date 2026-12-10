@@ -271,17 +271,32 @@ async function creditLiveYield(
 	}
 }
 
+/**
+ * The on-chain addresses a Solana pool needs. There is more than one
+ * deployment (JitoSOL and the P0 USDC vault), and the global artifact is
+ * empty whenever that particular vault was never deployed — so every PDA
+ * must be derived from the *pool's own* artifact, never the global one.
+ */
+export type SolanaContracts = {
+	programId: string;
+	vault: string;
+	assetMint: string;
+	assetVault: string;
+	trancheMints: string[];
+};
+
 export async function readSolanaWallet(
     owner: string,
     tranches: SolanaTranche[],
+    contracts: SolanaContracts,
 ): Promise<WalletData> {
     const { PublicKey } = await import("@solana/web3.js");
     const { assetAccount, shareAccount, ticketAddress } = await import("./solanaTx");
     const key = new PublicKey(owner);
 
-    const assetAta = assetAccount(key);
-    const shareAtas = [0, 1, 2].map((t) => shareAccount(key, t));
-    const tickets = [0, 1, 2].map((t) => ticketAddress(key, t));
+    const assetAta = assetAccount(key, contracts);
+    const shareAtas = [0, 1, 2].map((t) => shareAccount(key, t, contracts));
+    const tickets = [0, 1, 2].map((t) => ticketAddress(key, t, contracts));
 
     const infos = await rpc<{ value: (AccountInfo | null)[] }>("getMultipleAccounts", [
         [assetAta, ...shareAtas, ...tickets].map((a) => a.toBase58()),
