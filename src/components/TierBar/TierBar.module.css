@@ -3,7 +3,7 @@
 	justify-self: stretch;
 	max-width: 420px;
 	padding: var(--s4) var(--s5);
-	border-radius: 14px;
+	border-radius: 22px;
 	box-shadow:
 		0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent),
 		0 2px 14px color-mix(in srgb, var(--brand) 22%, transparent);
