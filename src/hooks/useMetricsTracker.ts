@@ -45,6 +45,7 @@ const sendEvent = (args: IUseMetricsTrackerArgs) => {
 			pool_name,
 			...eventProperties,
 			environment: ENVIRONMENT,
+			dev: import.meta.env.DEV,
 		});
 	} catch (error) {
 		console.error("[trackMetrics] Error capturing event:", error);
