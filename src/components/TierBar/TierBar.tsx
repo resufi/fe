@@ -2,7 +2,7 @@ import type { TierState } from "../../hooks/useTier.ts";
 import css from "./TierBar.module.css";
 
 function note(state: TierState): string {
-  if (!state.connected) return "0/1000 to Adept";
+  if (!state.connected) return "0/100 to Novice";
   if (state.loading || state.deposited === null) return "Reading your deposits";
   const { next } = state.progress;
   if (!next) return "Top tier reached";
@@ -38,7 +38,7 @@ export const TierBar = ({ state }: { state: TierState }) => {
         <header className={css.head}>
           <span className={css.name}>
             <span className={css.caption}>Tier</span>
-            {tier.name}
+            {tier?.name ?? "None"}
           </span>
           <span className={css.note}>{note(state)}</span>
         </header>
@@ -49,7 +49,7 @@ export const TierBar = ({ state }: { state: TierState }) => {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={known ? Math.round(ratio * 100) : 0}
-          aria-valuetext={`${tier.name}, ${Math.round(ratio * 100)} percent to the next tier`}
+          aria-valuetext={`${tier?.name ?? "No tier"}, ${Math.round(ratio * 100)} percent to the next tier`}
         >
           <div
             className={css.fill}

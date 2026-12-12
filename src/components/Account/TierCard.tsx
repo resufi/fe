@@ -90,7 +90,7 @@ function AccountName({ address }: { address: string | null }) {
 }
 
 export function TierCard({ state, address }: { state: TierState; address: string | null }) {
-	const current = state.connected ? state.progress.tier.id : null;
+	const current = state.connected ? (state.progress.tier?.id ?? null) : null;
 	const reached = TIERS.findIndex((t) => t.id === current);
 	const balance =
 		state.connected && state.deposited !== null
@@ -98,7 +98,7 @@ export function TierCard({ state, address }: { state: TierState; address: string
 			: "—";
 
 	return (
-		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label="Account">
+		<section className={`${css.card} ${css.profile}`} aria-label="Account">
 			<div className={css.profileHead}>
 				<div className={css.who}>
 					<AccountName key={address ?? "none"} address={address} />

@@ -76,9 +76,75 @@
 	text-decoration: none;
 }
 
-.profile {
+.top {
+	display: grid;
+	grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+	gap: var(--s4);
 	margin-top: var(--s5);
+}
+
+@media (max-width: 900px) {
+	.top {
+		grid-template-columns: 1fr;
+	}
+}
+
+.profile {
 	gap: var(--s5);
+}
+
+.points {
+	align-content: space-between;
+}
+
+.pointsValue {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	font-family: var(--mono);
+	font-size: clamp(26px, 3.4vw, 34px);
+	letter-spacing: -0.02em;
+	color: var(--brand-vivid);
+}
+
+.pointsUnit {
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.pointsHint {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--muted);
+}
+
+.rates {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: var(--s3) 0 0;
+	border-top: 1px solid var(--line);
+	list-style: none;
+	font-size: 13px;
+}
+
+.rates li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.rates i {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+}
+
+.rates b {
+	margin-left: auto;
+	font-family: var(--mono);
+	font-weight: 500;
 }
 
 .profileHead {
