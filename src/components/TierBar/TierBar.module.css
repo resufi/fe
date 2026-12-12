@@ -42,8 +42,8 @@
 .cta {
 	padding: 7px 16px;
 	font-size: 13px;
-	background: #22201d;
-	color: #ede8df;
+	background: var(--invert-bg);
+	color: var(--invert-fg);
 	border-radius: 999px;
 	box-shadow: 0 4px 16px color-mix(in srgb, var(--fg) 18%, transparent);
 	transition:
