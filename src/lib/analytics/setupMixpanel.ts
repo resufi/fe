@@ -22,6 +22,8 @@ export const setupMixpanel = (): boolean => {
 		stop_utm_persistence: true,
 		autocapture: { pageview: false, click: false },
 	} as Partial<Config>);
+	// Stamped on every event, autocapture included, to split app from landing.
+	mixpanel.register({ source: "app" });
 	return true;
 };
 
