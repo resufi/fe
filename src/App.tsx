@@ -42,6 +42,7 @@ import {
 // import { TierBar } from "./components/TierBar/TierBar.tsx";
 // import { useTier } from "./hooks/useTier.ts";
 import { useHeightHold } from "./hooks/useHeightHold.ts";
+import { Footer } from "./components/Footer/Footer.tsx";
 import css from "./App.module.css";
 
 /**
@@ -296,6 +297,8 @@ export default function App() {
 					)}
 				</div>
 			</div>
+
+			<Footer />
 		</div>
 	);
 }

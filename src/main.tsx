@@ -7,6 +7,8 @@ import App from './App';
 import './styles/tokens.css';
 import { env } from "./lib/env.ts";
 import { useTheme } from "./hooks/useTheme.ts";
+import { useRoute } from "./lib/route.ts";
+import { DocsPage } from "./components/Docs/DocsPage.tsx";
 
 const manifestUrl =
 	env("VITE_TONCONNECT_MANIFEST_URL") ??
@@ -18,13 +20,14 @@ const manifestUrl =
 
 function Root() {
     const theme = useTheme();
+    const route = useRoute();
 
     return (
         <TonConnectUIProvider
             manifestUrl={manifestUrl}
             uiPreferences={{ theme: theme === "dark" ? THEME.DARK : THEME.LIGHT }}
         >
-            <App />
+            {route.kind === "app" ? <App /> : <DocsPage route={route} />}
         </TonConnectUIProvider>
     );
 }
