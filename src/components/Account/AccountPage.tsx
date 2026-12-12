@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "../../hooks/useEvmWallet.ts";
 import { useTier } from "../../hooks/useTier.ts";
-import { evmChain } from "../../lib/evm.ts";
+import { evmChain, EVM_CHAINS, valueDecimals } from "../../lib/evm.ts";
+import { POOLS, loadPool, type Pool } from "../../lib/pools.ts";
+import { useProtocol } from "../../hooks/useProtocol.ts";
+import tour from "../TourButton/TourButton.module.css";
 import { shortAddress } from "../../lib/format.ts";
 import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
@@ -13,6 +16,10 @@ import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
 import css from "./Account.module.css";
 
+const PoolCharts = lazy(() =>
+	import("../Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
+);
+
 const PositionsChart = lazy(() =>
 	import("../Charts/PositionsChart.tsx").then((m) => ({ default: m.PositionsChart })),
 );
@@ -20,7 +27,16 @@ const PositionsChart = lazy(() =>
 export function AccountPage() {
 	const ton = useTonAddress() || null;
 	const solana = useSolanaWallet();
-	const evm = useEvmWallet(evmChain("base"));
+	const [pool, setPool] = useState<Pool>(() => {
+		const saved = loadPool();
+		return saved.deployed ? saved : (POOLS.find((p) => p.deployed) ?? saved);
+	});
+	const evm = useEvmWallet(EVM_CHAINS[pool.chain] ?? evmChain("base"));
+	const { data } = useProtocol(
+		pool,
+		pool.chain === "solana" ? solana.address : null,
+		pool.chain in EVM_CHAINS ? evm.address : null,
+	);
 
 	const wallets = [
 		{ id: "ton", name: "TON", address: ton },
@@ -47,8 +63,17 @@ export function AccountPage() {
 				</a>
 				<span className={app.actions}>
 					<ThemeToggle />
-					<a className={css.back} href="#/">
-						Back to app
+					<a className={tour.button} href="#/" aria-label="Back to app">
+						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+							<path
+								d="M19 12H5.5M11 6l-6 6 6 6"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</svg>
 					</a>
 				</span>
 			</header>
@@ -94,6 +119,39 @@ export function AccountPage() {
 							addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
 						/>
 					</Suspense>
+				</section>
+
+				<section className={`${css.wide} ${css.poolSection}`}>
+					<div className={css.poolHead}>
+						<h2 className={css.cardTitle}>Pools</h2>
+						<div className={css.pools} role="radiogroup" aria-label="Pool">
+							{POOLS.filter((p) => p.deployed).map((p) => (
+								<button
+									key={p.id}
+									type="button"
+									role="radio"
+									aria-checked={p.id === pool.id}
+									className={`${css.poolChip} ${p.id === pool.id ? css.poolOn : ""}`}
+									onClick={() => setPool(p)}
+								>
+									{p.label}
+								</button>
+							))}
+						</div>
+					</div>
+					{data ? (
+						<Suspense fallback={null}>
+							<PoolCharts
+								key={pool.id}
+								pool={pool}
+								data={data}
+								decimals={valueDecimals(pool)}
+								asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+							/>
+						</Suspense>
+					) : (
+						<div className={css.chartsLoading} />
+					)}
 				</section>
 
 				<section className={`${css.card} ${css.wide}`}>

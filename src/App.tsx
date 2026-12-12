@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
@@ -34,7 +34,7 @@ import { CHAINS, saveChain, type ChainId } from "./lib/chains.ts";
 import { loadCategory, saveCategory, type CategoryId } from "./lib/categories.ts";
 import { poolsOfCategory } from "./lib/pools.ts";
 import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
-import { evmChain, EVM_CHAINS } from "./lib/evm.ts";
+import { evmChain, EVM_CHAINS, valueDecimals } from "./lib/evm.ts";
 import { loadPool, savePool, shareDecimalsOf, type Pool } from "./lib/pools.ts";
 import {
 	DetailsSkeleton,
@@ -47,15 +47,6 @@ import { useHeightHold } from "./hooks/useHeightHold.ts";
 import { Footer } from "./components/Footer/Footer.tsx";
 import css from "./App.module.css";
 
-/**
- * Scale of the values a vault reports for its tranches and NAV. Every EVM
- * vault reports wad USD (1e18 = $1) whatever the asset's own decimals; TON
- * and Solana report in asset units. Formatting wad USD with the asset's scale
- * (Base stocks have 8) showed pools ~1e10x too large.
- */
-function valueDecimals(pool: Pool): number {
-	return pool.chain in EVM_CHAINS ? 18 : pool.decimals;
-}
 
 function connectPrompt(chain: ChainId, network: string): string {
 	if (chain in EVM_CHAINS)
@@ -64,10 +55,6 @@ function connectPrompt(chain: ChainId, network: string): string {
 		return `Connect a Solana wallet to deposit. Pool state above is live from ${network}.`;
 	return "Pick a tranche, then connect a wallet to deposit.";
 }
-
-const PoolCharts = lazy(() =>
-	import("./components/Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
-);
 
 export default function App() {
 	const [pool, setPoolState] = useState<Pool>(() => {
@@ -313,16 +300,6 @@ export default function App() {
 								</p>
 							)}
 
-							{live && (
-								<Suspense fallback={null}>
-								<PoolCharts
-									pool={pool}
-									data={live}
-									decimals={valueDecimals(pool)}
-									asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-								/>
-								</Suspense>
-							)}
 
 							<PointsPanel
 								address={chain === "solana" ? solana.address : evm.address}

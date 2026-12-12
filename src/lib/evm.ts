@@ -1,3 +1,4 @@
+import type { Pool } from "./pools.ts";
 import { env } from "./env.ts";
 import type { ChainId } from "./chains.ts";
 
@@ -306,4 +307,14 @@ export async function readWallet(c: EvmPoolContracts, owner: string): Promise<Ev
 		tickets.push({ shares: t[0], unlockAt: Number(t[1]) });
 	}
 	return { balance, allowance, shares: shares as [bigint, bigint, bigint], tickets };
+}
+
+/**
+ * Scale of the values a vault reports for its tranches and NAV. Every EVM
+ * vault reports wad USD (1e18 = $1) whatever the asset's own decimals; TON
+ * and Solana report in asset units. Formatting wad USD with the asset's scale
+ * (Base stocks have 8) showed pools ~1e10x too large.
+ */
+export function valueDecimals(pool: Pool): number {
+	return pool.chain in EVM_CHAINS ? 18 : pool.decimals;
 }
