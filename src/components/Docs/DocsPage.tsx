@@ -4,6 +4,7 @@ import { CHAPTERS, LEGAL, chapterBySlug, renderMarkdown } from "../../lib/docs.t
 import type { Route } from "../../lib/route.ts";
 import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
+import tour from "../TourButton/TourButton.module.css";
 import css from "./Docs.module.css";
 
 const AUDIT_PDF = `${import.meta.env.BASE_URL}resu-pre-audit.pdf`;
@@ -88,8 +89,17 @@ export function DocsPage({ route }: Props) {
 				</a>
 				<span className={css.actions}>
 					<ThemeToggle />
-					<a className={css.back} href="#/">
-						Back to app
+					<a className={tour.button} href="#/" aria-label="Back to app">
+						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+							<path
+								d="M19 12H5.5M11 6l-6 6 6 6"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</svg>
 					</a>
 				</span>
 			</header>
