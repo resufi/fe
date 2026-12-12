@@ -7,6 +7,7 @@ import { evmChain, EVM_CHAINS, valueDecimals } from "../../lib/evm.ts";
 import { POOLS, loadPool, type Pool } from "../../lib/pools.ts";
 import { useProtocol } from "../../hooks/useProtocol.ts";
 import tour from "../TourButton/TourButton.module.css";
+import chip from "../PoolControls/PoolControls.module.css";
 import { shortAddress } from "../../lib/format.ts";
 import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
@@ -131,7 +132,7 @@ export function AccountPage() {
 									type="button"
 									role="radio"
 									aria-checked={p.id === pool.id}
-									className={`${css.poolChip} ${p.id === pool.id ? css.poolOn : ""}`}
+									className={`${chip.block} ${p.id === pool.id ? chip.on : ""}`}
 									onClick={() => setPool(p)}
 								>
 									{p.label}
