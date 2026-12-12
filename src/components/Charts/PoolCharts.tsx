@@ -168,8 +168,13 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 		<article className={css.card}>
 			<header className={css.head}>
 				<h3 className={css.title}>Yield over time</h3>
-				{!empty && (
-					<div className={css.ranges} role="group" aria-label="Range">
+				{(
+					<div
+						className={css.ranges}
+						role="group"
+						aria-label="Range"
+						style={empty ? { visibility: "hidden" } : undefined}
+					>
 						{RANGES.map((r) => (
 							<button
 								key={r.id}
@@ -185,19 +190,21 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 				)}
 			</header>
 			{empty ? (
-				<p className={css.note}>No public yield history for {pool.asset} yet.</p>
+				<div className={css.emptyBox} style={{ height: 260 }}>
+					<p className={css.note}>No public yield history for {pool.asset} yet.</p>
+				</div>
 			) : history === undefined && !coupon ? (
 				<div className={css.loading} style={{ height: 260 }} />
 			) : (
 				<EChart build={build} label={`${pool.label} yield over time`} />
 			)}
-			{!empty && (
 			<p className={css.foot}>
-				{coupon
+				{empty
+					? "The chart appears once a public source tracks this asset."
+					: coupon
 					? "Protected and Balanced earn a fixed rate; Aggressive takes the price move."
 					: "Tier rates are derived from the base yield at today's deposit mix. Source: DeFiLlama."}
 			</p>
-			)}
 		</article>
 	);
 }

@@ -125,7 +125,9 @@
 }
 
 .foot {
+	min-height: 3em;
 	margin: 0;
+	line-height: 1.5;
 	font-size: 12px;
 	color: var(--muted);
 }
@@ -144,4 +146,49 @@
 	.loading {
 		animation: none;
 	}
+}
+
+.ghostRanges {
+	pointer-events: none;
+}
+
+.ghostRanges .range {
+	color: transparent;
+	background: color-mix(in srgb, var(--line) 45%, transparent);
+	margin: 0 1px;
+}
+
+.ghostText {
+	color: transparent;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--line) 45%, transparent);
+	animation: pulse 1.4s ease-in-out infinite;
+}
+
+.ringBox {
+	display: grid;
+	place-items: center;
+}
+
+.ring {
+	width: 160px;
+	height: 160px;
+	border-radius: 50%;
+	border: 22px solid color-mix(in srgb, var(--line) 55%, transparent);
+	animation: pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ghostText,
+	.ring {
+		animation: none;
+	}
+}
+
+.emptyBox {
+	display: grid;
+	place-items: center;
+	text-align: center;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--line) 22%, transparent);
 }

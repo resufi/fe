@@ -119,11 +119,6 @@
 	gap: var(--s2);
 }
 
-.chartsLoading {
-	height: 300px;
-	border-radius: 16px;
-	background: color-mix(in srgb, var(--line) 40%, transparent);
-}
 
 .poolSection {
 	display: grid;

@@ -17,6 +17,8 @@ import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
 import css from "./Account.module.css";
 
+import { ChartsSkeleton } from "../Charts/ChartsSkeleton.tsx";
+
 const PoolCharts = lazy(() =>
 	import("../Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
 );
@@ -141,7 +143,7 @@ export function AccountPage() {
 						</div>
 					</div>
 					{data ? (
-						<Suspense fallback={null}>
+						<Suspense fallback={<ChartsSkeleton />}>
 							<PoolCharts
 								key={pool.id}
 								pool={pool}
@@ -151,7 +153,7 @@ export function AccountPage() {
 							/>
 						</Suspense>
 					) : (
-						<div className={css.chartsLoading} />
+						<ChartsSkeleton />
 					)}
 				</section>
 
