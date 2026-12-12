@@ -8,7 +8,6 @@ import { POOLS, loadPool, type Pool } from "../../lib/pools.ts";
 import { useProtocol } from "../../hooks/useProtocol.ts";
 import tour from "../TourButton/TourButton.module.css";
 import chip from "../PoolControls/PoolControls.module.css";
-import { shortAddress } from "../../lib/format.ts";
 import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
 import { TierCard } from "./TierCard.tsx";
@@ -83,19 +82,8 @@ export function AccountPage() {
 				</span>
 			</header>
 
-			<h1 className={css.title}>Account</h1>
-			<p className={css.sub}>
-				{primary ? (
-					<>
-						Signed in as <code className="num">{shortAddress(primary)}</code>
-					</>
-				) : (
-					"Connect a wallet in the app to see your tier, positions and points."
-				)}
-			</p>
-
 			<div className={css.grid}>
-				<TierCard state={tier} />
+				<TierCard state={tier} address={primary} />
 				<WalletsCard ton={ton} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>

@@ -7,9 +7,9 @@
 }
 
 .sub {
-	font-size: 15px;
+	font-size: 14px;
 	color: var(--muted);
-	margin: 0 0 var(--s7);
+	margin: 0;
 }
 
 .sub code {
@@ -76,8 +76,91 @@
 	text-decoration: none;
 }
 
+.profile {
+	margin-top: var(--s5);
+	gap: var(--s5);
+}
+
+.profileHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--s4);
+}
+
+.who {
+	display: grid;
+	gap: var(--s2);
+	min-width: 0;
+}
+
+.name,
+.nameInput {
+	font: inherit;
+	font-size: clamp(26px, 4vw, 36px);
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+	font-weight: 500;
+	margin: 0;
+	color: var(--fg);
+}
+
+.name {
+	display: flex;
+	align-items: center;
+	gap: var(--s2);
+	overflow-wrap: anywhere;
+}
+
+.nameInput {
+	width: min(100%, 16ch);
+	padding: 0 6px;
+	margin-left: -7px;
+	background: var(--bg);
+	border: 1px solid var(--brand-vivid);
+	border-radius: 10px;
+	outline: none;
+}
+
+.rename {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	flex: none;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+
+.rename:hover {
+	background: color-mix(in srgb, var(--fg) 8%, transparent);
+	color: var(--fg);
+}
+
+.balance {
+	display: grid;
+	gap: 4px;
+	justify-items: end;
+}
+
+.balanceValue {
+	font-family: var(--mono);
+	font-size: clamp(22px, 3vw, 28px);
+	letter-spacing: -0.02em;
+	color: var(--fg);
+}
+
 .tier {
-	align-content: space-between;
+	display: grid;
+	gap: var(--s3);
+	padding-top: var(--s4);
+	border-top: 1px solid var(--line);
 }
 
 .tier > [data-tier] {
@@ -141,7 +224,7 @@
 .ladder::before {
 	content: "";
 	position: absolute;
-	top: 4px;
+	top: 7px;
 	left: 4px;
 	right: calc(20% - 4px);
 	height: 1px;
@@ -151,13 +234,20 @@
 .step {
 	position: relative;
 	display: grid;
-	gap: 6px;
-	justify-items: start;
+	grid-template-columns: auto auto;
+	column-gap: 6px;
+	row-gap: 2px;
+	justify-content: start;
+	align-items: center;
+}
+
+.step .stepAt {
+	grid-column: 2;
 }
 
 .stepDot {
-	width: 9px;
-	height: 9px;
+	width: 7px;
+	height: 7px;
 	border-radius: 999px;
 	background: var(--bg);
 	border: 1px solid var(--line);
@@ -184,7 +274,7 @@
 
 .stepAt {
 	font-family: var(--mono);
-	font-size: 11px;
+	font-size: 10px;
 	color: var(--muted);
 }
 
@@ -422,4 +512,10 @@
 	.menu {
 		animation: none;
 	}
+}
+
+.step .stepName {
+	position: relative;
+	padding-right: 8px;
+	background: var(--switch-bg);
 }
