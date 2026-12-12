@@ -115,4 +115,6 @@
 
 .tier > * {
 	max-width: none;
+	padding: 0;
+	box-shadow: none;
 }

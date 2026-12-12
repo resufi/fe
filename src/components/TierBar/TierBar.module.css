@@ -2,6 +2,11 @@
 	position: relative;
 	justify-self: stretch;
 	max-width: 420px;
+	padding: var(--s4) var(--s5);
+	border-radius: 14px;
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent),
+		0 2px 14px color-mix(in srgb, var(--brand) 22%, transparent);
 }
 
 .body {
@@ -112,6 +117,7 @@
 @media (max-width: 560px) {
 	.wrap {
 		max-width: none;
+		padding: var(--s3) var(--s4);
 	}
 
 	.name {
