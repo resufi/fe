@@ -45,7 +45,6 @@
 	background: var(--invert-bg) var(--invert-grain) 0 0 / 200px;
 	color: var(--invert-fg);
 	border-radius: 999px;
-	box-shadow: 0 4px 16px color-mix(in srgb, var(--fg) 18%, transparent);
 	transition:
 		box-shadow 320ms cubic-bezier(0.2, 0, 0, 1),
 		transform 320ms cubic-bezier(0.2, 0, 0, 1);
