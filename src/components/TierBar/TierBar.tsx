@@ -9,6 +9,15 @@ function note(state: TierState): string {
   return `${Math.floor(state.deposited)}/${next.at} to ${next.name}`;
 }
 
+/** Opens the wallet picker that sits in the page header. */
+function openWalletPicker() {
+	const el = document.querySelector<HTMLElement>(
+		'[data-tour="wallet"] button, [data-tour="wallet"] [role="button"]',
+	);
+	if (el) el.click();
+	else location.hash = "#/";
+}
+
 export const TierBar = ({ state }: { state: TierState }) => {
   const { tier, ratio } = state.progress;
   const known = state.connected && !state.loading && state.deposited !== null;
@@ -20,7 +29,11 @@ export const TierBar = ({ state }: { state: TierState }) => {
       aria-label="Your tier"
       data-tier
     >
-      {locked && <span className={css.overlay}>Connect wallet</span>}
+      {locked && (
+				<button type="button" className={css.overlay} onClick={openWalletPicker}>
+					<span className={css.cta}>Connect wallet</span>
+				</button>
+			)}
       <div className={css.body} aria-hidden={locked || undefined}>
         <header className={css.head}>
           <span className={css.name}>

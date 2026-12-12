@@ -111,12 +111,18 @@ export default function App() {
 		if (inCat[0]) switchPool(inCat[0]);
 	}
 
+	// The tier follows the person, not the pool: the wallet of the current
+	// chain comes first, but any connected wallet unlocks the bar.
 	const activeAddress =
 		(chain === "solana"
 			? solana.address
 			: chain in EVM_CHAINS
 				? evm.address
-				: wallet) || null;
+				: wallet) ||
+		solana.address ||
+		evm.address ||
+		wallet ||
+		null;
 
 	const live = data;
 	const emptyByPool = useRef(new Map<string, boolean>());
