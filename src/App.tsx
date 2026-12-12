@@ -14,6 +14,7 @@ import { ChainNotReady } from "./components/ChainNotReady/ChainNotReady.tsx";
 import { NetworkControls } from "./components/NetworkControls/NetworkControls.tsx";
 import { ThemeToggle } from "./components/ThemeToggle/ThemeToggle.tsx";
 import { TourButton } from "./components/TourButton/TourButton.tsx";
+import { AccountButton } from "./components/Account/AccountButton.tsx";
 import { PoolControls } from "./components/PoolControls/PoolControls.tsx";
 import { SolanaPanel } from "./components/SolanaPanel/SolanaPanel.tsx";
 import { useSolanaWallet } from "./hooks/useSolanaWallet.ts";
@@ -148,6 +149,7 @@ export default function App() {
 				<span className={css.actions}>
 					<TourButton />
 					<ThemeToggle />
+					<AccountButton />
 					<NetworkControls chain={chain} solana={solana} evm={evm} />
 				</span>
 			</header>
