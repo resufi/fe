@@ -84,7 +84,6 @@ export function AccountPage() {
 
 			<div className={css.grid}>
 				<TierCard state={tier} address={primary} />
-				<WalletsCard ton={ton} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>
 					<h2 className={css.cardTitle}>Positions</h2>
@@ -128,6 +127,8 @@ export function AccountPage() {
 						<ChartsSkeleton />
 					)}
 				</section>
+
+				<WalletsCard ton={ton} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>
 					<PointsPanel address={primary} />

@@ -125,7 +125,7 @@ export function TierCard({ state, address }: { state: TierState; address: string
 					</div>
 					<div className={css.balance}>
 						<span className={css.cardTitle}>Points</span>
-						<span className={`${css.balanceValue} num`}>
+						<span className={`${css.balanceValue} ${css.pointsValue} num`}>
 							{points === null ? "—" : fmtPoints(points)}
 						</span>
 					</div>

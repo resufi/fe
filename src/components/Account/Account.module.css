@@ -445,3 +445,7 @@
 		animation: none;
 	}
 }
+
+.pointsValue {
+	color: var(--brand-vivid);
+}
