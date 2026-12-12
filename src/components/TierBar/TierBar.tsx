@@ -2,7 +2,7 @@ import type { TierState } from "../../hooks/useTier.ts";
 import css from "./TierBar.module.css";
 
 function note(state: TierState): string {
-  if (!state.connected) return "350/1000 to Adept";
+  if (!state.connected) return "0/1000 to Adept";
   if (state.loading || state.deposited === null) return "Reading your deposits";
   const { next } = state.progress;
   if (!next) return "Top tier reached";
@@ -54,7 +54,7 @@ export const TierBar = ({ state }: { state: TierState }) => {
           <div
             className={css.fill}
             style={{
-              transform: `scaleX(${known ? ratio : locked ? 0.35 : 0})`,
+              transform: `scaleX(${known ? ratio : 0})`,
             }}
           />
         </div>
