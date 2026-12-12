@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTonConnectUI } from "@tonconnect/ui-react";
 import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
@@ -14,7 +14,7 @@ import css from "./Account.module.css";
 const TON_BRAND = { bg: "#0098ea", fg: "#ffffff" };
 const SOLANA_BRAND = { bg: "#14151a", fg: "#ffffff" };
 
-const TonMark = ({ size = 22 }: { size?: number }) => (
+const TonMark = ({ size = 17 }: { size?: number }) => (
 	<svg viewBox="4 4 16 16" width={size} height={size} aria-hidden="true">
 		<path
 			d="M6.2 5h11.6c1.1 0 1.8 1.2 1.2 2.1L12.9 17.8a1 1 0 0 1-1.8 0L5 7.1C4.4 6.2 5.1 5 6.2 5Zm5 1.8H7.1l4.1 7.4V6.8Zm1.6 0v7.4l4.1-7.4h-4.1Z"
@@ -84,7 +84,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 					style={{ background: TON_BRAND.bg, color: TON_BRAND.fg }}
 					onClick={() => void tonUI.openModal()}
 				>
-					<TonMark size={16} />
+					<TonMark size={13} />
 					Connect Wallet
 				</button>
 			);
@@ -99,6 +99,29 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 				<EvmConnect wallet={evm} chain={id} />
 			</span>
 		);
+	}
+
+	const [menu, setMenu] = useState<ChainId | null>(null);
+
+	useEffect(() => {
+		if (!menu) return;
+		const close = (e: Event) => {
+			if (e instanceof KeyboardEvent && e.key !== "Escape") return;
+			if (e.target instanceof Element && e.target.closest(`.${css.menuWrap}`)) return;
+			setMenu(null);
+		};
+		document.addEventListener("pointerdown", close);
+		document.addEventListener("keydown", close);
+		return () => {
+			document.removeEventListener("pointerdown", close);
+			document.removeEventListener("keydown", close);
+		};
+	}, [menu]);
+
+	async function disconnect(id: ChainId) {
+		if (id === "ton") await tonUI.disconnect();
+		else if (id === "solana") await solana.disconnect();
+		else await evm.disconnect();
 	}
 
 	const count = ROWS.filter((r) => addressOf(r.id)).length;
@@ -136,34 +159,54 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 								<span className={css.walletHint}>{r.pools.join(", ")}</span>
 							</span>
 							{address ? (
-								<button
-									type="button"
-									className={`${css.addrChip} num`}
-									style={{ background: brandOf(r.id)?.bg, color: brandOf(r.id)?.fg }}
-									title={`${address} · copy`}
-									onClick={() => void copy(r.id, address)}
-								>
-									{copied === r.id ? "Copied" : shortAddress(address)}
-									<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-										<rect
-											x="8"
-											y="8"
-											width="11"
-											height="11"
-											rx="2.5"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth="1.8"
-										/>
-										<path
-											d="M5 15V7a2 2 0 0 1 2-2h8"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth="1.8"
-											strokeLinecap="round"
-										/>
-									</svg>
-								</button>
+								<span className={css.menuWrap}>
+									<button
+										type="button"
+										className={`${css.addrChip} num`}
+										style={{ background: brandOf(r.id)?.bg, color: brandOf(r.id)?.fg }}
+										aria-haspopup="menu"
+										aria-expanded={menu === r.id}
+										onClick={() => setMenu((m) => (m === r.id ? null : r.id))}
+									>
+										{copied === r.id ? "Copied" : shortAddress(address)}
+										<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+											<path
+												d="m6 9 6 6 6-6"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+											/>
+										</svg>
+									</button>
+									{menu === r.id && (
+										<span className={css.menu} role="menu">
+											<button
+												type="button"
+												role="menuitem"
+												className={css.menuItem}
+												onClick={() => {
+													setMenu(null);
+													void copy(r.id, address);
+												}}
+											>
+												Copy address
+											</button>
+											<button
+												type="button"
+												role="menuitem"
+												className={`${css.menuItem} ${css.menuDanger}`}
+												onClick={() => {
+													setMenu(null);
+													void disconnect(r.id);
+												}}
+											>
+												Disconnect
+											</button>
+										</span>
+									)}
+								</span>
 							) : (
 								connectFor(r.id)
 							)}
