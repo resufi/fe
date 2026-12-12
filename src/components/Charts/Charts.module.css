@@ -171,10 +171,12 @@
 }
 
 .ring {
-	width: 160px;
-	height: 160px;
+	/* Matches the pie: radius 58%–80% of half the 260px plot. */
+	box-sizing: border-box;
+	width: 208px;
+	height: 208px;
 	border-radius: 50%;
-	border: 22px solid color-mix(in srgb, var(--line) 55%, transparent);
+	border: 29px solid color-mix(in srgb, var(--line) 55%, transparent);
 	animation: pulse 1.4s ease-in-out infinite;
 }
 
