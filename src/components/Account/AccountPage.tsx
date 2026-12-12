@@ -11,7 +11,8 @@ import chip from "../PoolControls/PoolControls.module.css";
 import { shortAddress } from "../../lib/format.ts";
 import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
-import { TierBar } from "../TierBar/TierBar.tsx";
+import { TierCard } from "./TierCard.tsx";
+import { WalletsCard } from "./WalletsCard.tsx";
 import { PointsPanel } from "../PointsPanel/PointsPanel.tsx";
 import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
@@ -94,27 +95,13 @@ export function AccountPage() {
 			</p>
 
 			<div className={css.grid}>
-				<section className={`${css.card} ${css.tier}`}>
-					<TierBar state={tier} />
-				</section>
-
-				<section className={css.card}>
-					<h2 className={css.cardTitle}>Wallets</h2>
-					<ul className={css.wallets}>
-						{wallets.map((w) => (
-							<li key={w.id} className={css.wallet}>
-								<span>{w.name}</span>
-								{w.address ? (
-									<code className={`${css.addr} num`} title={w.address}>
-										{shortAddress(w.address)}
-									</code>
-								) : (
-									<span className={css.none}>Not connected</span>
-								)}
-							</li>
-						))}
-					</ul>
-				</section>
+				<TierCard state={tier} />
+				<WalletsCard
+					ton={ton}
+					solana={solana}
+					evm={evm}
+					evmChain={pool.chain in EVM_CHAINS ? pool.chain : "base"}
+				/>
 
 				<section className={`${css.card} ${css.wide}`}>
 					<h2 className={css.cardTitle}>Positions</h2>

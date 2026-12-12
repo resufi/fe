@@ -50,32 +50,6 @@
 	margin: 0;
 }
 
-.wallets {
-	display: grid;
-	gap: var(--s3);
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.wallet {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: var(--s3);
-	font-size: 14px;
-}
-
-.addr {
-	font-family: var(--mono);
-	font-size: 13px;
-}
-
-.none {
-	font-size: 13px;
-	color: var(--muted);
-}
-
 .empty {
 	margin: 0;
 	font-size: 14px;
@@ -102,7 +76,11 @@
 	text-decoration: none;
 }
 
-.tier > * {
+.tier {
+	align-content: space-between;
+}
+
+.tier > [data-tier] {
 	max-width: none;
 	padding: 0;
 	box-shadow: none;
@@ -135,4 +113,211 @@
 	width: 8px;
 	height: 8px;
 	border-radius: 999px;
+}
+
+.cardHead {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--s3);
+}
+
+.count {
+	font-family: var(--mono);
+	font-size: 12px;
+	color: var(--muted);
+}
+
+/* Tier ladder */
+.ladder {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	margin: var(--s2) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ladder::before {
+	content: "";
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	right: calc(20% - 4px);
+	height: 1px;
+	background: var(--line);
+}
+
+.step {
+	position: relative;
+	display: grid;
+	gap: 6px;
+	justify-items: start;
+}
+
+.stepDot {
+	width: 9px;
+	height: 9px;
+	border-radius: 999px;
+	background: var(--bg);
+	border: 1px solid var(--line);
+}
+
+.stepDone .stepDot {
+	background: var(--brand-vivid);
+	border-color: var(--brand-vivid);
+}
+
+.stepNow .stepDot {
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 25%, transparent);
+}
+
+.stepName {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.stepNow .stepName {
+	color: var(--fg);
+	font-weight: 500;
+}
+
+.stepAt {
+	font-family: var(--mono);
+	font-size: 11px;
+	color: var(--muted);
+}
+
+/* Wallets */
+.wallets {
+	display: grid;
+	gap: var(--s2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wallet {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--s3);
+	padding: 10px 12px;
+	border: 1px solid transparent;
+	border-radius: 14px;
+	transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.walletOn {
+	border-color: color-mix(in srgb, var(--fg) 7%, transparent);
+	background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+.walletMark {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	color: var(--tone);
+	background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+
+.solMark {
+	width: 16px;
+	height: 13px;
+	background: currentColor;
+	mask: url("../../icons/solana.svg") center / contain no-repeat;
+	-webkit-mask: url("../../icons/solana.svg") center / contain no-repeat;
+}
+
+.walletText {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.walletName {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.status {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--line);
+}
+
+.status[data-on] {
+	background: #3fb37f;
+	box-shadow: 0 0 0 3px color-mix(in srgb, #3fb37f 22%, transparent);
+}
+
+.walletHint {
+	overflow: hidden;
+	font-size: 12px;
+	color: var(--muted);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.addrChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 10px;
+	font: inherit;
+	font-family: var(--mono);
+	font-size: 12px;
+	color: var(--fg);
+	background: var(--switch-bg);
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	cursor: pointer;
+	transition:
+		border-color 160ms ease,
+		transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.addrChip svg {
+	color: var(--muted);
+}
+
+.addrChip:hover {
+	border-color: var(--brand);
+}
+
+.addrChip:active {
+	transform: scale(0.97);
+}
+
+.connect,
+.connectSlot :global(button) {
+	width: auto;
+	height: 30px;
+	padding: 0 14px;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--invert-fg);
+	white-space: nowrap;
+	background: var(--invert-bg);
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.connect:active {
+	transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+	.stepAt {
+		font-size: 10px;
+	}
 }
