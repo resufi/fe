@@ -7,6 +7,7 @@ import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import type { Pool } from "../../lib/pools.ts";
 import { isStockAsset, usMarketClosed } from "../../lib/market.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -56,6 +57,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 			const hash = await wallet.send(to, data_);
 			setNote(`${done} ${hash.slice(0, 10)}…`);
 			setTimeout(onDone, 4000);
+			return true;
 		} catch (e) {
 			setNote(e instanceof Error ? e.message : "Transaction rejected");
 		} finally {
@@ -73,11 +75,19 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 
 	async function deposit() {
 		if (amount === null) return;
-		await run(
+		const ok = await run(
 			vaultAddr,
 			encode(SIG.deposit, trancheId, amount),
 			"Sent.",
 		);
+		if (ok)
+			trackMetrics({
+				eventMessage: "Deposit sent",
+				chain: pool.chain,
+				pool_id: pool.id,
+				pool_name: pool.label,
+				eventProperties: { tranche: trancheId, amount: amount.toString() },
+			});
 	}
 
 	return (

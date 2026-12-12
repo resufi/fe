@@ -46,6 +46,10 @@ import { useTier } from "./hooks/useTier.ts";
 import { useHeightHold } from "./hooks/useHeightHold.ts";
 import { Footer } from "./components/Footer/Footer.tsx";
 import css from "./App.module.css";
+import { trackMetrics } from "./hooks/useMetricsTracker.ts";
+import { useTrackerOnMount } from "./hooks/useTrackerOnMount.ts";
+import { useTrackPageTime } from "./hooks/useTrackPageTime.ts";
+import { useAnalyticsUser } from "./hooks/useAnalyticsUser.ts";
 
 
 function connectPrompt(chain: ChainId, network: string): string {
@@ -55,6 +59,8 @@ function connectPrompt(chain: ChainId, network: string): string {
 		return `Connect a Solana wallet to deposit. Pool state above is live from ${network}.`;
 	return "Pick a tranche, then connect a wallet to deposit.";
 }
+
+const APP_OPENED = { event_type: "App page opened" };
 
 export default function App() {
 	const [pool, setPoolState] = useState<Pool>(() => {
@@ -80,6 +86,8 @@ export default function App() {
 	const chain = pool.chain;
 
 	function switchPool(p: Pool) {
+		if (p.id !== pool.id)
+			trackMetrics({ eventMessage: "Pool selected", chain: p.chain, pool_id: p.id, pool_name: p.label });
 		setPoolState(p);
 		savePool(p.id);
 		saveChain(p.chain);
@@ -88,6 +96,7 @@ export default function App() {
 	function pickCategory(id: CategoryId) {
 		if (id === category) return;
 		held.hold();
+		trackMetrics({ eventMessage: "Category selected", eventProperties: { category: id } });
 		setCategoryState(id);
 		saveCategory(id);
 		const next = poolsOfCategory(id)[0];
@@ -141,6 +150,9 @@ export default function App() {
 		);
 	}
 	const tier = useTier(activeAddress);
+	useAnalyticsUser(activeAddress, chain);
+	useTrackerOnMount(APP_OPENED);
+	useTrackPageTime("App page");
 	const controls = (
 		<PoolControls
 			chains={[...new Set(poolsOfCategory(category).map((p) => p.chain))]}

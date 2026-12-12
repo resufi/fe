@@ -8,6 +8,7 @@ import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
 import pos from "../PositionsPanel/PositionsPanel.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -70,6 +71,12 @@ export function SolanaPanel({
 			const tx = await build(new PublicKey(wallet.address));
 
 			const sig = await wallet.signAndSend(tx);
+			trackMetrics({
+				eventMessage: done === "Deposited" ? "Deposit sent" : done,
+				chain: "solana",
+				pool_name: asset,
+				eventProperties: done === "Deposited" ? { tranche: trancheId, amount: amount?.toString() } : undefined,
+			});
 			setNote(`${done} · ${sig.slice(0, 8)}…`);
 			setRaw("");
 

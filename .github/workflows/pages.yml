@@ -70,6 +70,7 @@ jobs:
           VITE_SOLANA_NETWORK: ${{ secrets.VITE_SOLANA_NETWORK || 'devnet' }}
           VITE_SOLANA_RPC: ${{ secrets.VITE_SOLANA_RPC }}
           VITE_HYPEREVM_RPC: ${{ secrets.VITE_HYPEREVM_RPC }}
+          VITE_MIXPANEL_TOKEN: ${{ secrets.VITE_MIXPANEL_TOKEN }}
           # Without it WalletConnect won't work at all.
           # Public by design: it ends up in the bundle and is visible to all.
           VITE_WALLETCONNECT_PROJECT_ID: ${{ secrets.VITE_WALLETCONNECT_PROJECT_ID }}

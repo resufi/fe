@@ -10,6 +10,9 @@ import { useTheme } from "./hooks/useTheme.ts";
 import { useRoute } from "./lib/route.ts";
 import { DocsPage } from "./components/Docs/DocsPage.tsx";
 import { AccountPage } from "./components/Account/AccountPage.tsx";
+import { initAnalytics } from "./lib/analytics/initAnalytics.ts";
+
+initAnalytics();
 
 const manifestUrl =
 	env("VITE_TONCONNECT_MANIFEST_URL") ??

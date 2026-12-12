@@ -19,6 +19,10 @@ import css from "./Account.module.css";
 
 import { PalettePicker } from "./PalettePicker.tsx";
 import { ChartsSkeleton } from "../Charts/ChartsSkeleton.tsx";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
+import { useTrackerOnMount } from "../../hooks/useTrackerOnMount.ts";
+import { useTrackPageTime } from "../../hooks/useTrackPageTime.ts";
+import { useAnalyticsUser } from "../../hooks/useAnalyticsUser.ts";
 
 const PoolCharts = lazy(() =>
 	import("../Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
@@ -27,6 +31,8 @@ const PoolCharts = lazy(() =>
 const PositionsChart = lazy(() =>
 	import("../Charts/PositionsChart.tsx").then((m) => ({ default: m.PositionsChart })),
 );
+
+const ACCOUNT_OPENED = { event_type: "Account page opened" };
 
 export function AccountPage() {
 	const ton = useTonAddress() || null;
@@ -49,6 +55,9 @@ export function AccountPage() {
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
 	const tier = useTier(primary);
+	useAnalyticsUser(primary, ton ? "ton" : solana.address ? "solana" : "evm");
+	useTrackerOnMount(ACCOUNT_OPENED);
+	useTrackPageTime("Account page");
 
 	useEffect(() => {
 		document.title = "Account — Resu";
@@ -105,7 +114,15 @@ export function AccountPage() {
 									role="radio"
 									aria-checked={p.id === pool.id}
 									className={`${chip.block} ${p.id === pool.id ? chip.on : ""}`}
-									onClick={() => setPool(p)}
+									onClick={() => {
+											setPool(p);
+											trackMetrics({
+												eventMessage: "Account pool selected",
+												chain: p.chain,
+												pool_id: p.id,
+												pool_name: p.label,
+											});
+										}}
 								>
 									{p.label}
 								</button>
