@@ -57,7 +57,7 @@
 }
 
 .empty a {
-	color: var(--fg);
+	color: var(--brand-vivid);
 	text-underline-offset: 3px;
 }
 
