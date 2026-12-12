@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { fetchPoints, entryOf, fmtPoints } from "../../lib/points.ts";
 import type { TierState } from "../../hooks/useTier.ts";
-import { TIERS } from "../../lib/tiers.ts";
 import { shortAddress } from "../../lib/format.ts";
 import { TierBar } from "../TierBar/TierBar.tsx";
 import css from "./Account.module.css";
-
-const usd = (v: number) =>
-	v >= 1000 ? `$${(v / 1000).toLocaleString("en-US")}k` : `$${v.toLocaleString("en-US")}`;
 
 const NAME_KEY = "resu_account_name";
 const DEFAULT_NAME = "Account";
@@ -90,15 +87,24 @@ function AccountName({ address }: { address: string | null }) {
 }
 
 export function TierCard({ state, address }: { state: TierState; address: string | null }) {
-	const current = state.connected ? (state.progress.tier?.id ?? null) : null;
-	const reached = TIERS.findIndex((t) => t.id === current);
+	const [points, setPoints] = useState<number | null>(null);
+	useEffect(() => {
+		if (!address) return setPoints(null);
+		let alive = true;
+		void fetchPoints().then((d) => {
+			if (alive) setPoints(d ? (entryOf(d, address)?.points ?? 0) : 0);
+		});
+		return () => {
+			alive = false;
+		};
+	}, [address]);
 	const balance =
 		state.connected && state.deposited !== null
 			? `$${state.deposited.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 			: "—";
 
 	return (
-		<section className={`${css.card} ${css.profile}`} aria-label="Account">
+		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label="Account">
 			<div className={css.profileHead}>
 				<div className={css.who}>
 					<AccountName key={address ?? "none"} address={address} />
@@ -112,29 +118,22 @@ export function TierCard({ state, address }: { state: TierState; address: string
 						)}
 					</p>
 				</div>
-				<div className={css.balance}>
-					<span className={css.cardTitle}>Total balance</span>
-					<span className={`${css.balanceValue} num`}>{balance}</span>
+				<div className={css.stats}>
+					<div className={css.balance}>
+						<span className={css.cardTitle}>Total balance</span>
+						<span className={`${css.balanceValue} num`}>{balance}</span>
+					</div>
+					<div className={css.balance}>
+						<span className={css.cardTitle}>Points</span>
+						<span className={`${css.balanceValue} num`}>
+							{points === null ? "—" : fmtPoints(points)}
+						</span>
+					</div>
 				</div>
 			</div>
 
 			<div className={css.tier}>
 				<TierBar state={state} />
-				<ol className={css.ladder}>
-					{TIERS.map((t, i) => (
-						<li
-							key={t.id}
-							className={`${css.step} ${i <= reached ? css.stepDone : ""} ${
-								t.id === current ? css.stepNow : ""
-							}`}
-							aria-current={t.id === current ? "step" : undefined}
-						>
-							<span className={css.stepDot} />
-							<span className={css.stepName}>{t.name}</span>
-							<span className={`${css.stepAt} num`}>{usd(t.at)}</span>
-						</li>
-					))}
-				</ol>
 			</div>
 		</section>
 	);

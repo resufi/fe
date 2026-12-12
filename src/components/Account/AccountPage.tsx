@@ -12,7 +12,6 @@ import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
 import { TierCard } from "./TierCard.tsx";
 import { WalletsCard } from "./WalletsCard.tsx";
-import { PointsCard } from "./PointsCard.tsx";
 import { PointsPanel } from "../PointsPanel/PointsPanel.tsx";
 import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
@@ -84,10 +83,7 @@ export function AccountPage() {
 			</header>
 
 			<div className={css.grid}>
-				<div className={`${css.wide} ${css.top}`}>
-					<TierCard state={tier} address={primary} />
-					<PointsCard address={primary} />
-				</div>
+				<TierCard state={tier} address={primary} />
 				<WalletsCard ton={ton} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>

@@ -76,75 +76,9 @@
 	text-decoration: none;
 }
 
-.top {
-	display: grid;
-	grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
-	gap: var(--s4);
-	margin-top: var(--s5);
-}
-
-@media (max-width: 900px) {
-	.top {
-		grid-template-columns: 1fr;
-	}
-}
-
 .profile {
 	gap: var(--s5);
-}
-
-.points {
-	align-content: space-between;
-}
-
-.pointsValue {
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-	font-family: var(--mono);
-	font-size: clamp(26px, 3.4vw, 34px);
-	letter-spacing: -0.02em;
-	color: var(--brand-vivid);
-}
-
-.pointsUnit {
-	font-size: 13px;
-	color: var(--muted);
-}
-
-.pointsHint {
-	margin: 0;
-	font-size: 13px;
-	line-height: 1.45;
-	color: var(--muted);
-}
-
-.rates {
-	display: grid;
-	gap: 6px;
-	margin: 0;
-	padding: var(--s3) 0 0;
-	border-top: 1px solid var(--line);
-	list-style: none;
-	font-size: 13px;
-}
-
-.rates li {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.rates i {
-	width: 8px;
-	height: 8px;
-	border-radius: 999px;
-}
-
-.rates b {
-	margin-left: auto;
-	font-family: var(--mono);
-	font-weight: 500;
+	margin-top: var(--s5);
 }
 
 .profileHead {
@@ -207,6 +141,11 @@
 .rename:hover {
 	background: color-mix(in srgb, var(--fg) 8%, transparent);
 	color: var(--fg);
+}
+
+.stats {
+	display: flex;
+	gap: var(--s6);
 }
 
 .balance {
@@ -274,73 +213,6 @@
 .count {
 	font-family: var(--mono);
 	font-size: 12px;
-	color: var(--muted);
-}
-
-/* Tier ladder */
-.ladder {
-	position: relative;
-	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	margin: var(--s2) 0 0;
-	padding: 0;
-	list-style: none;
-}
-
-.ladder::before {
-	content: "";
-	position: absolute;
-	top: 7px;
-	left: 4px;
-	right: calc(20% - 4px);
-	height: 1px;
-	background: var(--line);
-}
-
-.step {
-	position: relative;
-	display: grid;
-	grid-template-columns: auto auto;
-	column-gap: 6px;
-	row-gap: 2px;
-	justify-content: start;
-	align-items: center;
-}
-
-.step .stepAt {
-	grid-column: 2;
-}
-
-.stepDot {
-	width: 7px;
-	height: 7px;
-	border-radius: 999px;
-	background: var(--bg);
-	border: 1px solid var(--line);
-}
-
-.stepDone .stepDot {
-	background: var(--brand-vivid);
-	border-color: var(--brand-vivid);
-}
-
-.stepNow .stepDot {
-	box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 25%, transparent);
-}
-
-.stepName {
-	font-size: 12px;
-	color: var(--muted);
-}
-
-.stepNow .stepName {
-	color: var(--fg);
-	font-weight: 500;
-}
-
-.stepAt {
-	font-family: var(--mono);
-	font-size: 10px;
 	color: var(--muted);
 }
 
@@ -511,12 +383,6 @@
 	transform: none;
 }
 
-@media (max-width: 640px) {
-	.stepAt {
-		font-size: 10px;
-	}
-}
-
 @media (min-width: 761px) {
 	.wallets {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -578,10 +444,4 @@
 	.menu {
 		animation: none;
 	}
-}
-
-.step .stepName {
-	position: relative;
-	padding-right: 8px;
-	background: var(--switch-bg);
 }
