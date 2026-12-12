@@ -55,11 +55,6 @@
 	outline-offset: 3px;
 }
 
-.overlay:active .cta {
-	transform: scale(0.96);
-	transition-duration: 90ms;
-}
-
 @media (hover: hover) and (pointer: fine) {
 	.overlay:hover .cta {
 		box-shadow: 0 4px 20px color-mix(in srgb, var(--brand) 45%, transparent);

@@ -300,12 +300,23 @@
 	transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.addrChip svg {
-	opacity: 0.75;
+.addrChip {
+	position: relative;
+	padding: 0 30px;
+	line-height: 1;
 }
 
-.addrChip:active {
-	transform: scale(0.97);
+.addrChip svg {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	margin-top: -6px;
+	opacity: 0.75;
+	transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.addrChip[aria-expanded="true"] svg {
+	transform: rotate(180deg);
 }
 
 .connect {
@@ -339,8 +350,9 @@
 	white-space: nowrap;
 }
 
-.connect:active {
-	transform: scale(0.97);
+.connect:active,
+.connectSlot :global(button):active {
+	transform: none;
 }
 
 @media (max-width: 640px) {
