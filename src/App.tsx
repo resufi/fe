@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
@@ -14,7 +14,6 @@ import { ChainNotReady } from "./components/ChainNotReady/ChainNotReady.tsx";
 import { NetworkControls } from "./components/NetworkControls/NetworkControls.tsx";
 import { ThemeToggle } from "./components/ThemeToggle/ThemeToggle.tsx";
 import { TourButton } from "./components/TourButton/TourButton.tsx";
-import { PoolCharts } from "./components/Charts/PoolCharts.tsx";
 import { recordPositions } from "./lib/positionHistory.ts";
 import { AccountButton } from "./components/Account/AccountButton.tsx";
 import { PoolControls } from "./components/PoolControls/PoolControls.tsx";
@@ -65,6 +64,10 @@ function connectPrompt(chain: ChainId, network: string): string {
 		return `Connect a Solana wallet to deposit. Pool state above is live from ${network}.`;
 	return "Pick a tranche, then connect a wallet to deposit.";
 }
+
+const PoolCharts = lazy(() =>
+	import("./components/Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
+);
 
 export default function App() {
 	const [pool, setPoolState] = useState<Pool>(() => {
@@ -311,12 +314,14 @@ export default function App() {
 							)}
 
 							{live && (
+								<Suspense fallback={null}>
 								<PoolCharts
 									pool={pool}
 									data={live}
 									decimals={valueDecimals(pool)}
 									asset={pool.kind === "coupon" ? pool.unit : pool.asset}
 								/>
+								</Suspense>
 							)}
 
 							<PointsPanel

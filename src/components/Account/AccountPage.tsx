@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "../../hooks/useEvmWallet.ts";
@@ -9,10 +9,13 @@ import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
 import { TierBar } from "../TierBar/TierBar.tsx";
 import { PointsPanel } from "../PointsPanel/PointsPanel.tsx";
-import { PositionsChart } from "../Charts/PositionsChart.tsx";
 import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
 import css from "./Account.module.css";
+
+const PositionsChart = lazy(() =>
+	import("../Charts/PositionsChart.tsx").then((m) => ({ default: m.PositionsChart })),
+);
 
 export function AccountPage() {
 	const ton = useTonAddress() || null;
@@ -86,9 +89,11 @@ export function AccountPage() {
 
 				<section className={`${css.card} ${css.wide}`}>
 					<h2 className={css.cardTitle}>Positions</h2>
-					<PositionsChart
-						addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
-					/>
+					<Suspense fallback={null}>
+						<PositionsChart
+							addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
+						/>
+					</Suspense>
 				</section>
 
 				<section className={`${css.card} ${css.wide}`}>
