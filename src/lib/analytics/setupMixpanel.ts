@@ -16,6 +16,8 @@ export const setupMixpanel = (): boolean => {
 	if (!ANALYTICS_ENABLED) return false;
 
 	mixpanel.init(MIXPANEL_TOKEN, {
+		// The project lives in the EU data residency region.
+		api_host: "https://api-eu.mixpanel.com",
 		debug: import.meta.env.DEV,
 		stop_utm_persistence: true,
 		autocapture: { pageview: false, click: false },
