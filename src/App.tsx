@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
@@ -14,6 +14,8 @@ import { ChainNotReady } from "./components/ChainNotReady/ChainNotReady.tsx";
 import { NetworkControls } from "./components/NetworkControls/NetworkControls.tsx";
 import { ThemeToggle } from "./components/ThemeToggle/ThemeToggle.tsx";
 import { TourButton } from "./components/TourButton/TourButton.tsx";
+import { PoolCharts } from "./components/Charts/PoolCharts.tsx";
+import { recordPositions } from "./lib/positionHistory.ts";
 import { AccountButton } from "./components/Account/AccountButton.tsx";
 import { PoolControls } from "./components/PoolControls/PoolControls.tsx";
 import { SolanaPanel } from "./components/SolanaPanel/SolanaPanel.tsx";
@@ -125,6 +127,22 @@ export default function App() {
 		null;
 
 	const live = data;
+	const positionsOwner =
+		chain === "solana" ? solana.address : chain in EVM_CHAINS ? evm.address : wallet || null;
+	useEffect(() => {
+		if (!live?.wallet || !positionsOwner) return;
+		const d = valueDecimals(pool);
+		const values = [0, 0, 0];
+		for (const p of live.wallet.positions) {
+			values[p.trancheId] += Number(p.valueNow) / 10 ** d;
+		}
+		recordPositions(positionsOwner, {
+			t: Date.now(),
+			pool: pool.id,
+			unit: pool.kind === "coupon" ? pool.unit : pool.asset,
+			values,
+		});
+	}, [live, positionsOwner, pool]);
 	const emptyByPool = useRef(new Map<string, boolean>());
 	if (live) {
 		emptyByPool.current.set(
@@ -290,6 +308,15 @@ export default function App() {
 										Refresh
 									</button>
 								</p>
+							)}
+
+							{live && (
+								<PoolCharts
+									pool={pool}
+									data={live}
+									decimals={valueDecimals(pool)}
+									asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+								/>
 							)}
 
 							<PointsPanel

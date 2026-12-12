@@ -9,6 +9,7 @@ import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
 import { TierBar } from "../TierBar/TierBar.tsx";
 import { PointsPanel } from "../PointsPanel/PointsPanel.tsx";
+import { PositionsChart } from "../Charts/PositionsChart.tsx";
 import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
 import css from "./Account.module.css";
@@ -85,10 +86,9 @@ export function AccountPage() {
 
 				<section className={`${css.card} ${css.wide}`}>
 					<h2 className={css.cardTitle}>Positions</h2>
-					<p className={css.empty}>
-						Your deposits across every pool will show up here.{" "}
-						<a href="#/">Pick a pool</a> to make the first one.
-					</p>
+					<PositionsChart
+						addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
+					/>
 				</section>
 
 				<section className={`${css.card} ${css.wide}`}>

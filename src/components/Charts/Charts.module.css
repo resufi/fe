@@ -1,0 +1,147 @@
+.row {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	gap: var(--s4);
+	margin: var(--s7) 0;
+}
+
+.card {
+	display: grid;
+	align-content: start;
+	gap: var(--s3);
+	min-width: 0;
+	padding: var(--s5);
+	border-radius: 22px;
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent),
+		0 2px 14px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s3);
+	flex-wrap: wrap;
+}
+
+.title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.canvas {
+	width: 100%;
+	min-width: 0;
+}
+
+.loading {
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--line) 40%, transparent);
+	animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+	50% {
+		opacity: 0.5;
+	}
+}
+
+.ranges {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	border-radius: 999px;
+	background: var(--switch-bg);
+	justify-self: start;
+}
+
+.range {
+	padding: 4px 10px;
+	font: inherit;
+	font-family: var(--mono);
+	font-size: 11px;
+	color: var(--muted);
+	background: none;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	transition:
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		background 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.range:hover {
+	color: var(--fg);
+}
+
+.rangeOn {
+	color: var(--fg);
+	background: color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.range:focus-visible {
+	outline: 2px solid var(--fg);
+	outline-offset: 2px;
+}
+
+.legend {
+	display: grid;
+	gap: var(--s2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+}
+
+.legend li {
+	display: flex;
+	align-items: center;
+	gap: var(--s2);
+}
+
+.dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+}
+
+.val {
+	margin-left: auto;
+	font-family: var(--mono);
+	color: var(--muted);
+}
+
+.note {
+	margin: 0;
+	font-size: 14px;
+	color: var(--muted);
+}
+
+.note a {
+	color: var(--fg);
+	text-underline-offset: 3px;
+}
+
+.foot {
+	margin: 0;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+@media (max-width: 760px) {
+	.row {
+		grid-template-columns: 1fr;
+	}
+
+	.card {
+		padding: var(--s4);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.loading {
+		animation: none;
+	}
+}

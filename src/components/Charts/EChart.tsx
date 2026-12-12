@@ -1,0 +1,98 @@
+import { useEffect, useRef } from "react";
+import * as echarts from "echarts/core";
+import { LineChart, PieChart, BarChart } from "echarts/charts";
+import {
+	GridComponent,
+	TooltipComponent,
+	LegendComponent,
+	DataZoomComponent,
+	MarkLineComponent,
+	GraphicComponent,
+} from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
+import type { EChartsCoreOption } from "echarts/core";
+import { useTheme } from "../../hooks/useTheme.ts";
+import css from "./Charts.module.css";
+
+echarts.use([
+	LineChart,
+	PieChart,
+	BarChart,
+	GridComponent,
+	TooltipComponent,
+	LegendComponent,
+	DataZoomComponent,
+	MarkLineComponent,
+	GraphicComponent,
+	CanvasRenderer,
+]);
+
+export type Palette = {
+	fg: string;
+	muted: string;
+	line: string;
+	bg: string;
+	brand: string;
+	tranche: [string, string, string];
+	mono: string;
+	sans: string;
+};
+
+/** Chart colours come from the same tokens as the rest of the page. */
+export function readPalette(): Palette {
+	const s = getComputedStyle(document.documentElement);
+	const v = (name: string) => s.getPropertyValue(name).trim();
+	return {
+		fg: v("--fg"),
+		muted: v("--muted"),
+		line: v("--line"),
+		bg: v("--bg"),
+		brand: v("--brand-vivid") || v("--brand"),
+		tranche: [v("--junior"), v("--mezz"), v("--senior")],
+		mono: v("--mono"),
+		sans: getComputedStyle(document.body).fontFamily,
+	};
+}
+
+type Props = {
+	build: (p: Palette) => EChartsCoreOption;
+	height?: number;
+	label: string;
+};
+
+export function EChart({ build, height = 260, label }: Props) {
+	const el = useRef<HTMLDivElement>(null);
+	const chart = useRef<echarts.ECharts | null>(null);
+	const theme = useTheme();
+
+	useEffect(() => {
+		if (!el.current) return;
+		const c = echarts.init(el.current, undefined, { renderer: "canvas" });
+		chart.current = c;
+		const ro =
+			typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => c.resize());
+		ro?.observe(el.current);
+		const onResize = () => c.resize();
+		window.addEventListener("resize", onResize);
+		return () => {
+			ro?.disconnect();
+			window.removeEventListener("resize", onResize);
+			c.dispose();
+			chart.current = null;
+		};
+	}, []);
+
+	useEffect(() => {
+		chart.current?.setOption(build(readPalette()), { notMerge: true });
+	}, [build, theme]);
+
+	return (
+		<div
+			ref={el}
+			className={css.canvas}
+			style={{ height }}
+			role="img"
+			aria-label={label}
+		/>
+	);
+}

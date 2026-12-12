@@ -36,7 +36,7 @@ type RateView = { label: string; caption: string };
  *
  * Returns null when the tranche has no deposits — nobody earns there yet.
  */
-function trancheApy(
+export function trancheApy(
 	id: number,
 	m: Mandate,
 	tranches: TrancheState[],
