@@ -125,3 +125,14 @@
 	gap: var(--s4);
 	margin-top: var(--s4);
 }
+
+.swatches {
+	display: inline-flex;
+	gap: 2px;
+}
+
+.swatches i {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+}

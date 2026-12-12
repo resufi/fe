@@ -277,7 +277,7 @@ function MixCard({ data, decimals, asset }: { data: ProtocolData; decimals: numb
 			<ul className={css.legend}>
 				{ORDER.map((id, i) => (
 					<li key={id}>
-						<span className={css.dot} style={{ background: `var(${TRANCHES[id].hue})` }} />
+						<span className={css.dot} style={{ background: `var(--chart-${TRANCHES[id].key === "mezzanine" ? "mezz" : TRANCHES[id].key})` }} />
 						<span>{TRANCHES[id].name}</span>
 						<span className={`${css.val} num`}>
 							{total ? `${((values[i] / total) * 100).toFixed(1)}%` : "—"}

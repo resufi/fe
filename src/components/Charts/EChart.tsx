@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as echarts from "echarts/core";
 import { LineChart, PieChart, BarChart } from "echarts/charts";
 import {
@@ -48,7 +48,7 @@ export function readPalette(): Palette {
 		line: v("--line"),
 		bg: v("--bg"),
 		brand: v("--brand-vivid") || v("--brand"),
-		tranche: [v("--junior"), v("--mezz"), v("--senior")],
+		tranche: [v("--chart-junior"), v("--chart-mezz"), v("--chart-senior")],
 		mono: v("--mono"),
 		sans: getComputedStyle(document.body).fontFamily,
 	};
@@ -64,6 +64,13 @@ export function EChart({ build, height = 260, label }: Props) {
 	const el = useRef<HTMLDivElement>(null);
 	const chart = useRef<echarts.ECharts | null>(null);
 	const theme = useTheme();
+	const [palette, setPalette] = useState(0);
+
+	useEffect(() => {
+		const bump = () => setPalette((n) => n + 1);
+		window.addEventListener("resu-chart-palette", bump);
+		return () => window.removeEventListener("resu-chart-palette", bump);
+	}, []);
 
 	useEffect(() => {
 		if (!el.current) return;
@@ -84,7 +91,7 @@ export function EChart({ build, height = 260, label }: Props) {
 
 	useEffect(() => {
 		chart.current?.setOption(build(readPalette()), { notMerge: true });
-	}, [build, theme]);
+	}, [build, theme, palette]);
 
 	return (
 		<div

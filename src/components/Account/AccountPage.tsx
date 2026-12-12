@@ -17,6 +17,7 @@ import { Footer } from "../Footer/Footer.tsx";
 import app from "../../App.module.css";
 import css from "./Account.module.css";
 
+import { PalettePicker } from "./PalettePicker.tsx";
 import { ChartsSkeleton } from "../Charts/ChartsSkeleton.tsx";
 
 const PoolCharts = lazy(() =>
@@ -142,6 +143,7 @@ export function AccountPage() {
 							))}
 						</div>
 					</div>
+					<PalettePicker />
 					{data ? (
 						<Suspense fallback={<ChartsSkeleton />}>
 							<PoolCharts
