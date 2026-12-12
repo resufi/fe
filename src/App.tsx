@@ -40,8 +40,8 @@ import {
 	FormSkeleton,
 	HeroSkeleton,
 } from "./components/HeroSkeleton/HeroSkeleton.tsx";
-// import { TierBar } from "./components/TierBar/TierBar.tsx";
-// import { useTier } from "./hooks/useTier.ts";
+import { TierBar } from "./components/TierBar/TierBar.tsx";
+import { useTier } from "./hooks/useTier.ts";
 import { useHeightHold } from "./hooks/useHeightHold.ts";
 import { Footer } from "./components/Footer/Footer.tsx";
 import css from "./App.module.css";
@@ -111,12 +111,12 @@ export default function App() {
 		if (inCat[0]) switchPool(inCat[0]);
 	}
 
-	// const activeAddress =
-	// 	(chain === "solana"
-	// 		? solana.address
-	// 		: chain in EVM_CHAINS
-	// 			? evm.address
-	// 			: wallet) || null;
+	const activeAddress =
+		(chain === "solana"
+			? solana.address
+			: chain in EVM_CHAINS
+				? evm.address
+				: wallet) || null;
 
 	const live = data;
 	const emptyByPool = useRef(new Map<string, boolean>());
@@ -126,7 +126,7 @@ export default function App() {
 			live.tranches.every((t) => t.totalAssets === 0n),
 		);
 	}
-	// const tier = useTier(activeAddress);
+	const tier = useTier(activeAddress);
 	const controls = (
 		<PoolControls
 			chains={[...new Set(poolsOfCategory(category).map((p) => p.chain))]}
@@ -166,9 +166,9 @@ export default function App() {
 				choice of risk.
 			</p>
 
-			{/* <div className={css.tier}>
+			<div className={css.tier}>
 				<TierBar state={tier} />
-			</div> */}
+			</div>
 
 			<CategoryGrid active={category} onPick={pickCategory} />
 
