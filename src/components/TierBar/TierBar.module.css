@@ -42,7 +42,7 @@
 .cta {
 	padding: 7px 16px;
 	font-size: 13px;
-	background: var(--invert-bg);
+	background: var(--invert-bg) var(--invert-grain) 0 0 / 200px;
 	color: var(--invert-fg);
 	border-radius: 999px;
 	box-shadow: 0 4px 16px color-mix(in srgb, var(--fg) 18%, transparent);
