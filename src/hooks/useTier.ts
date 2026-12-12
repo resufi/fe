@@ -14,7 +14,7 @@ export type TierState = {
  * Demo mode: pretend a wallet is connected and has this much deposited.
  * Set to null to go back to the real wallet.
  */
-const MOCK_DEPOSITED: number | null = 90;
+const MOCK_DEPOSITED: number | null = null;
 
 /**
  * Stand-in for the deposited total the protocol will report: swap this one
