@@ -2,11 +2,17 @@ import { useState, type ReactNode } from "react";
 import { useTonConnectUI } from "@tonconnect/ui-react";
 import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
-import type { ChainId } from "../../lib/chains.ts";
+import { CHAINS, type ChainId } from "../../lib/chains.ts";
+import { CHAIN_BRAND } from "../../lib/chainBrand.ts";
+import { EVM_CHAINS } from "../../lib/evm.ts";
+import { POOLS } from "../../lib/pools.ts";
 import { shortAddress } from "../../lib/format.ts";
 import { SolanaConnect } from "../SolanaConnect/SolanaConnect.tsx";
 import { EvmConnect } from "../EvmConnect/EvmConnect.tsx";
 import css from "./Account.module.css";
+
+const TON_BRAND = { bg: "#0098ea", fg: "#ffffff" };
+const SOLANA_BRAND = { bg: "#14151a", fg: "#ffffff" };
 
 const TonMark = () => (
 	<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -17,79 +23,82 @@ const TonMark = () => (
 	</svg>
 );
 
-const SolMark = () => <span className={css.solMark} aria-hidden="true" />;
+function ChainTile({ chain }: { chain: ChainId }) {
+	const brand =
+		chain === "ton" ? TON_BRAND : chain === "solana" ? SOLANA_BRAND : CHAIN_BRAND[chain];
+	const evm = CHAIN_BRAND[chain];
 
-const EvmMark = () => (
-	<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-		<path d="M12 3 6.5 12.2 12 15.4l5.5-3.2L12 3Z" fill="currentColor" />
-		<path d="M12 16.5 6.5 13.3 12 21l5.5-7.7-5.5 3.2Z" fill="currentColor" opacity="0.6" />
-	</svg>
-);
+	let mark: ReactNode = null;
+	if (chain === "ton") mark = <TonMark />;
+	else if (chain === "solana") mark = <span className={css.solMark} aria-hidden="true" />;
+	else if (evm?.mono)
+		mark = (
+			<span
+				className={css.maskMark}
+				aria-hidden="true"
+				style={{ maskImage: `url(${evm.mark})`, WebkitMaskImage: `url(${evm.mark})` }}
+			/>
+		);
+	else if (evm) mark = <img className={css.imgMark} src={evm.mark} alt="" width={20} height={20} />;
 
-type Row = {
-	id: string;
-	name: string;
-	hint: string;
-	mark: ReactNode;
-	tone: string;
-	address: string | null;
-	connect: ReactNode;
-};
+	return (
+		<span
+			className={css.walletMark}
+			style={{ background: brand?.bg, color: brand?.fg }}
+			aria-hidden="true"
+		>
+			{mark}
+		</span>
+	);
+}
 
 type Props = {
 	ton: string | null;
 	solana: ReturnType<typeof useSolanaWallet>;
 	evm: EvmWallet;
-	evmChain: ChainId;
 };
 
-export function WalletsCard({ ton, solana, evm, evmChain }: Props) {
+/** Every chain that has a live pool, in the order the pools are listed. */
+const ROWS = [...new Set(POOLS.filter((p) => p.deployed).map((p) => p.chain))].map((id) => ({
+	id,
+	name: CHAINS[id].name,
+	pools: POOLS.filter((p) => p.deployed && p.chain === id).map((p) => p.label),
+}));
+
+export function WalletsCard({ ton, solana, evm }: Props) {
 	const [tonUI] = useTonConnectUI();
 	const [copied, setCopied] = useState<string | null>(null);
 
-	const rows: Row[] = [
-		{
-			id: "ton",
-			name: "TON",
-			hint: "tsTON, tsUSDe",
-			mark: <TonMark />,
-			tone: "#0098ea",
-			address: ton,
-			connect: (
-				<button type="button" className={css.connect} onClick={() => void tonUI.openModal()}>
+	const addressOf = (id: ChainId) =>
+		id === "ton" ? ton : id === "solana" ? solana.address : id in EVM_CHAINS ? evm.address : null;
+
+	function connectFor(id: ChainId): ReactNode {
+		if (id === "ton")
+			return (
+				<button
+					type="button"
+					className={css.connect}
+					style={{ background: TON_BRAND.bg, color: TON_BRAND.fg }}
+					onClick={() => void tonUI.openModal()}
+				>
+					<TonMark />
 					Connect
 				</button>
-			),
-		},
-		{
-			id: "solana",
-			name: "Solana",
-			hint: "Project Ø, staking",
-			mark: <SolMark />,
-			tone: "#9945ff",
-			address: solana.address,
-			connect: (
+			);
+		if (id === "solana")
+			return (
 				<span className={css.connectSlot}>
 					<SolanaConnect wallet={solana} />
 				</span>
-			),
-		},
-		{
-			id: "evm",
-			name: "EVM",
-			hint: "Base, Arbitrum, Robinhood, Monad",
-			mark: <EvmMark />,
-			tone: "#627eea",
-			address: evm.address,
-			connect: (
-				<span className={css.connectSlot}>
-					<EvmConnect wallet={evm} chain={evmChain} />
-				</span>
-			),
-		},
-	];
+			);
+		return (
+			<span className={css.connectSlot}>
+				<EvmConnect wallet={evm} chain={id} />
+			</span>
+		);
+	}
 
-	const count = rows.filter((r) => r.address).length;
+	const count = ROWS.filter((r) => addressOf(r.id)).length;
 
 	async function copy(id: string, value: string) {
 		try {
@@ -102,58 +111,61 @@ export function WalletsCard({ ton, solana, evm, evmChain }: Props) {
 	}
 
 	return (
-		<section className={css.card} aria-label="Wallets">
+		<section className={`${css.card} ${css.wide}`} aria-label="Wallets">
 			<header className={css.cardHead}>
 				<h2 className={css.cardTitle}>Wallets</h2>
-				<span className={`${css.count} num`}>{count}/3 connected</span>
+				<span className={`${css.count} num`}>
+					{count}/{ROWS.length} networks connected
+				</span>
 			</header>
 
 			<ul className={css.wallets}>
-				{rows.map((r) => (
-					<li key={r.id} className={`${css.wallet} ${r.address ? css.walletOn : ""}`}>
-						<span className={css.walletMark} style={{ ["--tone" as string]: r.tone }}>
-							{r.mark}
-						</span>
-						<span className={css.walletText}>
-							<span className={css.walletName}>
-								{r.name}
-								<span className={css.status} data-on={r.address ? "" : undefined} />
+				{ROWS.map((r) => {
+					const address = addressOf(r.id);
+					return (
+						<li key={r.id} className={`${css.wallet} ${address ? css.walletOn : ""}`}>
+							<ChainTile chain={r.id} />
+							<span className={css.walletText}>
+								<span className={css.walletName}>
+									{r.name}
+									<span className={css.status} data-on={address ? "" : undefined} />
+								</span>
+								<span className={css.walletHint}>{r.pools.join(", ")}</span>
 							</span>
-							<span className={css.walletHint}>{r.hint}</span>
-						</span>
-						{r.address ? (
-							<button
-								type="button"
-								className={`${css.addrChip} num`}
-								title={`${r.address} · copy`}
-								onClick={() => void copy(r.id, r.address!)}
-							>
-								{copied === r.id ? "Copied" : shortAddress(r.address)}
-								<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-									<rect
-										x="8"
-										y="8"
-										width="11"
-										height="11"
-										rx="2.5"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="1.8"
-									/>
-									<path
-										d="M5 15V7a2 2 0 0 1 2-2h8"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="1.8"
-										strokeLinecap="round"
-									/>
-								</svg>
-							</button>
-						) : (
-							r.connect
-						)}
-					</li>
-				))}
+							{address ? (
+								<button
+									type="button"
+									className={`${css.addrChip} num`}
+									title={`${address} · copy`}
+									onClick={() => void copy(r.id, address)}
+								>
+									{copied === r.id ? "Copied" : shortAddress(address)}
+									<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+										<rect
+											x="8"
+											y="8"
+											width="11"
+											height="11"
+											rx="2.5"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="1.8"
+										/>
+										<path
+											d="M5 15V7a2 2 0 0 1 2-2h8"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="1.8"
+											strokeLinecap="round"
+										/>
+									</svg>
+								</button>
+							) : (
+								connectFor(r.id)
+							)}
+						</li>
+					);
+				})}
 			</ul>
 		</section>
 	);

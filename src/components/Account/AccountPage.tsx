@@ -96,12 +96,7 @@ export function AccountPage() {
 
 			<div className={css.grid}>
 				<TierCard state={tier} />
-				<WalletsCard
-					ton={ton}
-					solana={solana}
-					evm={evm}
-					evmChain={pool.chain in EVM_CHAINS ? pool.chain : "base"}
-				/>
+				<WalletsCard ton={ton} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>
 					<h2 className={css.cardTitle}>Positions</h2>

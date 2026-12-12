@@ -11,7 +11,7 @@ export function TierCard({ state }: { state: TierState }) {
 	const reached = TIERS.findIndex((t) => t.id === current);
 
 	return (
-		<section className={`${css.card} ${css.tier}`} aria-label="Tier">
+		<section className={`${css.card} ${css.tier} ${css.wide}`} aria-label="Tier">
 			<TierBar state={state} />
 
 			<ol className={css.ladder}>
