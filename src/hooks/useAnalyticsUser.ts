@@ -1,22 +1,79 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { useTonWallet } from "@tonconnect/ui-react";
 import { setMetricsUser, trackMetrics } from "./useMetricsTracker.ts";
 import { resetMixpanelUser, setupMixpanelUser } from "../lib/analytics/setupMixpanel.ts";
+import type { useSolanaWallet } from "./useSolanaWallet.ts";
+import type { EvmWallet } from "./useEvmWallet.ts";
 
-/** Keeps the analytics user in step with the connected wallet. */
-export const useAnalyticsUser = (address: string | null, chain: string) => {
-	const prev = useRef<string | null>(null);
+type Link = { network: string; address: string | null; wallet: string | null };
+
+/**
+ * Last address seen per network, shared by every page so going from the app
+ * to the account page and back does not report the same wallet again.
+ */
+const seen = new Map<string, Link>();
+let identified: string | null = null;
+
+/**
+ * Reports `Wallet connected` / `Wallet disconnected` per network with the
+ * wallet app's name, and keeps the analytics user on the first connected
+ * address.
+ */
+export const useAnalyticsUser = ({
+	solana,
+	evm,
+	evmNetwork,
+}: {
+	solana: ReturnType<typeof useSolanaWallet>;
+	evm: EvmWallet;
+	evmNetwork: string;
+}) => {
+	const ton = useTonWallet();
+	const tonAddress = ton?.account.address ?? null;
+	const tonName =
+		ton && "appName" in ton ? String(ton.appName) : (ton?.device.appName ?? null);
+	const solName = solana.entries.find((e) => e.id === solana.remembered)?.name ?? solana.remembered;
+	const evmName = evm.entries.find((e) => e.id === evm.remembered)?.name ?? evm.remembered;
 
 	useEffect(() => {
-		if (address === prev.current) return;
-		if (address) {
-			setMetricsUser(address);
-			setupMixpanelUser(address, chain);
-			trackMetrics({ eventMessage: "Wallet connected", chain });
-		} else if (prev.current) {
-			trackMetrics({ eventMessage: "Wallet disconnected", chain });
+		const links: Link[] = [
+			{ network: "ton", address: tonAddress, wallet: tonName },
+			{ network: "solana", address: solana.address, wallet: solName },
+			{ network: "evm", address: evm.address, wallet: evmName },
+		];
+
+		for (const link of links) {
+			const before = seen.get(link.network);
+			if ((before?.address ?? null) === link.address) continue;
+			seen.set(link.network, link);
+
+			const chain = link.network === "evm" ? evmNetwork : link.network;
+			if (link.address) {
+				trackMetrics({
+					eventMessage: "Wallet connected",
+					chain,
+					user_id: link.address,
+					eventProperties: { wallet: link.wallet, address: link.address },
+				});
+			} else if (before?.address) {
+				trackMetrics({
+					eventMessage: "Wallet disconnected",
+					chain,
+					user_id: before.address,
+					eventProperties: { wallet: before.wallet, address: before.address },
+				});
+			}
+		}
+
+		const primary = links.find((l) => l.address);
+		if (primary?.address && primary.address !== identified) {
+			identified = primary.address;
+			setMetricsUser(primary.address);
+			setupMixpanelUser(primary.address, primary.network);
+		} else if (!primary && identified) {
+			identified = null;
 			setMetricsUser(null);
 			resetMixpanelUser();
 		}
-		prev.current = address;
-	}, [address, chain]);
+	}, [tonAddress, tonName, solana.address, solName, evm.address, evmName, evmNetwork]);
 };

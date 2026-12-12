@@ -6,6 +6,7 @@ import { readPositions } from "../../lib/positionHistory.ts";
 import { EChart, type Palette } from "./EChart.tsx";
 import { dateLabel } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 const ORDER = [2, 1, 0];
 
@@ -93,7 +94,16 @@ export function PositionsChart({ addresses }: { addresses: string[] }) {
 							type="button"
 							className={`${css.range} ${id === pool ? css.rangeOn : ""}`}
 							aria-pressed={id === pool}
-							onClick={() => setPicked(id)}
+							onClick={() => {
+								setPicked(id);
+								const p = POOLS.find((x) => x.id === id);
+								trackMetrics({
+									eventMessage: "Positions chart pool selected",
+									chain: p?.chain,
+									pool_id: id,
+									pool_name: p?.label ?? id,
+								});
+							}}
 						>
 							{POOLS.find((p) => p.id === id)?.label ?? id}
 						</button>

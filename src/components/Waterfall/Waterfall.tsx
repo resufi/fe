@@ -5,6 +5,7 @@ import { Mandate, TRANCHES } from "../../lib/config.ts";
 import type { Pool, PoolKind } from "../../lib/pools.ts";
 import { fmtAmount, fmtApy, fmtBps, toGram } from "../../lib/format.ts";
 import s from "./Waterfall.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 type Props = {
 	tranches: TrancheState[];
@@ -242,6 +243,7 @@ export function Waterfall({
 					<a
 						className={s.feedLink}
 						href="https://chain.link/"
+						onClick={() => trackMetrics({ eventMessage: "Chainlink link clicked" })}
 						target="_blank"
 						rel="noopener noreferrer"
 					>

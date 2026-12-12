@@ -55,7 +55,7 @@ export function AccountPage() {
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
 	const tier = useTier(primary);
-	useAnalyticsUser(primary, ton ? "ton" : solana.address ? "solana" : "evm");
+	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(ACCOUNT_OPENED);
 	useTrackPageTime("Account page");
 

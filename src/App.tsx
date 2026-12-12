@@ -104,6 +104,8 @@ export default function App() {
 	}
 
 	function switchChain(id: ChainId) {
+		if (id !== chain)
+			trackMetrics({ eventMessage: "Network selected", chain: id, eventProperties: { network_name: CHAINS[id].name } });
 		// Stay inside the category: switching chain must not jump to another
 		// asset class.
 		const inCat = poolsOfCategory(category).filter(
@@ -150,7 +152,7 @@ export default function App() {
 		);
 	}
 	const tier = useTier(activeAddress);
-	useAnalyticsUser(activeAddress, chain);
+	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(APP_OPENED);
 	useTrackPageTime("App page");
 	const controls = (
@@ -236,7 +238,16 @@ export default function App() {
 										priceFeed={pool.priceFeed}
 										controls={controls}
 										selected={selected}
-										onSelect={setSelected}
+										onSelect={(id) => {
+											setSelected(id);
+											trackMetrics({
+												eventMessage: "Tranche selected",
+												chain: pool.chain,
+												pool_id: pool.id,
+												pool_name: pool.label,
+												eventProperties: { tranche: TRANCHES[id].name },
+											});
+										}}
 									/>
 								) : (
 									<HeroSkeleton
@@ -421,7 +432,17 @@ function Details({
 }) {
 	const m = pool.mandate;
 	return (
-		<details className={css.details}>
+		<details
+			className={css.details}
+			onToggle={(e) =>
+				trackMetrics({
+					eventMessage: e.currentTarget.open ? "Rules and addresses opened" : "Rules and addresses closed",
+					chain: pool.chain,
+					pool_id: pool.id,
+					pool_name: pool.label,
+				})
+			}
+		>
 			<summary>Rules and addresses{loading ? " · refreshing" : ""}</summary>
 
 			<dl className={css.facts}>

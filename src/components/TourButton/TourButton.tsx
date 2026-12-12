@@ -1,12 +1,16 @@
 import { startTour } from "../../lib/tour.ts";
 import css from "./TourButton.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 export function TourButton() {
 	return (
 		<button
 			type="button"
 			className={css.button}
-			onClick={() => startTour()}
+			onClick={() => {
+				trackMetrics({ eventMessage: "Guide started" });
+				startTour();
+			}}
 			aria-label="Show me around"
 		>
 			<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
