@@ -20,7 +20,7 @@
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: var(--s4);
-	margin-bottom: var(--s8);
+	margin-bottom: var(--s6);
 }
 
 .card {
@@ -135,7 +135,9 @@
 	background: transparent;
 	color: var(--muted);
 	cursor: pointer;
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .rename:hover {
@@ -184,7 +186,6 @@
 	flex-wrap: wrap;
 	gap: var(--s2);
 }
-
 
 .poolSection {
 	display: grid;

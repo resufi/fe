@@ -9,7 +9,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--s4);
-	margin-bottom: var(--s8);
+	margin-bottom: var(--s6);
 }
 
 .brand {
