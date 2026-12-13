@@ -12,8 +12,6 @@ const SIG = {
 	approve: "0x095ea7b3", // approve(address,uint256)
 } as const;
 
-const MAX_UINT = (1n << 256n) - 1n;
-
 export function zapSupported(chain: ChainId): boolean {
 	return Boolean(USDC[chain]);
 }
@@ -114,7 +112,11 @@ export function readTokenBalance(chain: ChainId, token: string, owner: string): 
 	return ethCall(chain, token, encode(SIG.balanceOf, owner));
 }
 
-export function encodeApproveUsdc(chain: ChainId, spender: string): { to: string; data: string } {
+export function encodeApproveUsdc(
+	chain: ChainId,
+	spender: string,
+	amount: bigint,
+): { to: string; data: string } {
 	const usdc = USDC[chain]!;
-	return { to: usdc.address, data: encode(SIG.approve, spender, MAX_UINT) };
+	return { to: usdc.address, data: encode(SIG.approve, spender, amount) };
 }

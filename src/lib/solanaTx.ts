@@ -1,7 +1,9 @@
 import {
+	ComputeBudgetProgram,
 	Connection,
 	PublicKey,
 	Transaction,
+	VersionedTransaction,
 	SystemProgram,
 } from "@solana/web3.js";
 import {
@@ -161,6 +163,12 @@ async function ensureAccount(
 	);
 }
 
+// Deposits and claims CPI into marginfi on top of the token work, which can
+// exceed Solana's 200k default. Wallets simulate before signing, so an
+// under-funded budget shows up as a scary "could be malicious" warning rather
+// than a compute error — set it explicitly and simulate ourselves first.
+const COMPUTE_UNITS = 600_000;
+
 async function finalize(
 	conn: Connection,
 	tx: Transaction,
@@ -168,8 +176,31 @@ async function finalize(
 ): Promise<Uint8Array> {
 	tx.feePayer = payer;
 	tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+	tx.instructions.unshift(
+		ComputeBudgetProgram.setComputeUnitLimit({ units: COMPUTE_UNITS }),
+	);
 
 	return tx.serialize({ requireAllSignatures: false, verifySignatures: false });
+}
+
+/**
+ * Run the transaction through the RPC before the wallet sees it. Wallets
+ * simulate too, and when that simulation fails they show a red "this dApp may
+ * be malicious" screen instead of the actual error. Catching it here keeps the
+ * scary warning out of the flow and gives the user a readable reason.
+ */
+export async function preflight(transaction: Uint8Array): Promise<void> {
+	const tx = Transaction.from(transaction);
+	const sim = await connection().simulateTransaction(
+		new VersionedTransaction(tx.compileMessage()),
+		{ sigVerify: false, replaceRecentBlockhash: true },
+	);
+	if (sim.value.err) {
+		const tail = (sim.value.logs ?? []).slice(-3).join(" ");
+		throw new Error(
+			`Transaction would fail: ${JSON.stringify(sim.value.err)}${tail ? ` — ${tail}` : ""}`,
+		);
+	}
 }
 
 export async function buildDeposit(

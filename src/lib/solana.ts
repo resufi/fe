@@ -159,7 +159,10 @@ export async function readSolanaVault(vaultAddress: string): Promise<SolanaVault
 
 const I80F48_SCALE = 1n << 96n;
 // Marginfi layout offsets, mirroring programs/resu-vault/src/strategy.rs.
-const BALANCES_OFF = 8 + 72;
+// `MarginfiAccount` starts with `authority` (32) + `group` (32), so the
+// `balances` array begins at 64 in the struct (72 in account data with the
+// 8-byte discriminator).
+const BALANCES_OFF = 8 + 64;
 const BALANCE_SIZE = 104;
 const MAX_BALANCES = 16;
 const BALANCE_ACTIVE_OFF = 0;

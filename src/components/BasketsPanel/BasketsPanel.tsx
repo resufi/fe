@@ -200,9 +200,9 @@ export function BasketsPanel({
 		if (payUsdc) {
 			if (!quote || !quote.ok) return;
 			if (needsUsdcApproval) {
-				const { to, data } = encodeApproveUsdc(chain, quote.approvalAddress);
+				const { to, data } = encodeApproveUsdc(chain, quote.approvalAddress, amount);
 				void run(to, data, "USDC approved.", () =>
-					setUsdcAllowance((1n << 256n) - 1n),
+					setUsdcAllowance(amount),
 				);
 			} else {
 				void run(
@@ -222,7 +222,7 @@ export function BasketsPanel({
 			const { to, data } = encodeEnsureVaultApproval(b);
 			void run(to, data, "Basket prepared.", () => setReady(true));
 		} else if (needsApproval) {
-			const { to, data } = encodeApprove(b);
+			const { to, data } = encodeApprove(b, amount);
 			void run(to, data, "Approved.");
 		} else {
 			const { to, data } = encodeDeposit(b, amount);

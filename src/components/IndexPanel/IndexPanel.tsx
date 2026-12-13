@@ -119,7 +119,7 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 			return;
 		}
 		if (toApprove) {
-			const { to, data } = encodeApproveLeg(x, toApprove.i);
+			const { to, data } = encodeApproveLeg(x, toApprove.i, toApprove.amt);
 			void run(to, data, `Approved ${x.legs[toApprove.i].assetSymbol}.`);
 			return;
 		}

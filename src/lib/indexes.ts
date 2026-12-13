@@ -123,10 +123,12 @@ export async function readIndexWallet(x: IndexBasket, owner: string): Promise<In
 	return { shares, legs };
 }
 
-const MAX_UINT = (1n << 256n) - 1n;
-
-export function encodeApproveLeg(x: IndexBasket, legIndex: number): { to: string; data: string } {
-	return { to: x.legs[legIndex].asset, data: encode(SIG.approve, x.address, MAX_UINT) };
+export function encodeApproveLeg(
+	x: IndexBasket,
+	legIndex: number,
+	amount: bigint,
+): { to: string; data: string } {
+	return { to: x.legs[legIndex].asset, data: encode(SIG.approve, x.address, amount) };
 }
 
 /** `minShares` guards the mint against an oracle move between quote and

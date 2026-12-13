@@ -16,8 +16,6 @@ type Props = {
 	onDone: () => void;
 };
 
-const MAX_UINT = (1n << 256n) - 1n;
-
 export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 	const [raw, setRaw] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -64,9 +62,10 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 	}
 
 	async function approve() {
+		if (amount === null) return;
 		await run(
 			assetAddr,
-			encode(SIG.approve, vaultAddr, MAX_UINT),
+			encode(SIG.approve, vaultAddr, amount),
 			"Approved.",
 		);
 	}

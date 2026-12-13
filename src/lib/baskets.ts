@@ -141,10 +141,8 @@ export async function readBasketWallet(b: Basket, owner: string): Promise<Basket
 	return { shares, assetBalance, allowance };
 }
 
-const MAX_UINT = (1n << 256n) - 1n;
-
-export function encodeApprove(b: Basket): { to: string; data: string } {
-	return { to: b.asset, data: encode(SIG.approve, b.address, MAX_UINT) };
+export function encodeApprove(b: Basket, amount: bigint): { to: string; data: string } {
+	return { to: b.asset, data: encode(SIG.approve, b.address, amount) };
 }
 
 /** `minShares` guards the mint against an oracle move between quote and

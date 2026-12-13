@@ -17,6 +17,7 @@ import {
 	restoreWalletConnect,
 	type WcSession,
 } from "../lib/walletconnect.ts";
+import { preflight } from "../lib/solanaTx.ts";
 
 const STORAGE_KEY = "resu:solana-wallet";
 
@@ -120,6 +121,20 @@ export function useSolanaWallet() {
 
 	const signAndSend = useCallback(
 		async (transaction: Uint8Array): Promise<string> => {
+			if (!wc && !standard) throw new Error("Wallet not connected");
+
+			// Simulate on our side first. When the wallet's own simulation fails it
+			// shows a "this dApp may be malicious" screen; catching it here turns
+			// that into a readable error. A network hiccup must not block the send —
+			// only a real simulation failure does.
+			try {
+				await preflight(transaction);
+			} catch (e) {
+				if (e instanceof Error && e.message.startsWith("Transaction would fail")) {
+					throw e;
+				}
+			}
+
 			if (wc) return wc.signAndSend(transaction);
 			if (standard) {
 				const sig = await signAndSendStandard(
