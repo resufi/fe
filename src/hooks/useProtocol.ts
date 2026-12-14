@@ -300,15 +300,28 @@ export function useProtocol(
         let stopped = false;
         let timer: ReturnType<typeof setTimeout>;
 
+        // No polling while the tab is hidden; one read as soon as it is back.
+        let waiting = false;
         const loop = async () => {
+            if (document.hidden) {
+                waiting = true;
+                return;
+            }
             await refresh();
             if (!stopped) timer = setTimeout(() => void loop(), refreshGapMs(pool.chain));
         };
+        const onVisible = () => {
+            if (document.hidden || !waiting || stopped) return;
+            waiting = false;
+            void loop();
+        };
+        document.addEventListener("visibilitychange", onVisible);
         void loop();
 
         return () => {
             stopped = true;
             clearTimeout(timer);
+            document.removeEventListener("visibilitychange", onVisible);
         };
     }, [refresh]);
 

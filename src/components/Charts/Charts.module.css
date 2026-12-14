@@ -229,3 +229,10 @@
 	border-radius: 12px;
 	background: color-mix(in srgb, var(--line) 22%, transparent);
 }
+
+/* One column on phones: no donut beside the pool list to line up with. */
+@media (max-width: 760px) {
+	.alloc {
+		min-height: 0;
+	}
+}

@@ -460,3 +460,63 @@
 .pointsValue {
 	color: var(--brand-vivid);
 }
+
+/* Phone layout */
+@media (max-width: 640px) {
+	.profile {
+		gap: var(--s4);
+	}
+
+	.profileHead {
+		display: grid;
+		gap: var(--s4);
+	}
+
+	/* Balance and points side by side, read left to right. */
+	.stats {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--s3);
+		padding-top: var(--s3);
+		border-top: 1px solid var(--line);
+	}
+
+	.balance {
+		justify-items: start;
+	}
+
+	.poolBar {
+		gap: var(--s2);
+	}
+
+	/* Pools scroll sideways in one row instead of stacking four rows high. */
+	.poolBar > .pools {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		margin: 0 calc(-1 * var(--s4));
+		padding: 2px var(--s4) 4px;
+		scrollbar-width: none;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--s4);
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.poolBar > .pools::-webkit-scrollbar {
+		display: none;
+	}
+
+	.poolBar > .pools > button {
+		min-width: 0;
+		scroll-snap-align: start;
+	}
+
+	.poolBarHead .pools > button {
+		min-width: 0;
+		padding: 4px 10px;
+		font-size: 12px;
+	}
+
+	.wallet {
+		gap: var(--s3);
+	}
+}
