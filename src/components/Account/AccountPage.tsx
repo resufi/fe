@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { BalanceProbe } from "./BalanceProbe.tsx";
+import type { Holding } from "../Charts/AllocationCharts.tsx";
 import { fetchPrices, type Prices } from "../../lib/prices.ts";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
@@ -28,6 +29,10 @@ import { useAnalyticsUser } from "../../hooks/useAnalyticsUser.ts";
 
 const PoolCharts = lazy(() =>
 	import("../Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
+);
+
+const AllocationCharts = lazy(() =>
+	import("../Charts/AllocationCharts.tsx").then((m) => ({ default: m.AllocationCharts })),
 );
 
 const PositionsChart = lazy(() =>
@@ -67,14 +72,19 @@ export function AccountPage() {
 			p.deployed &&
 			(p.chain === "ton" ? !!ton : p.chain === "solana" ? !!solana.address : p.chain in EVM_CHAINS && !!evm.address),
 	);
-	const [values, setValues] = useState<Record<string, number | null>>({});
+	const [values, setValues] = useState<Record<string, number[] | null>>({});
 	const onValue = useCallback(
-		(id: string, usd: number | null) =>
-			setValues((v) => (v[id] === usd ? v : { ...v, [id]: usd })),
+		(id: string, usd: number[] | null) =>
+			setValues((v) => (v[id]?.join() === usd?.join() ? v : { ...v, [id]: usd })),
 		[],
 	);
-	const read = held.map((p) => values[p.id]).filter((v): v is number => typeof v === "number");
-	const deposited = read.length ? read.reduce((a, b) => a + b, 0) : null;
+	const sum = (u: number[] | null | undefined) => (u ? u.reduce((a, b) => a + b, 0) : 0);
+	const read = held.flatMap((p) => (values[p.id] ? [values[p.id]!] : []));
+	const deposited = read.length ? read.reduce((a, u) => a + sum(u), 0) : null;
+	const holdings: Holding[] = held.flatMap((p) =>
+		values[p.id] ? [{ id: p.id, label: p.label, usd: values[p.id]! }] : [],
+	);
+	const [all, setAll] = useState(true);
 	const tier = useTier(primary, deposited);
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(ACCOUNT_OPENED);
@@ -134,14 +144,27 @@ export function AccountPage() {
 						<PalettePicker />
 					</div>
 						<div className={css.pools} role="radiogroup" aria-label="Pool">
+							<button
+								type="button"
+								role="radio"
+								aria-checked={all}
+								className={`${chip.block} ${all ? chip.on : ""}`}
+								onClick={() => {
+									setAll(true);
+									trackMetrics({ eventMessage: "Account pool selected", pool_id: "all", pool_name: "All" });
+								}}
+							>
+								All
+							</button>
 							{POOLS.filter((p) => p.deployed).map((p) => (
 								<button
 									key={p.id}
 									type="button"
 									role="radio"
-									aria-checked={p.id === pool.id}
-									className={`${chip.block} ${p.id === pool.id ? chip.on : ""}`}
+									aria-checked={!all && p.id === pool.id}
+									className={`${chip.block} ${!all && p.id === pool.id ? chip.on : ""}`}
 									onClick={() => {
+										setAll(false);
 										setPool(p);
 										trackMetrics({
 											eventMessage: "Account pool selected",
@@ -152,7 +175,7 @@ export function AccountPage() {
 									}}
 								>
 									{p.label}
-									{(values[p.id] ?? 0) > 0 && (
+									{sum(values[p.id]) > 0 && (
 										<span className={css.heldDot} aria-label="You hold a position here" />
 									)}
 								</button>
@@ -161,17 +184,21 @@ export function AccountPage() {
 				</section>
 
 				<section className={`${css.card} ${css.wide}`}>
-					<h2 className={css.cardTitle}>Your positions · {pool.label}</h2>
+					<h2 className={css.cardTitle}>Your positions · {all ? "All pools" : pool.label}</h2>
 					<Suspense fallback={null}>
 						<PositionsChart
-							pool={pool.id}
+							pool={all ? "all" : pool.id}
 							addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
 						/>
 					</Suspense>
 				</section>
 
 				<section className={`${css.wide} ${css.poolSection}`}>
-					{data ? (
+					{all ? (
+						<Suspense fallback={<ChartsSkeleton />}>
+							<AllocationCharts holdings={holdings} />
+						</Suspense>
+					) : data ? (
 						<Suspense fallback={<ChartsSkeleton />}>
 							<PoolCharts
 								key={pool.id}

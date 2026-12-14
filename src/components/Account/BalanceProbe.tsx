@@ -32,32 +32,37 @@ export function BalanceProbe({
 	/** Wallet the positions belong to, for the positions history. */
 	owner: string;
 	prices: Prices;
-	onValue: (poolId: string, usd: number | null) => void;
+	/** USD per tranche (by tranche id), or null while unknown. */
+	onValue: (poolId: string, usd: number[] | null) => void;
 }) {
 	const { data } = useProtocol(pool, solana, evm);
 
 	const wallet = data?.wallet;
-	const units = wallet
-		? wallet.positions.reduce((s, p) => s + Number(p.valueNow), 0) / 10 ** valueDecimals(pool)
-		: null;
 	const price = data ? usdPerUnit(pool, data.rate, prices) : null;
-	const usd = units === null ? null : units === 0 ? 0 : price === null ? null : units * price;
+	const units = wallet ? [0, 0, 0] : null;
+	if (wallet && units)
+		for (const p of wallet.positions) units[p.trancheId] += Number(p.valueNow) / 10 ** valueDecimals(pool);
+	const empty = !!units && units.every((u) => u === 0);
+	const usd = !units ? null : empty ? [0, 0, 0] : price === null ? null : units.map((u) => u * price);
+	const usdKey = usd?.join(",") ?? "";
 
 	useEffect(() => {
 		onValue(pool.id, usd);
-	}, [pool.id, usd, onValue]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [pool.id, usdKey, onValue]);
 
+	const unitsKey = units?.join(",") ?? "";
 	useEffect(() => {
-		if (!wallet) return;
-		const values = [0, 0, 0];
-		for (const p of wallet.positions) values[p.trancheId] += Number(p.valueNow) / 10 ** valueDecimals(pool);
+		if (!units) return;
 		recordPositions(owner, {
 			t: Date.now(),
 			pool: pool.id,
 			unit: pool.kind === "coupon" ? pool.unit : pool.asset,
-			values,
+			values: units,
+			usd: usd ?? undefined,
 		});
-	}, [wallet, owner, pool]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [unitsKey, usdKey, owner, pool]);
 
 	useEffect(() => () => onValue(pool.id, null), [pool.id, onValue]);
 

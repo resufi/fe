@@ -187,6 +187,36 @@
 	}
 }
 
+.alloc {
+	display: grid;
+	align-content: start;
+	gap: var(--s3);
+	min-height: 260px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+}
+
+.allocHead {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 6px;
+}
+
+.allocBar {
+	display: flex;
+	gap: 2px;
+	height: 8px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.allocBar i {
+	height: 100%;
+}
+
 .emptyBox {
 	display: grid;
 	place-items: center;

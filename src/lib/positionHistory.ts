@@ -11,6 +11,8 @@ export type PositionSnapshot = {
 	unit: string;
 	/** Position value per tranche, indexed by tranche id, in display units. */
 	values: number[];
+	/** Same split in USD, when a price was known at record time. */
+	usd?: number[];
 };
 
 const KEY = "resu_position_history";
@@ -33,7 +35,10 @@ export function recordPositions(address: string, snap: PositionSnapshot): void {
 	const store = load();
 	const list = store[address] ?? [];
 	const last = [...list].reverse().find((s) => s.pool === snap.pool);
-	const same = last && last.values.every((v, i) => Math.abs(v - (snap.values[i] ?? 0)) < 1e-9);
+	const same =
+		last &&
+		last.values.every((v, i) => Math.abs(v - (snap.values[i] ?? 0)) < 1e-9) &&
+		(!snap.usd || !!last.usd);
 	if (last && snap.t - last.t < GAP_MS && same) return;
 	if (!last && snap.values.every((v) => v === 0)) return;
 

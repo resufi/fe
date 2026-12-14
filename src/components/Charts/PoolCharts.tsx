@@ -211,6 +211,22 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 
 function MixCard({ data, decimals, asset }: { data: ProtocolData; decimals: number; asset: string }) {
 	const values = ORDER.map((id) => Number(data.tranches[id].totalAssets) / 10 ** decimals);
+	return <TrancheDonut title="Deposits by tier" values={values} unit={asset} caption={`${asset} pooled`} />;
+}
+
+/** Donut of an amount split across tranches; `values` in Senior, Middle, Junior order. */
+export function TrancheDonut({
+	title,
+	values,
+	unit,
+	caption,
+}: {
+	title: string;
+	values: number[];
+	unit: string;
+	caption: string;
+}) {
+	const asset = unit;
 	const total = values.reduce((a, b) => a + b, 0);
 	const fmt = (v: number) =>
 		v.toLocaleString("en-US", { maximumFractionDigits: v >= 100 ? 0 : 2 });
@@ -243,7 +259,7 @@ function MixCard({ data, decimals, asset }: { data: ProtocolData; decimals: numb
 					type: "text",
 					left: "center",
 					top: "54%",
-					style: { text: `${asset} pooled`, fill: p.muted, font: `12px ${p.sans}`, align: "center" },
+					style: { text: caption, fill: p.muted, font: `12px ${p.sans}`, align: "center" },
 				},
 			],
 			series: [
@@ -265,13 +281,13 @@ function MixCard({ data, decimals, asset }: { data: ProtocolData; decimals: numb
 			],
 		}),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[values.join(","), asset],
+		[values.join(","), asset, caption],
 	);
 
 	return (
 		<article className={css.card}>
 			<header className={css.head}>
-				<h3 className={css.title}>Deposits by tier</h3>
+				<h3 className={css.title}>{title}</h3>
 			</header>
 			<EChart build={build} label="Deposits split across tiers" />
 			<ul className={css.legend}>

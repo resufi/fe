@@ -2,12 +2,31 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import { TRANCHES } from "../../lib/config.ts";
 import { POOLS } from "../../lib/pools.ts";
-import { CHANGED, readPositions } from "../../lib/positionHistory.ts";
+import { CHANGED, readPositions, type PositionSnapshot } from "../../lib/positionHistory.ts";
 import { EChart, type Palette } from "./EChart.tsx";
 import { dateLabel } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
 
 const ORDER = [2, 1, 0];
+
+/**
+ * Every pool summed in USD: at each snapshot, the latest known USD split of
+ * every pool, carried forward until that pool records again.
+ */
+function combined(snaps: PositionSnapshot[]): PositionSnapshot[] {
+	const latest = new Map<string, number[]>();
+	const out: PositionSnapshot[] = [];
+	for (const s of snaps) {
+		if (!s.usd) continue;
+		latest.set(s.pool, s.usd);
+		const values = [0, 0, 0];
+		for (const u of latest.values()) for (let i = 0; i < 3; i++) values[i] += u[i] ?? 0;
+		const prev = out[out.length - 1];
+		if (prev && s.t - prev.t < 60_000) out.pop();
+		out.push({ t: s.t, pool: "all", unit: "USD", values });
+	}
+	return out;
+}
 
 export function PositionsChart({ addresses, pool }: { addresses: string[]; pool: string }) {
 	const key = addresses.join(",");
@@ -19,8 +38,8 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	}, []);
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const snaps = useMemo(() => readPositions(addresses), [key, version]);
-	const rows = snaps.filter((s) => s.pool === pool);
-	const unit = rows[0]?.unit ?? "";
+	const rows = pool === "all" ? combined(snaps) : snaps.filter((s) => s.pool === pool);
+	const unit = pool === "all" ? "USD" : (rows[0]?.unit ?? "");
 
 	const build = useCallback(
 		(p: Palette): EChartsCoreOption => ({
@@ -80,7 +99,7 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	if (!rows.length) {
 		return (
 			<p className={css.note}>
-				No positions in {POOLS.find((p) => p.id === pool)?.label ?? "this pool"} yet. Once you deposit,
+				No positions in {pool === "all" ? "any pool" : (POOLS.find((p) => p.id === pool)?.label ?? "this pool")} yet. Once you deposit,
 				its value is tracked here over time. <a href="#/">Open the app</a> to make a deposit.
 			</p>
 		);
