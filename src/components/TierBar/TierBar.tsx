@@ -58,12 +58,17 @@ function TierInfo({ current }: { current: string | null }) {
 	);
 }
 
-function note(state: TierState): string {
-  if (!state.connected) return "0/100 to Novice";
+function note(state: TierState) {
+  const goal = (have: number, next: { at: number; name: string }) => (
+    <>
+      {have}/<span className={css.goal}>{next.at}</span> <span className={css.to}>to {next.name}</span>
+    </>
+  );
+  if (!state.connected) return goal(0, { at: 100, name: "Novice" });
   if (state.loading || state.deposited === null) return "Reading your deposits";
   const { next } = state.progress;
   if (!next) return "Top tier reached";
-  return `${Math.floor(state.deposited)}/${next.at} to ${next.name}`;
+  return goal(Math.floor(state.deposited), next);
 }
 
 /** Opens the wallet picker that sits in the page header. */

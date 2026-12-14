@@ -247,3 +247,11 @@
 	background: var(--switch-bg);
 	border: 1px solid var(--line);
 }
+
+.goal {
+	color: var(--brand-vivid);
+}
+
+.to {
+	color: var(--fg);
+}
