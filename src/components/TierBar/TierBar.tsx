@@ -21,13 +21,25 @@ function TierInfo({ current }: { current: string | null }) {
 				</svg>
 			</button>
 			<div id={id} {...({ popover: "auto" } as object)} className={css.pop}>
-				<p className={css.popTitle}>Tiers</p>
+				<div className={css.popHead}>
+					<p className={css.popTitle}>Tiers</p>
+					<button
+						type="button"
+						className={css.close}
+						{...({ popovertarget: id, popovertargetaction: "hide" } as object)}
+						aria-label="Close"
+					>
+						<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+							<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+						</svg>
+					</button>
+				</div>
 				<table className={css.popTable}>
 					<thead>
 						<tr>
 							<th>Tier</th>
 							<th>Deposit from</th>
-							<th>Points</th>
+							<th>Points / day</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -35,12 +47,12 @@ function TierInfo({ current }: { current: string | null }) {
 							<tr key={t.id} className={t.id === current ? css.popOn : undefined}>
 								<td>{t.name}</td>
 								<td className="num">${t.at.toLocaleString("en-US")}</td>
-								<td className="num">×{t.boost}</td>
+								<td className="num">{Math.round(t.at * 24 * t.boost).toLocaleString("en-US")}</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
-				<p className={css.popNote}>Points accrue on your deposit, multiplied by your tier.</p>
+				<p className={css.popNote}>At the tier's minimum deposit. Every $1 earns 1 point an hour, and higher tiers multiply it.</p>
 			</div>
 		</>
 	);

@@ -166,8 +166,42 @@
 	background: color-mix(in srgb, #000 35%, transparent);
 }
 
+/* Title centred, close button pinned to the right. */
+.popHead {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: var(--s3);
+}
+
+.close {
+	position: absolute;
+	right: -6px;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	color: var(--muted);
+	background: none;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.close:hover {
+	color: var(--fg);
+	background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.close:focus-visible {
+	outline: 2px solid var(--fg);
+	outline-offset: 1px;
+}
+
 .popTitle {
-	margin: 0 0 var(--s3);
+	margin: 0;
 	font-size: 15px;
 	font-weight: 600;
 }
@@ -183,7 +217,7 @@
 	font-weight: 400;
 	font-size: 12px;
 	color: var(--muted);
-	text-align: left;
+	text-align: center;
 }
 
 .popTable td {
@@ -191,9 +225,8 @@
 	border-top: 1px solid var(--line);
 }
 
-.popTable th:not(:first-child),
-.popTable td:not(:first-child) {
-	text-align: right;
+.popTable td {
+	text-align: center;
 }
 
 .popOn td {
@@ -203,6 +236,7 @@
 
 .popNote {
 	margin: var(--s3) 0 0;
+	text-align: center;
 	font-size: 12px;
 	color: var(--muted);
 }
