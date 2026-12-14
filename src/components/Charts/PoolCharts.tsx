@@ -4,6 +4,7 @@ import { TRANCHES } from "../../lib/config.ts";
 import type { Pool } from "../../lib/pools.ts";
 import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import { readYieldHistory, type YieldPoint } from "../../lib/history.ts";
+import { annualised, readSharePrices, recordSharePrice } from "../../lib/sharePrice.ts";
 import { trancheApy } from "../Waterfall/Waterfall.tsx";
 import { EChart, type Palette } from "./EChart.tsx";
 import css from "./Charts.module.css";
@@ -67,6 +68,16 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 	const m = pool.mandate;
 	const coupon = pool.kind === "coupon";
 
+	// Aggressive has no fixed rate in coupon pools: track its share price here.
+	const jr = data.tranches[0];
+	const jrPrice = jr.totalShares > 0n ? Number(jr.totalAssets) / Number(jr.totalShares) : 0;
+	const [prices, setPrices] = useState(() => readSharePrices(pool.id));
+	useEffect(() => {
+		if (!coupon || !jrPrice) return;
+		recordSharePrice(pool.id, jrPrice);
+		setPrices(readSharePrices(pool.id));
+	}, [coupon, pool.id, jrPrice]);
+
 	const build = useCallback(
 		(p: Palette): EChartsCoreOption => {
 			const days = RANGES.find((r) => r.id === range)!.days;
@@ -86,6 +97,8 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 					color: p.tranche[s.id],
 					points: xs.map((x) => [x, s.bps / 10000] as [number, number]),
 				}));
+				const jrPts = annualised(prices, from);
+				if (jrPts.length) series.push({ name: TRANCHES[0].name, color: p.tranche[0], points: jrPts });
 			} else {
 				const pts = (history ?? []).filter((h) => h.t >= from);
 				series = [
@@ -159,7 +172,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 				})),
 			};
 		},
-		[coupon, history, range, m, data.tranches],
+		[coupon, history, range, m, data.tranches, prices],
 	);
 
 	const empty = !coupon && history === null;
@@ -202,7 +215,9 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 				{empty
 					? "The chart appears once a public source tracks this asset."
 					: coupon
-					? "Protected and Balanced earn a fixed rate; Aggressive takes the price move."
+					? prices.length && annualised(prices, 0).length
+						? "Protected and Balanced earn a fixed rate; Aggressive is its annualised share-price move, recorded in this browser."
+						: "Protected and Balanced earn a fixed rate; Aggressive takes the price move. Its line appears after a day of readings in this browser."
 					: "Tier rates are derived from the base yield at today's deposit mix. Source: DeFiLlama."}
 			</p>
 		</article>
