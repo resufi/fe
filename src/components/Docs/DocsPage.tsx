@@ -28,8 +28,18 @@ export function DocsPage({ route }: Props) {
 				? LEGAL.privacy.source
 				: chapter?.source;
 
+	// The chapters carry a plain-text "← prev · Back to index · Next →" line;
+	// the page draws its own pager instead.
 	const rendered = useMemo(
-		() => (markdown ? renderMarkdown(markdown) : null),
+		() =>
+			markdown
+				? renderMarkdown(
+						markdown
+							.split("\n")
+							.filter((l) => !/^\s*(←\s*)?\[[^\]]+\]\([^)]*\)\s*·.*(Back to index|Next:)/.test(l))
+							.join("\n"),
+					)
+				: null,
 		[markdown],
 	);
 
@@ -162,6 +172,8 @@ export function DocsPage({ route }: Props) {
 						<DocsIndex />
 					)}
 
+					{chapter && <Pager slug={chapter.slug} />}
+
 					<footer className={css.foot}>
 						<span>© 2026 Resu</span>
 						<a
@@ -223,5 +235,50 @@ function DocsIndex() {
 				</a>
 			</div>
 		</>
+	);
+}
+
+const ARROW_LEFT = "M19 12H5.5M11 6l-6 6 6 6";
+const ARROW_RIGHT = "M5 12h13.5M13 6l6 6-6 6";
+
+function Arrow({ d }: { d: string }) {
+	return (
+		<svg className={css.pagerArrow} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+			<path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+		</svg>
+	);
+}
+
+/** Previous / next chapter cards at the end of every chapter. */
+function Pager({ slug }: { slug: string }) {
+	const i = CHAPTERS.findIndex((c) => c.slug === slug);
+	const prev = CHAPTERS[i - 1];
+	const next = CHAPTERS[i + 1];
+	return (
+		<nav className={css.pager} aria-label="Chapters">
+			{prev ? (
+				<a className={css.pagerLink} href={`#/docs/${prev.slug}`}>
+					<span className={css.pagerHint}>
+						<Arrow d={ARROW_LEFT} /> Previous
+					</span>
+					<span className={css.pagerTitle}>{prev.title}</span>
+				</a>
+			) : (
+				<a className={css.pagerLink} href="#/docs">
+					<span className={css.pagerHint}>
+						<Arrow d={ARROW_LEFT} /> Back to
+					</span>
+					<span className={css.pagerTitle}>Introduction</span>
+				</a>
+			)}
+			{next && (
+				<a className={`${css.pagerLink} ${css.pagerNext}`} href={`#/docs/${next.slug}`}>
+					<span className={css.pagerHint}>
+						Next <Arrow d={ARROW_RIGHT} />
+					</span>
+					<span className={css.pagerTitle}>{next.title}</span>
+				</a>
+			)}
+		</nav>
 	);
 }
