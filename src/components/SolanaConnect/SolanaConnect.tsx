@@ -70,7 +70,10 @@ export function SolanaConnect({ wallet }: Props) {
 										type="button"
 										className={css.item}
 										disabled={wallet.connecting !== null}
-										onClick={() => void wallet.connect(w.id)}
+										onClick={() => {
+											if (w.id === "walletconnect" || !w.installed) setOpen(false);
+											void wallet.connect(w.id);
+										}}
 									>
 										<WalletMark id={w.id} />
 										<span className={css.name}>{w.name}</span>
