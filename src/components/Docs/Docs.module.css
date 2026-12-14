@@ -501,20 +501,11 @@
 
 .pagerArrow {
 	color: var(--brand-vivid);
-	transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.pagerLink:hover {
 		border-color: color-mix(in srgb, var(--brand) 50%, var(--line));
-	}
-
-	.pagerLink:hover .pagerArrow {
-		transform: translateX(-2px);
-	}
-
-	.pagerNext:hover .pagerArrow {
-		transform: translateX(2px);
 	}
 }
 
