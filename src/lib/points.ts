@@ -37,13 +37,13 @@ type ApiPoints = {
 	pools?: { poolId: string; pointsMicro: string }[];
 };
 
-async function fetchApiPoints(base: string, address: string | null): Promise<PointsResult | null> {
+async function fetchApiPoints(base: string, addresses: string[]): Promise<PointsResult | null> {
 	try {
-		const [lbRes, meRes] = await Promise.all([
+		const [lbRes, ...meResults] = await Promise.all([
 			fetch(`${base}/leaderboard?limit=100`, { cache: "no-store" }),
-			address
-				? fetch(`${base}/points?address=${encodeURIComponent(address)}`, { cache: "no-store" })
-				: Promise.resolve(null),
+			...addresses.map((address) =>
+				fetch(`${base}/points?address=${encodeURIComponent(address)}`, { cache: "no-store" }),
+			),
 		]);
 		if (!lbRes.ok) return null;
 		const lb = (await lbRes.json()) as ApiLeaderboard;
@@ -55,7 +55,8 @@ async function fetchApiPoints(base: string, address: string | null): Promise<Poi
 		}));
 		let generatedAt = lb.asOf ?? null;
 		let total = lb.total;
-		if (meRes && meRes.ok) {
+		for (const meRes of meResults) {
+			if (!meRes.ok) continue;
 			const me = (await meRes.json()) as ApiPoints;
 			const a = me.address.toLowerCase();
 			const idx = leaderboard.findIndex((e) => e.address.toLowerCase() === a);
@@ -65,7 +66,7 @@ async function fetchApiPoints(base: string, address: string | null): Promise<Poi
 			if (idx >= 0) {
 				leaderboard[idx] = { ...leaderboard[idx], points: pts, byToken };
 			} else if (pts > 0) {
-				leaderboard.push({ rank: me.rank, address: a, points: pts, byToken });
+				leaderboard.push({ rank: me.rank, address: me.address, points: pts, byToken });
 				if (leaderboard.length > total) total = leaderboard.length;
 			}
 			generatedAt = me.asOf ?? generatedAt;
@@ -93,9 +94,14 @@ async function fetchStaticPoints(): Promise<PointsResult | null> {
 	}
 }
 
-export async function fetchPoints(address?: string | null): Promise<PointsResult | null> {
+export async function fetchPoints(
+	address?: string | string[] | null,
+): Promise<PointsResult | null> {
+	const list = (Array.isArray(address) ? address : address ? [address] : []).filter(
+		(a, i, arr) => !!a && arr.indexOf(a) === i,
+	);
 	const base = apiBase();
-	if (base) return fetchApiPoints(base, address ?? null);
+	if (base) return fetchApiPoints(base, list);
 	return fetchStaticPoints();
 }
 
@@ -103,6 +109,29 @@ export function entryOf(result: PointsResult, address: string | null): AddressPo
 	if (!address) return null;
 	const a = address.toLowerCase();
 	return result.leaderboard.find((e) => e.address.toLowerCase() === a) ?? null;
+}
+
+/** Entries for every connected address, skipping addresses with no entry. */
+export function entriesOf(
+	result: PointsResult | null,
+	addresses: (string | null | undefined)[],
+): AddressPoints[] {
+	if (!result) return [];
+	const out: AddressPoints[] = [];
+	for (const address of addresses) {
+		const e = entryOf(result, address ?? null);
+		if (e) out.push(e);
+	}
+	return out;
+}
+
+/** Combined points across all connected addresses, or null when not loaded. */
+export function totalPointsOf(
+	result: PointsResult | null,
+	addresses: (string | null | undefined)[],
+): number | null {
+	if (!result) return null;
+	return entriesOf(result, addresses).reduce((s, e) => s + e.points, 0);
 }
 
 export const fmtPoints = (p: number): string =>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fetchPoints, entryOf, fmtPoints } from "../../lib/points.ts";
+import { fetchPoints, fmtPoints, totalPointsOf } from "../../lib/points.ts";
 import type { TierState } from "../../hooks/useTier.ts";
 import { shortAddress } from "../../lib/format.ts";
 import { TierBar } from "../TierBar/TierBar.tsx";
@@ -84,14 +84,25 @@ function AccountName({ address }: { address: string | null }) {
 	);
 }
 
-export function TierCard({ state, address }: { state: TierState; address: string | null }) {
+export function TierCard({
+	state,
+	address,
+	addresses,
+}: {
+	state: TierState;
+	address: string | null;
+	addresses?: string[];
+}) {
+	const pointAddresses = addresses ?? (address ? [address] : []);
+	const key = pointAddresses.join(",");
 	const [points, setPoints] = useState<number | null>(null);
 	useEffect(() => {
-		if (!address) return setPoints(null);
+		const list = key ? key.split(",") : [];
+		if (list.length === 0) return setPoints(null);
 		let alive = true;
 		const load = () => {
-			void fetchPoints(address).then((d) => {
-				if (alive) setPoints(d ? (entryOf(d, address)?.points ?? 0) : 0);
+			void fetchPoints(list).then((d) => {
+				if (alive) setPoints(totalPointsOf(d, list) ?? 0);
 			});
 		};
 		load();
@@ -100,7 +111,7 @@ export function TierCard({ state, address }: { state: TierState; address: string
 			alive = false;
 			clearInterval(t);
 		};
-	}, [address]);
+	}, [key]);
 	const balance =
 		state.connected && state.deposited !== null
 			? `$${state.deposited.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -112,9 +123,15 @@ export function TierCard({ state, address }: { state: TierState; address: string
 				<div className={css.who}>
 					<AccountName key={address ?? "none"} address={address} />
 					<p className={css.sub}>
-						{address ? (
+						{pointAddresses.length > 0 ? (
 							<>
-								Signed in as <code className="num">{shortAddress(address)}</code>
+								Signed in as{" "}
+								{pointAddresses.map((a, i) => (
+									<span key={a}>
+										{i > 0 && " · "}
+										<code className="num">{shortAddress(a)}</code>
+									</span>
+								))}
 							</>
 						) : (
 							"Connect a wallet to see your tier, positions and points."

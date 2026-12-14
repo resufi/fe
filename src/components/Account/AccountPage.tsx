@@ -62,6 +62,11 @@ export function AccountPage() {
 		{ id: "evm", name: "EVM", address: evm.address },
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
+	// TON pools are not in the points ledger yet; count every wallet that can
+	// hold points-bearing positions.
+	const pointAddresses = [evm.address, solana.address].filter(
+		(a): a is string => !!a,
+	);
 
 	const [prices, setPrices] = useState<Prices>(lastPrices);
 	useEffect(() => {
@@ -161,7 +166,7 @@ export function AccountPage() {
 			})}
 
 			<div className={css.grid}>
-				<TierCard state={tier} address={primary} />
+				<TierCard state={tier} address={primary} addresses={pointAddresses} />
 
 				<section className={`${css.wide} ${css.poolBar}`} aria-label="Pools">
 					<div className={css.poolBarHead}>
@@ -238,7 +243,7 @@ export function AccountPage() {
 				<WalletsCard ton={ton} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>
-					<PointsPanel address={primary} />
+					<PointsPanel addresses={pointAddresses} />
 				</section>
 			</div>
 

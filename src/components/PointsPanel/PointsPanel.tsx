@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { shortAddress } from "../../lib/format.ts";
-import { fetchPoints, entryOf, fmtPoints, type PointsResult } from "../../lib/points.ts";
+import { fetchPoints, entriesOf, fmtPoints, totalPointsOf, type PointsResult } from "../../lib/points.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
 
-export function PointsPanel({ address }: { address: string | null }) {
+export function PointsPanel({ addresses }: { addresses: string[] }) {
+	const key = addresses.join(",");
 	const [data, setData] = useState<PointsResult | null>(null);
 	const [open, setOpen] = useState(false);
 
 	useEffect(() => {
+		const list = key ? key.split(",") : [];
 		let alive = true;
 		const load = () => {
-			void fetchPoints(address).then((d) => {
+			void fetchPoints(list).then((d) => {
 				if (alive && d) setData(d);
 			});
 		};
@@ -20,11 +22,13 @@ export function PointsPanel({ address }: { address: string | null }) {
 			alive = false;
 			clearInterval(t);
 		};
-	}, [address]);
+	}, [key]);
 
 	if (!data || data.leaderboard.length === 0) return null;
 
-	const me = entryOf(data, address);
+	const mine = entriesOf(data, addresses);
+	const total = totalPointsOf(data, addresses) ?? 0;
+	const mineSet = new Set(mine.map((e) => e.address.toLowerCase()));
 	const top = data.leaderboard.slice(0, open ? 25 : 5);
 
 	return (
@@ -39,19 +43,33 @@ export function PointsPanel({ address }: { address: string | null }) {
 				toward the future $RESU allocation.
 			</p>
 
-			{me ? (
-				<div
-					className={css.balance}
-					style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", marginBottom: 12 }}
-				>
-					<span>
-						You · <b>#{me.rank}</b>
-					</span>
-					<b className="num">{fmtPoints(me.points)} pts</b>
+			{mine.length > 0 ? (
+				<div style={{ marginBottom: 12 }}>
+					{mine.length > 1 && (
+						<div
+							className={css.balance}
+							style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", marginBottom: 6 }}
+						>
+							<span>You · all wallets</span>
+							<b className="num">{fmtPoints(total)} pts</b>
+						</div>
+					)}
+					{mine.map((e) => (
+						<div
+							key={e.address}
+							className={css.balance}
+							style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", marginBottom: 6 }}
+						>
+							<span>
+								{mine.length > 1 ? <code>{shortAddress(e.address)}</code> : "You"} · <b>#{e.rank}</b>
+							</span>
+							<b className="num">{fmtPoints(e.points)} pts</b>
+						</div>
+					))}
 				</div>
 			) : (
 				<p className="small muted" style={{ marginBottom: 12 }}>
-					{address
+					{addresses.length
 						? "No points yet — deposit into a pool or basket to start earning."
 						: "Connect a wallet to see your points."}
 				</p>
@@ -59,7 +77,7 @@ export function PointsPanel({ address }: { address: string | null }) {
 
 			<ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
 				{top.map((e) => {
-					const mine = me && e.address.toLowerCase() === me.address.toLowerCase();
+					const isMine = mineSet.has(e.address.toLowerCase());
 					return (
 						<li
 							key={e.address}
@@ -67,8 +85,8 @@ export function PointsPanel({ address }: { address: string | null }) {
 								display: "flex",
 								justifyContent: "space-between",
 								padding: "6px 2px",
-								fontWeight: mine ? 700 : 400,
-								opacity: mine ? 1 : 0.85,
+								fontWeight: isMine ? 700 : 400,
+								opacity: isMine ? 1 : 0.85,
 							}}
 						>
 							<span className="small">
