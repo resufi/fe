@@ -112,13 +112,22 @@ export async function connectWalletConnect(): Promise<WcSession> {
 	provider.on("display_uri", onUri);
 
 	let cancelled = false;
+	let wasOpen = false;
+	let onCancel: (e: Error) => void = () => {};
+	const closed = new Promise<never>((_, reject) => {
+		onCancel = reject;
+	});
 	const unsubscribe = modal.subscribeModal((state: { open: boolean }) => {
-		if (!state.open) cancelled = true;
+		if (state.open) wasOpen = true;
+		else if (wasOpen) {
+			cancelled = true;
+			onCancel(new Error("Connection cancelled"));
+		}
 	});
 
 	let session;
 	try {
-		session = await provider.connect({
+		session = await Promise.race([provider.connect({
 			optionalNamespaces: {
 				solana: {
 					chains: [chain],
@@ -127,7 +136,7 @@ export async function connectWalletConnect(): Promise<WcSession> {
 					events: [],
 				},
 			},
-		});
+		}), closed]);
 	} finally {
 		provider.removeListener("display_uri", onUri);
 		unsubscribe();
