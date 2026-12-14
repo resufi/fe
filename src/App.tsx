@@ -207,10 +207,10 @@ export default function App() {
 				<TierBar state={tier} />
 			</div>
 
-			<CategoryGrid active={category} onPick={pickCategory} />
-
 			<section className={css.openCard} aria-labelledby="open-position">
 			<h2 id="open-position" className={css.openTitle}>Open position</h2>
+			<CategoryGrid active={category} onPick={pickCategory} />
+
 			<div ref={held.outer} className={css.content}>
 				<div ref={held.inner}>
 					{!CHAINS[chain].deployed ? (
