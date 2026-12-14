@@ -193,20 +193,17 @@
 	margin-top: var(--s2);
 }
 
+/* Pools on the left, palette on the right, top-aligned on the first row. */
 .poolBarHead {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: var(--s3);
 }
 
-.heldDot {
-	width: 6px;
-	height: 6px;
-	margin-left: 6px;
-	border-radius: 999px;
-	background: var(--brand-vivid);
+.poolBarHead > .pools {
+	flex: 1;
+	min-width: 0;
 }
 
 .poolSection {
@@ -489,8 +486,14 @@
 		gap: var(--s2);
 	}
 
+	/* Palette above the sideways-scrolling pool row on phones. */
+	.poolBarHead {
+		flex-direction: column-reverse;
+		align-items: stretch;
+	}
+
 	/* Pools scroll sideways in one row instead of stacking four rows high. */
-	.poolBar > .pools {
+	.poolBarHead > .pools {
 		flex-wrap: nowrap;
 		overflow-x: auto;
 		margin: 0 calc(-1 * var(--s4));
@@ -501,11 +504,11 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
-	.poolBar > .pools::-webkit-scrollbar {
+	.poolBarHead > .pools::-webkit-scrollbar {
 		display: none;
 	}
 
-	.poolBar > .pools > button {
+	.poolBarHead > .pools > button {
 		min-width: 0;
 		scroll-snap-align: start;
 	}
