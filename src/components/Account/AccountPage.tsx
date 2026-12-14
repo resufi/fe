@@ -118,6 +118,7 @@ export function AccountPage() {
 					pool={p}
 					solana={p.chain === "solana" ? solana.address : null}
 					evm={p.chain in EVM_CHAINS ? evm.address : null}
+					owner={(p.chain === "ton" ? ton : p.chain === "solana" ? solana.address : evm.address) ?? ""}
 					prices={prices}
 					onValue={onValue}
 				/>

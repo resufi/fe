@@ -3,6 +3,7 @@ import { useProtocol } from "../../hooks/useProtocol.ts";
 import { valueDecimals } from "../../lib/evm.ts";
 import type { Pool } from "../../lib/pools.ts";
 import type { Prices } from "../../lib/prices.ts";
+import { recordPositions } from "../../lib/positionHistory.ts";
 
 /** USD for one unit of what the pool reports positions in; null when unknown. */
 function usdPerUnit(pool: Pool, rate: number | null, prices: Prices): number | null {
@@ -21,12 +22,15 @@ export function BalanceProbe({
 	pool,
 	solana,
 	evm,
+	owner,
 	prices,
 	onValue,
 }: {
 	pool: Pool;
 	solana: string | null;
 	evm: string | null;
+	/** Wallet the positions belong to, for the positions history. */
+	owner: string;
 	prices: Prices;
 	onValue: (poolId: string, usd: number | null) => void;
 }) {
@@ -42,6 +46,18 @@ export function BalanceProbe({
 	useEffect(() => {
 		onValue(pool.id, usd);
 	}, [pool.id, usd, onValue]);
+
+	useEffect(() => {
+		if (!wallet) return;
+		const values = [0, 0, 0];
+		for (const p of wallet.positions) values[p.trancheId] += Number(p.valueNow) / 10 ** valueDecimals(pool);
+		recordPositions(owner, {
+			t: Date.now(),
+			pool: pool.id,
+			unit: pool.kind === "coupon" ? pool.unit : pool.asset,
+			values,
+		});
+	}, [wallet, owner, pool]);
 
 	useEffect(() => () => onValue(pool.id, null), [pool.id, onValue]);
 

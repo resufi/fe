@@ -14,6 +14,8 @@ export type PositionSnapshot = {
 };
 
 const KEY = "resu_position_history";
+/** Fired on window whenever a snapshot is stored, so charts can redraw. */
+export const CHANGED = "resu-positions";
 const GAP_MS = 60 * 60 * 1000;
 const LIMIT = 2000;
 
@@ -39,6 +41,7 @@ export function recordPositions(address: string, snap: PositionSnapshot): void {
 	store[address] = list.slice(-LIMIT);
 	try {
 		localStorage.setItem(KEY, JSON.stringify(store));
+		window.dispatchEvent(new Event(CHANGED));
 	} catch {
 		/* storage full or blocked: history just doesn't grow */
 	}

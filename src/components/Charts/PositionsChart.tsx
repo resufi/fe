@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import { TRANCHES } from "../../lib/config.ts";
 import { POOLS } from "../../lib/pools.ts";
-import { readPositions } from "../../lib/positionHistory.ts";
+import { CHANGED, readPositions } from "../../lib/positionHistory.ts";
 import { EChart, type Palette } from "./EChart.tsx";
 import { dateLabel } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
@@ -12,8 +12,14 @@ const ORDER = [2, 1, 0];
 
 export function PositionsChart({ addresses }: { addresses: string[] }) {
 	const key = addresses.join(",");
+	const [version, setVersion] = useState(0);
+	useEffect(() => {
+		const bump = () => setVersion((v) => v + 1);
+		window.addEventListener(CHANGED, bump);
+		return () => window.removeEventListener(CHANGED, bump);
+	}, []);
 	// eslint-disable-next-line react-hooks/exhaustive-deps
-	const snaps = useMemo(() => readPositions(addresses), [key]);
+	const snaps = useMemo(() => readPositions(addresses), [key, version]);
 	const pools = [...new Set(snaps.map((s) => s.pool))];
 	const [picked, setPicked] = useState<string | null>(null);
 	const pool = picked && pools.includes(picked) ? picked : pools[0];
