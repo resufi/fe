@@ -119,7 +119,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 				xAxis: {
 					type: "time",
 					...axisBase(p),
-					splitNumber: 5,
+					splitNumber: window.innerWidth < 560 ? 3 : 5,
 					splitLine: { show: false },
 					axisLabel: { ...axisBase(p).axisLabel, hideOverlap: true, formatter: dateLabel },
 				},

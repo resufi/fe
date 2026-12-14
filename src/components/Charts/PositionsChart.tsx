@@ -10,6 +10,9 @@ import { POSITIONS_HEIGHT } from "./ChartsSkeleton.tsx";
 
 const ORDER = [2, 1, 0];
 
+const compact = (v: number) =>
+	v.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
 /**
  * Every pool summed in USD: at each snapshot, the latest known USD split of
  * every pool, carried forward until that pool records again.
@@ -42,6 +45,11 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	const rows = pool === "all" ? combined(snaps) : snaps.filter((s) => s.pool === pool);
 	const unit = pool === "all" ? "USD" : (rows[0]?.unit ?? "");
 
+	const money = (v: number) =>
+		unit === "USD"
+			? `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+			: `${v.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${unit}`;
+
 	const build = useCallback(
 		(p: Palette): EChartsCoreOption => ({
 			animationDuration: 600,
@@ -59,14 +67,29 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 				backgroundColor: p.bg,
 				borderColor: p.line,
 				textStyle: { color: p.fg, fontFamily: p.sans, fontSize: 12 },
-				valueFormatter: (v: unknown) =>
-					typeof v === "number" ? `${v.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${unit}` : "—",
+				formatter: (items: { marker: string; seriesName: string; value: [number, number] }[]) => {
+					if (!items.length) return "";
+					const when = new Date(items[0].value[0]).toLocaleString("en-US", {
+						month: "short",
+						day: "numeric",
+						hour: "2-digit",
+						minute: "2-digit",
+					});
+					const total = items.reduce((sum, i) => sum + (i.value[1] ?? 0), 0);
+					const row = (left: string, right: string, bold = false) =>
+						`<div style="display:flex;justify-content:space-between;gap:16px${bold ? ";font-weight:600" : ""}"><span>${left}</span><span>${right}</span></div>`;
+					return [
+						`<div style="color:${p.muted};margin-bottom:4px">${when}</div>`,
+						...items.map((i) => row(`${i.marker}${i.seriesName}`, money(i.value[1]))),
+						`<div style="border-top:1px solid ${p.line};margin-top:6px;padding-top:6px">${row("Total", money(total), true)}</div>`,
+					].join("");
+				},
 			},
 			xAxis: {
 				type: "time",
 				axisLine: { lineStyle: { color: p.line } },
 				axisTick: { show: false },
-				splitNumber: 5,
+				splitNumber: window.innerWidth < 560 ? 3 : 5,
 				axisLabel: {
 					color: p.muted,
 					fontFamily: p.mono,
@@ -77,7 +100,12 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 			},
 			yAxis: {
 				type: "value",
-				axisLabel: { color: p.muted, fontFamily: p.mono, fontSize: 11 },
+				axisLabel: {
+					color: p.muted,
+					fontFamily: p.mono,
+					fontSize: 11,
+					formatter: (v: number) => (unit === "USD" ? `$${compact(v)}` : compact(v)),
+				},
 				splitLine: { lineStyle: { color: p.line, type: "dashed", opacity: 0.6 } },
 			},
 			dataZoom: [{ type: "inside" }],
