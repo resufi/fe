@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { ConnectHead, NoWallet } from "./ConnectHead.tsx";
+import { ConnectHead } from "./ConnectHead.tsx";
 import { useEffect, useState } from "react";
 import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { isMobile } from "../../lib/wallets.ts";
@@ -86,8 +86,6 @@ export function SolanaConnect({ wallet }: Props) {
 						</div>
 
 						{wallet.error && <p className={css.error}>{wallet.error}</p>}
-
-						<NoWallet href="https://solana.com/ecosystem/explore?categories=wallet" />
 					</div>
 				</div>,
 				document.body,

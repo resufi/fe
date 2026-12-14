@@ -21,16 +21,3 @@ export function ConnectHead({ onClose, title = "Connect Wallet" }: { onClose: ()
 		</header>
 	);
 }
-
-/** Footer link for people without a wallet yet. */
-export function NoWallet({ href }: { href: string }) {
-	return (
-		<a className={css.noWallet} href={href} target="_blank" rel="noreferrer">
-			<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-				<rect x="3" y="6" width="18" height="13" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-				<path d="M15 12.5h6" stroke="currentColor" strokeWidth="1.5" />
-			</svg>
-			I don't have a wallet
-		</a>
-	);
-}

@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { ConnectHead, NoWallet } from "../SolanaConnect/ConnectHead.tsx";
+import { ConnectHead } from "../SolanaConnect/ConnectHead.tsx";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
@@ -195,8 +195,6 @@ export function EvmConnect({ wallet, chain }: Props) {
 						</div>
 
 						{wallet.error && <p className={css.error}>{wallet.error}</p>}
-
-						<NoWallet href="https://ethereum.org/en/wallets/find-wallet/" />
 					</div>
 				</div>,
 				document.body,

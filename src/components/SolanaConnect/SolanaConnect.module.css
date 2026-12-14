@@ -234,27 +234,14 @@
 	height: auto;
 }
 
-.noWallet {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	margin-top: 18px;
-	font-size: 14px;
-	color: var(--muted);
-	text-decoration: none;
-}
-
 .corner:focus-visible,
-.item:focus-visible,
-.noWallet:focus-visible {
+.item:focus-visible {
 	outline: 2px solid var(--fg);
 	outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.corner:hover,
-	.noWallet:hover {
+	.corner:hover {
 		color: var(--fg);
 	}
 
