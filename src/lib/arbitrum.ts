@@ -25,3 +25,29 @@ export const MANDATE: Mandate = {
 
 	minDeposit: (10n ** 18n * 10n).toString(),
 };
+
+export const WAETH: EvmPoolContracts = {
+	chain: "arbitrum",
+	vault: "0x7cfcc8fc421D54b1Af2D224C14e929521f63B6A6",
+
+	// Aave V3 wrapped WETH (ERC-4626); users wrap WETH before depositing.
+	asset: "0x4cE13a79f45C1Be00BdABD38B764aC28C082704E",
+	trancheTokens: [
+		"0xfFF07484455d76af25Af163F3388Fea0b9E00e44", // jrwaETH
+		"0x42306C1FeC6b7DD48298d6fED6ab938ca08c18C6", // mlwaETH
+		"0xAa411fC7fc40a61E9d5d8510b3738b9eD06eEDb6", // srwaETH
+	],
+};
+
+export const WAETH_MANDATE: Mandate = {
+	maxLossBps: 0,
+	withdrawDelay: 86400,
+	seniorFeeBps: 0,
+	seniorFeeToMezzBps: 0,
+	mezzFeeBps: 0,
+	seniorRateBps: 600,
+	mezzRateBps: 1000,
+	weights: [35, 35, 30],
+
+	minDeposit: (10n ** 18n * 10n).toString(),
+};

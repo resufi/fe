@@ -86,6 +86,10 @@ export const SIG = {
 	balanceOf: "0x70a08231",
 	allowance: "0xdd62ed3e",
 	approve: "0x095ea7b3",
+	/** ERC-4626 deposit(uint256 assets, address receiver) — used to wrap WETH into Aave's waWETH. */
+	deposit4626: "0x6e553f65",
+	/** ERC-4626 redeem(uint256 shares, address receiver, address owner) — unwrap waWETH back to WETH. */
+	redeem4626: "0xba087652",
 } as const;
 
 export const word = (v: bigint | number | string): string => {
@@ -255,6 +259,13 @@ export type EvmPoolContracts = {
 	asset: string;
 
 	trancheTokens: readonly string[];
+
+	/**
+	 * Set when the vault asset is an ERC-4626 wrapper (Aave waWETH) that users
+	 * must wrap from and unwrap to themselves. `underlying` is the ERC-20 the
+	 * wrapper accepts and redeems.
+	 */
+	wrap?: { underlying: string };
 };
 
 export type EvmVaultState = {
@@ -284,6 +295,9 @@ export type EvmWalletState = {
 	allowance: bigint;
 	shares: [bigint, bigint, bigint];
 	tickets: { shares: bigint; unlockAt: number }[];
+	/** Wrap pools only: WETH balance and its allowance to the wrapper (the vault asset). */
+	underlyingBalance?: bigint;
+	underlyingAllowance?: bigint;
 };
 
 export async function readWallet(c: EvmPoolContracts, owner: string): Promise<EvmWalletState> {
@@ -295,6 +309,13 @@ export async function readWallet(c: EvmPoolContracts, owner: string): Promise<Ev
 			{ to: c.trancheTokens[i], data: encode(SIG.balanceOf, owner) },
 			{ to: c.vault, data: encode(SIG.tickets, owner, i) },
 		]),
+
+		...(c.wrap
+			? [
+					{ to: c.wrap.underlying, data: encode(SIG.balanceOf, owner) },
+					{ to: c.wrap.underlying, data: encode(SIG.allowance, owner, c.asset) },
+				]
+			: []),
 	]);
 
 	const [balance] = take(res, 0);
@@ -306,7 +327,17 @@ export async function readWallet(c: EvmPoolContracts, owner: string): Promise<Ev
 		const t = take(res, 3 + i * 2);
 		tickets.push({ shares: t[0], unlockAt: Number(t[1]) });
 	}
-	return { balance, allowance, shares: shares as [bigint, bigint, bigint], tickets };
+	const state: EvmWalletState = {
+		balance,
+		allowance,
+		shares: shares as [bigint, bigint, bigint],
+		tickets,
+	};
+	if (c.wrap) {
+		state.underlyingBalance = take(res, 8)[0];
+		state.underlyingAllowance = take(res, 9)[0];
+	}
+	return state;
 }
 
 export function valueDecimals(pool: Pool): number {

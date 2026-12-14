@@ -23,11 +23,6 @@ import { useSolanaWallet } from "./hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "./hooks/useEvmWallet.ts";
 import { EvmPanel } from "./components/EvmPanel/EvmPanel.tsx";
 import { EvmPositions } from "./components/EvmPositions/EvmPositions.tsx";
-import { BasketsPanel } from "./components/BasketsPanel/BasketsPanel.tsx";
-import { IndexPanel } from "./components/IndexPanel/IndexPanel.tsx";
-import { Tabs } from "./components/Tabs/Tabs.tsx";
-import { chainHasBaskets } from "./lib/baskets.ts";
-import { chainHasIndexes } from "./lib/indexes.ts";
 import type { EvmWallet } from "./hooks/useEvmWallet.ts";
 import type { ProtocolData } from "./hooks/useProtocol.ts";
 import { PointsPanel } from "./components/PointsPanel/PointsPanel.tsx";
@@ -365,66 +360,22 @@ function EvmActions({
 	evm: EvmWallet;
 	onDone: () => void;
 }) {
-	const tier = !evm.address ? (
-		<p className={css.state}>{connectPrompt(chain, "")}</p>
-	) : data ? (
-		<EvmPanel
-			data={data}
-			trancheId={selected}
-			pool={pool}
-			wallet={evm}
-			onDone={onDone}
-		/>
-	) : (
-		<FormSkeleton />
-	);
-
-	const tabs = [
-		...(chainHasBaskets(chain)
-			? [
-					{
-						id: "oneclick",
-						label: "One-click",
-						content: <BasketsPanel chain={chain} wallet={evm} asset={pool.asset} />,
-					},
-				]
-			: []),
-		...(chainHasIndexes(chain)
-			? [
-					{
-						id: "index",
-						label: "Index",
-						content: <IndexPanel chain={chain} wallet={evm} />,
-					},
-				]
-			: []),
-	];
-
-	const positions = (
-		<EvmPositions data={data} pool={pool} wallet={evm} onDone={onDone} />
-	);
-	tabs.push({
-		id: "tier",
-		label: "Single tier",
-		content: (
-			<>
-				{tier}
-				{positions}
-			</>
-		),
-	});
-
-	if (tabs.length === 1) {
-		return (
-			<>
-				{tier}
-				{positions}
-			</>
-		);
-	}
 	return (
 		<>
-			<Tabs tabs={tabs} />
+			{!evm.address ? (
+				<p className={css.state}>{connectPrompt(chain, "")}</p>
+			) : data ? (
+				<EvmPanel
+					data={data}
+					trancheId={selected}
+					pool={pool}
+					wallet={evm}
+					onDone={onDone}
+				/>
+			) : (
+				<FormSkeleton />
+			)}
+			<EvmPositions data={data} pool={pool} wallet={evm} onDone={onDone} />
 		</>
 	);
 }

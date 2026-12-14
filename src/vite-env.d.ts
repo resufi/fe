@@ -11,6 +11,8 @@ interface ImportMetaEnv {
     readonly VITE_TONCENTER_API_KEY?: string;
 
     readonly VITE_TONCONNECT_MANIFEST_URL?: string;
+
+    readonly VITE_POINTS_API?: string;
 }
 
 interface ImportMeta {

@@ -48,3 +48,28 @@ export const NVDA_MANDATE: Mandate = {
 	weights: [30, 30, 40],
 	minDeposit: (10n ** 18n * 5n).toString(),
 };
+
+export const WAETH: EvmPoolContracts = {
+	chain: "base",
+	vault: "0x1926dFE8C44F3f6bd7957EA9aFAa08C7CD38dAcD",
+
+	// Aave V3 wrapped WETH (ERC-4626); users wrap WETH before depositing.
+	asset: "0xe298b938631f750DD409fB18227C4a23dCdaab9b",
+	trancheTokens: [
+		"0xE2285eC35624B8968Ce437D9dA6Be51163EA187c", // jrwaETH
+		"0xC8B400f20F2665a831B431e86399A5519928C476", // mlwaETH
+		"0xE0088a78147a67608cC288C9E9ce13e204cb346a", // srwaETH
+	],
+};
+
+export const WAETH_MANDATE: Mandate = {
+	maxLossBps: 0,
+	withdrawDelay: 86400,
+	seniorFeeBps: 0,
+	seniorFeeToMezzBps: 0,
+	mezzFeeBps: 0,
+	seniorRateBps: 600,
+	mezzRateBps: 1000,
+	weights: [35, 35, 30],
+	minDeposit: (10n ** 18n * 10n).toString(),
+};

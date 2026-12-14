@@ -79,6 +79,20 @@
 	cursor: not-allowed;
 }
 
+.wrapRow {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--s3);
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.wrapActions {
+	display: flex;
+	gap: var(--s4);
+}
+
 .problem,
 .note,
 .gas {

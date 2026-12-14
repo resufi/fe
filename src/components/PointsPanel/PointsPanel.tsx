@@ -8,8 +8,19 @@ export function PointsPanel({ address }: { address: string | null }) {
 	const [open, setOpen] = useState(false);
 
 	useEffect(() => {
-		void fetchPoints().then(setData);
-	}, []);
+		let alive = true;
+		const load = () => {
+			void fetchPoints(address).then((d) => {
+				if (alive && d) setData(d);
+			});
+		};
+		load();
+		const t = setInterval(load, 10_000);
+		return () => {
+			alive = false;
+			clearInterval(t);
+		};
+	}, [address]);
 
 	if (!data || data.leaderboard.length === 0) return null;
 

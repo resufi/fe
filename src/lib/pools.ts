@@ -12,12 +12,19 @@ import { env } from "./env.ts";
 import type { SolanaContracts } from "./solana.ts";
 import { CONTRACTS, MANDATE as HYPEREVM_MANDATE } from "./hyperevm.ts";
 import { CONTRACTS as ROBINHOOD, MANDATE as ROBINHOOD_MANDATE } from "./robinhood.ts";
-import { CONTRACTS as ARBITRUM, MANDATE as ARBITRUM_MANDATE } from "./arbitrum.ts";
+import {
+	CONTRACTS as ARBITRUM,
+	MANDATE as ARBITRUM_MANDATE,
+	WAETH as ARBITRUM_WAETH,
+	WAETH_MANDATE as ARBITRUM_WAETH_MANDATE,
+} from "./arbitrum.ts";
 import {
 	MSFT as BASE_MSFT,
 	MSFT_MANDATE,
 	NVDA as BASE_NVDA,
 	NVDA_MANDATE,
+	WAETH as BASE_WAETH,
+	WAETH_MANDATE as BASE_WAETH_MANDATE,
 } from "./base.ts";
 import { CONTRACTS as MONAD, MANDATE as MONAD_MANDATE } from "./monad.ts";
 
@@ -64,6 +71,12 @@ export type Pool = {
 	yieldSource?: YieldSource;
 
 	priceFeed?: "chainlink";
+
+	/**
+	 * Set when the vault asset is an ERC-4626 wrapper that users wrap into
+	 * before depositing and unwrap from after claiming (Aave waWETH).
+	 */
+	wrap?: { underlying: string; underlyingSymbol: string };
 
 	vault: string | null;
 	registry: string | null;
@@ -251,6 +264,30 @@ export const POOLS: Pool[] = [
 		trancheMasters: [...ARBITRUM.trancheTokens],
 	},
 	{
+		id: "arbitrum-waeth",
+		category: "crypto",
+		chain: "arbitrum",
+		kind: "coupon",
+		label: "waETH",
+
+		asset: "waETH",
+		unit: "USD",
+		decimals: 18,
+		network: "mainnet",
+		deployed: true,
+		priceFeed: "chainlink",
+		mandate: ARBITRUM_WAETH_MANDATE,
+		minDeposit: 7_000_000_000_000_000n, // ~$11 at the current waETH price
+		wrap: {
+			underlying: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+			underlyingSymbol: "WETH",
+		},
+		vault: ARBITRUM_WAETH.vault,
+		registry: null,
+		jettonMaster: ARBITRUM_WAETH.asset,
+		trancheMasters: [...ARBITRUM_WAETH.trancheTokens],
+	},
+	{
 		id: "base-msft",
 		category: "stocks",
 		chain: "base",
@@ -293,6 +330,30 @@ export const POOLS: Pool[] = [
 		registry: null,
 		jettonMaster: BASE_NVDA.asset,
 		trancheMasters: [...BASE_NVDA.trancheTokens],
+	},
+	{
+		id: "base-waeth",
+		category: "crypto",
+		chain: "base",
+		kind: "coupon",
+		label: "waETH",
+
+		asset: "waETH",
+		unit: "USD",
+		decimals: 18,
+		network: "mainnet",
+		deployed: true,
+		priceFeed: "chainlink",
+		mandate: BASE_WAETH_MANDATE,
+		minDeposit: 7_000_000_000_000_000n, // ~$11 at the current waETH price
+		wrap: {
+			underlying: "0x4200000000000000000000000000000000000006",
+			underlyingSymbol: "WETH",
+		},
+		vault: BASE_WAETH.vault,
+		registry: null,
+		jettonMaster: BASE_WAETH.asset,
+		trancheMasters: [...BASE_WAETH.trancheTokens],
 	},
 	{
 		id: "monad-aprmon",

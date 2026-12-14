@@ -137,7 +137,7 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 						No positions in{" "}
 						{pool === "all" ? "any pool" : (POOLS.find((p) => p.id === pool)?.label ?? "this pool")} yet.
 						<br />
-						<a href="#/">Open the app</a> to make a deposit; its value is tracked here over time.
+						<a href="#/">Open the app</a> to make a deposit. Its value is tracked here over time.
 					</p>
 				</div>
 				<p className={css.foot}>Recorded in this browser each time the app reads your positions.</p>

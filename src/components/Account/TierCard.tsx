@@ -89,11 +89,16 @@ export function TierCard({ state, address }: { state: TierState; address: string
 	useEffect(() => {
 		if (!address) return setPoints(null);
 		let alive = true;
-		void fetchPoints().then((d) => {
-			if (alive) setPoints(d ? (entryOf(d, address)?.points ?? 0) : 0);
-		});
+		const load = () => {
+			void fetchPoints(address).then((d) => {
+				if (alive) setPoints(d ? (entryOf(d, address)?.points ?? 0) : 0);
+			});
+		};
+		load();
+		const t = setInterval(load, 10_000);
 		return () => {
 			alive = false;
+			clearInterval(t);
 		};
 	}, [address]);
 	const balance =
