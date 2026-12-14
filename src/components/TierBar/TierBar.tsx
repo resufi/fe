@@ -78,14 +78,14 @@ function openWalletPicker() {
 	else location.hash = "#/";
 }
 
-export const TierBar = ({ state }: { state: TierState }) => {
+export const TierBar = ({ state, plain = false }: { state: TierState; plain?: boolean }) => {
   const { tier, ratio } = state.progress;
   const known = state.connected && !state.loading && state.deposited !== null;
   const locked = !state.connected;
 
   return (
     <section
-      className={`${css.wrap} ${locked ? css.locked : ""}`}
+      className={`${css.wrap} ${locked ? css.locked : ""} ${plain ? css.plain : ""}`}
       aria-label="Your tier"
       data-tier
     >

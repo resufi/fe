@@ -253,3 +253,9 @@
 .to {
 	color: var(--fg);
 }
+
+.wrap.plain {
+	box-shadow: none;
+	border: 0;
+	background: none;
+}

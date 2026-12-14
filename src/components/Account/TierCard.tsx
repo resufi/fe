@@ -136,7 +136,7 @@ export function TierCard({ state, address }: { state: TierState; address: string
 			</div>
 
 			<div className={css.tier}>
-				<TierBar state={state} />
+				<TierBar state={state} plain />
 			</div>
 		</section>
 	);
