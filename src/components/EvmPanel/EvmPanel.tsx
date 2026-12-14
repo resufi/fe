@@ -17,6 +17,8 @@ type Props = {
 	onDone: () => void;
 };
 
+const MAX_UINT = (1n << 256n) - 1n;
+
 export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 	const [raw, setRaw] = useState("");
 	const [busy, setBusy] = useState(false);
