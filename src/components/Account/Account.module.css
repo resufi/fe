@@ -187,6 +187,28 @@
 	gap: var(--s2);
 }
 
+.poolBar {
+	display: grid;
+	gap: var(--s3);
+	margin-top: var(--s2);
+}
+
+.poolBarHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s3);
+}
+
+.heldDot {
+	width: 6px;
+	height: 6px;
+	margin-left: 6px;
+	border-radius: 999px;
+	background: var(--brand-vivid);
+}
+
 .poolSection {
 	display: grid;
 	gap: var(--s4);

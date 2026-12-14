@@ -127,18 +127,12 @@ export function AccountPage() {
 			<div className={css.grid}>
 				<TierCard state={tier} address={primary} />
 
-				<section className={`${css.card} ${css.wide}`}>
-					<h2 className={css.cardTitle}>Positions</h2>
-					<Suspense fallback={null}>
-						<PositionsChart
-							addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
-						/>
-					</Suspense>
-				</section>
 
-				<section className={`${css.wide} ${css.poolSection}`}>
-					<div className={css.poolHead}>
+				<section className={`${css.wide} ${css.poolBar}`} aria-label="Pools">
+					<div className={css.poolBarHead}>
 						<h2 className={css.cardTitle}>Pools</h2>
+						<PalettePicker />
+					</div>
 						<div className={css.pools} role="radiogroup" aria-label="Pool">
 							{POOLS.filter((p) => p.deployed).map((p) => (
 								<button
@@ -148,21 +142,35 @@ export function AccountPage() {
 									aria-checked={p.id === pool.id}
 									className={`${chip.block} ${p.id === pool.id ? chip.on : ""}`}
 									onClick={() => {
-											setPool(p);
-											trackMetrics({
-												eventMessage: "Account pool selected",
-												chain: p.chain,
-												pool_id: p.id,
-												pool_name: p.label,
-											});
-										}}
+										setPool(p);
+										trackMetrics({
+											eventMessage: "Account pool selected",
+											chain: p.chain,
+											pool_id: p.id,
+											pool_name: p.label,
+										});
+									}}
 								>
 									{p.label}
+									{(values[p.id] ?? 0) > 0 && (
+										<span className={css.heldDot} aria-label="You hold a position here" />
+									)}
 								</button>
 							))}
 						</div>
-					</div>
-					<PalettePicker />
+				</section>
+
+				<section className={`${css.card} ${css.wide}`}>
+					<h2 className={css.cardTitle}>Your positions · {pool.label}</h2>
+					<Suspense fallback={null}>
+						<PositionsChart
+							pool={pool.id}
+							addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}
+						/>
+					</Suspense>
+				</section>
+
+				<section className={`${css.wide} ${css.poolSection}`}>
 					{data ? (
 						<Suspense fallback={<ChartsSkeleton />}>
 							<PoolCharts

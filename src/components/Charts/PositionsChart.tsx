@@ -6,11 +6,10 @@ import { CHANGED, readPositions } from "../../lib/positionHistory.ts";
 import { EChart, type Palette } from "./EChart.tsx";
 import { dateLabel } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
-import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 const ORDER = [2, 1, 0];
 
-export function PositionsChart({ addresses }: { addresses: string[] }) {
+export function PositionsChart({ addresses, pool }: { addresses: string[]; pool: string }) {
 	const key = addresses.join(",");
 	const [version, setVersion] = useState(0);
 	useEffect(() => {
@@ -20,9 +19,6 @@ export function PositionsChart({ addresses }: { addresses: string[] }) {
 	}, []);
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const snaps = useMemo(() => readPositions(addresses), [key, version]);
-	const pools = [...new Set(snaps.map((s) => s.pool))];
-	const [picked, setPicked] = useState<string | null>(null);
-	const pool = picked && pools.includes(picked) ? picked : pools[0];
 	const rows = snaps.filter((s) => s.pool === pool);
 	const unit = rows[0]?.unit ?? "";
 
@@ -84,38 +80,14 @@ export function PositionsChart({ addresses }: { addresses: string[] }) {
 	if (!rows.length) {
 		return (
 			<p className={css.note}>
-				No positions recorded yet. Once you hold a tier, its value is tracked here over time.{" "}
-				<a href="#/">Pick a pool</a> to make the first deposit.
+				No positions in {POOLS.find((p) => p.id === pool)?.label ?? "this pool"} yet. Once you deposit,
+				its value is tracked here over time. <a href="#/">Open the app</a> to make a deposit.
 			</p>
 		);
 	}
 
 	return (
 		<>
-			{pools.length > 1 && (
-				<div className={css.ranges} role="group" aria-label="Pool">
-					{pools.map((id) => (
-						<button
-							key={id}
-							type="button"
-							className={`${css.range} ${id === pool ? css.rangeOn : ""}`}
-							aria-pressed={id === pool}
-							onClick={() => {
-								setPicked(id);
-								const p = POOLS.find((x) => x.id === id);
-								trackMetrics({
-									eventMessage: "Positions chart pool selected",
-									chain: p?.chain,
-									pool_id: id,
-									pool_name: p?.label ?? id,
-								});
-							}}
-						>
-							{POOLS.find((p) => p.id === id)?.label ?? id}
-						</button>
-					))}
-				</div>
-			)}
 			<EChart build={build} height={240} label="Your positions over time" />
 			<p className={css.foot}>Recorded in this browser each time the app reads your positions.</p>
 		</>
