@@ -22,7 +22,7 @@ import app from "../../App.module.css";
 import css from "./Account.module.css";
 
 import { PalettePicker } from "./PalettePicker.tsx";
-import { ChartsSkeleton } from "../Charts/ChartsSkeleton.tsx";
+import { ChartsSkeleton, PositionsSkeleton } from "../Charts/ChartsSkeleton.tsx";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 import { useTrackerOnMount } from "../../hooks/useTrackerOnMount.ts";
 import { useTrackPageTime } from "../../hooks/useTrackPageTime.ts";
@@ -214,7 +214,7 @@ export function AccountPage() {
 
 				<section className={`${css.card} ${css.wide}`}>
 					<h2 className={css.cardTitle}>Your positions · {all ? "All pools" : pool.label}</h2>
-					<Suspense fallback={null}>
+					<Suspense fallback={<PositionsSkeleton />}>
 						<PositionsChart
 							pool={all ? "all" : pool.id}
 							addresses={wallets.flatMap((w) => (w.address ? [w.address] : []))}

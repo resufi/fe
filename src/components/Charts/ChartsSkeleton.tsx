@@ -1,6 +1,21 @@
 import { TRANCHES } from "../../lib/config.ts";
 import css from "./Charts.module.css";
 
+/** Plot height of the positions chart, shared with its skeleton and empty state. */
+export const POSITIONS_HEIGHT = 240;
+
+/** Placeholder for the positions chart while its code and history load. */
+export function PositionsSkeleton() {
+	return (
+		<>
+			<div className={css.loading} style={{ height: POSITIONS_HEIGHT }} aria-busy="true" aria-label="Loading positions" />
+			<p className={css.foot}>
+				<span className={css.ghostText}>Recorded in this browser each time the app reads</span>
+			</p>
+		</>
+	);
+}
+
 /**
  * Same boxes as PoolCharts with the plots replaced by placeholders, so the
  * page keeps its height while a pool's data and the chart code load.

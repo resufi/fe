@@ -6,6 +6,7 @@ import { CHANGED, readPositions, type PositionSnapshot } from "../../lib/positio
 import { EChart, type Palette } from "./EChart.tsx";
 import { dateLabel } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
+import { POSITIONS_HEIGHT } from "./ChartsSkeleton.tsx";
 
 const ORDER = [2, 1, 0];
 
@@ -97,17 +98,25 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	);
 
 	if (!rows.length) {
+		// Same box as the chart, so switching to a pool with no deposit does not jump.
 		return (
-			<p className={css.note}>
-				No positions in {pool === "all" ? "any pool" : (POOLS.find((p) => p.id === pool)?.label ?? "this pool")} yet. Once you deposit,
-				its value is tracked here over time. <a href="#/">Open the app</a> to make a deposit.
-			</p>
+			<>
+				<div className={`${css.emptyBox} ${css.positionsEmpty}`} style={{ height: POSITIONS_HEIGHT }}>
+					<p className={css.note}>
+						No positions in{" "}
+						{pool === "all" ? "any pool" : (POOLS.find((p) => p.id === pool)?.label ?? "this pool")} yet.
+						<br />
+						<a href="#/">Open the app</a> to make a deposit; its value is tracked here over time.
+					</p>
+				</div>
+				<p className={css.foot}>Recorded in this browser each time the app reads your positions.</p>
+			</>
 		);
 	}
 
 	return (
 		<>
-			<EChart build={build} height={240} label="Your positions over time" />
+			<EChart build={build} height={POSITIONS_HEIGHT} label="Your positions over time" />
 			<p className={css.foot}>Recorded in this browser each time the app reads your positions.</p>
 		</>
 	);

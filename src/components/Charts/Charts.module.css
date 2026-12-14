@@ -217,6 +217,11 @@
 	height: 100%;
 }
 
+.positionsEmpty {
+	box-sizing: border-box;
+	padding: var(--s4);
+}
+
 .emptyBox {
 	display: grid;
 	place-items: center;
