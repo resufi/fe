@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useTonAddress } from "@tonconnect/ui-react";
 import { DepositedTotal } from "./components/Account/DepositedTotal.tsx";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
@@ -19,6 +18,7 @@ import { recordPositions } from "./lib/positionHistory.ts";
 import { AccountButton } from "./components/Account/AccountButton.tsx";
 import { PoolControls } from "./components/PoolControls/PoolControls.tsx";
 import { SolanaPanel } from "./components/SolanaPanel/SolanaPanel.tsx";
+import { useTonAccount } from "./hooks/useTonAccount.ts";
 import { useSolanaWallet } from "./hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "./hooks/useEvmWallet.ts";
 import { EvmPanel } from "./components/EvmPanel/EvmPanel.tsx";
@@ -76,7 +76,7 @@ export default function App() {
 		pool.chain === "solana" ? solana.address : null,
 		pool.chain in EVM_CHAINS ? evm.address : null,
 	);
-	const wallet = useTonAddress();
+	const wallet = useTonAccount();
 	const [selected, setSelected] = useState(BALANCED);
 	const chain = pool.chain;
 

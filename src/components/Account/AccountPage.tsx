@@ -3,7 +3,8 @@ import { BalanceProbe } from "./BalanceProbe.tsx";
 import type { Holding } from "../Charts/AllocationCharts.tsx";
 import { fetchPrices, lastPrices, type Prices } from "../../lib/prices.ts";
 import { cachedMine, cachedTvl, keepMine, keepTvl } from "../../lib/balanceCache.ts";
-import { useTonAddress } from "@tonconnect/ui-react";
+import { useTonAccount } from "../../hooks/useTonAccount.ts";
+import { lastAddress } from "../../lib/addressMemory.ts";
 import { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "../../hooks/useEvmWallet.ts";
 import { useTier } from "../../hooks/useTier.ts";
@@ -43,27 +44,33 @@ const PositionsChart = lazy(() =>
 const ACCOUNT_OPENED = { event_type: "Account page opened" };
 
 export function AccountPage() {
-	const ton = useTonAddress() || null;
+	const liveTon = useTonAccount();
 	const solana = useSolanaWallet();
 	const [pool, setPool] = useState<Pool>(() => {
 		const saved = loadPool();
 		return saved.deployed ? saved : (POOLS.find((p) => p.deployed) ?? saved);
 	});
 	const evm = useEvmWallet(EVM_CHAINS[pool.chain] ?? evmChain("base"));
+	// A wallet that is reconnecting (or could not reconnect) in this browser still
+	// owns the positions we last saw on it; only an explicit disconnect removes it.
+	const ton = liveTon ?? lastAddress("ton");
+	const solanaAddress = solana.address ?? lastAddress("solana");
+	const evmAddress = evm.address ?? lastAddress("evm");
 	const { data } = useProtocol(
 		pool,
-		pool.chain === "solana" ? solana.address : null,
-		pool.chain in EVM_CHAINS ? evm.address : null,
+		pool.chain === "solana" ? solanaAddress : null,
+		pool.chain in EVM_CHAINS ? evmAddress : null,
+		pool.chain === "ton" ? ton : undefined,
 	);
 
 	const wallets = [
 		{ id: "ton", name: "TON", address: ton },
-		{ id: "solana", name: "Solana", address: solana.address },
-		{ id: "evm", name: "EVM", address: evm.address },
+		{ id: "solana", name: "Solana", address: solanaAddress },
+		{ id: "evm", name: "EVM", address: evmAddress },
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
-	// Count every connected wallet that can hold points-bearing positions.
-	const pointAddresses = [evm.address, solana.address, ton].filter(
+	// Count every wallet that can hold points-bearing positions.
+	const pointAddresses = [evmAddress, solanaAddress, ton].filter(
 		(a): a is string => !!a,
 	);
 
@@ -74,10 +81,10 @@ export function AccountPage() {
 	const live = POOLS.filter((p) => p.deployed);
 	const held = live.filter(
 		(p) =>
-			(p.chain === "ton" ? !!ton : p.chain === "solana" ? !!solana.address : p.chain in EVM_CHAINS && !!evm.address),
+			(p.chain === "ton" ? !!ton : p.chain === "solana" ? !!solanaAddress : p.chain in EVM_CHAINS && !!evmAddress),
 	);
 	const ownerOf = (p: Pool) =>
-		(p.chain === "ton" ? ton : p.chain === "solana" ? solana.address : evm.address) ?? "";
+		(p.chain === "ton" ? ton : p.chain === "solana" ? solanaAddress : evmAddress) ?? "";
 	const [fresh, setValues] = useState<Record<string, number[] | null>>({});
 	const onValue = useCallback(
 		(id: string, usd: number[] | null) =>
@@ -154,8 +161,8 @@ export function AccountPage() {
 					<BalanceProbe
 						key={p.id}
 						pool={p}
-						solana={mine && p.chain === "solana" ? solana.address : null}
-						evm={mine && p.chain in EVM_CHAINS ? evm.address : null}
+						solana={mine && p.chain === "solana" ? solanaAddress : null}
+						evm={mine && p.chain in EVM_CHAINS ? evmAddress : null}
 						owner={mine ? ownerOf(p) : ""}
 						prices={prices}
 						onValue={onValue}
@@ -239,7 +246,7 @@ export function AccountPage() {
 					)}
 				</section>
 
-				<WalletsCard ton={ton} solana={solana} evm={evm} />
+				<WalletsCard ton={liveTon} solana={solana} evm={evm} />
 
 				<section className={`${css.card} ${css.wide}`}>
 					<PointsPanel addresses={pointAddresses} />

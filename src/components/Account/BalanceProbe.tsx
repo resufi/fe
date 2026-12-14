@@ -30,7 +30,7 @@ export function BalanceProbe({
 	onValue: (poolId: string, usd: number[] | null) => void;
 	onTvl: (poolId: string, usd: number[] | null) => void;
 }) {
-	const { data } = useProtocol(pool, solana, evm);
+	const { data } = useProtocol(pool, solana, evm, pool.chain === "ton" ? owner || null : undefined);
 
 	const wallet = data?.wallet;
 	const price = data ? usdPerUnit(pool, data.rate, prices) : null;

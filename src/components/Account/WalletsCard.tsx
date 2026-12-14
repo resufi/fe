@@ -7,6 +7,7 @@ import { CHAIN_BRAND } from "../../lib/chainBrand.ts";
 import { EVM_CHAINS } from "../../lib/evm.ts";
 import { POOLS } from "../../lib/pools.ts";
 import { shortAddress } from "../../lib/format.ts";
+import { rememberAddress } from "../../lib/addressMemory.ts";
 import { SolanaConnect } from "../SolanaConnect/SolanaConnect.tsx";
 import { EvmConnect } from "../EvmConnect/EvmConnect.tsx";
 import css from "./Account.module.css";
@@ -121,8 +122,10 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 	}, [menu]);
 
 	async function disconnect(id: ChainId) {
-		if (id === "ton") await tonUI.disconnect();
-		else if (id === "solana") await solana.disconnect();
+		if (id === "ton") {
+			await tonUI.disconnect();
+			rememberAddress("ton", null);
+		} else if (id === "solana") await solana.disconnect();
 		else await evm.disconnect();
 	}
 

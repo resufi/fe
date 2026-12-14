@@ -12,6 +12,7 @@ import {
 	projectId,
 	restoreEvmWalletConnect,
 } from "../lib/evmWalletConnect.ts";
+import { rememberAddress } from "../lib/addressMemory.ts";
 
 const REMEMBER_KEY = "resu:evm-wallet";
 
@@ -74,6 +75,10 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 
 	const remembered =
 		typeof localStorage === "undefined" ? null : localStorage.getItem(REMEMBER_KEY);
+
+	useEffect(() => {
+		if (address) rememberAddress("evm", address);
+	}, [address]);
 
 	useEffect(() => {
 		return discover((w) =>
@@ -213,6 +218,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		setActive(null);
 		setAddress(null);
 		setChainId(null);
+		rememberAddress("evm", null);
 		localStorage?.removeItem(REMEMBER_KEY);
 	}, [wcDisconnect]);
 

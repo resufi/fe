@@ -107,10 +107,12 @@ export function useProtocol(
     pool: Pool,
     solanaAddress: string | null = null,
     evmAddress: string | null = null,
+    tonAddress?: string | null,
 ) {
     const chain = pool.chain;
     const addr = addrOf(pool);
-    const wallet = useTonAddress();
+    const tonLive = useTonAddress();
+    const wallet = tonAddress !== undefined ? tonAddress : tonLive;
     const [data, setData] = useState<ProtocolData | null>(null);
     const [dataPool, setDataPool] = useState(pool);
     const switched = dataPool !== pool;
@@ -301,7 +303,7 @@ export function useProtocol(
         } finally {
             setLoading(false);
         }
-    }, [wallet, pool, solanaAddress, evmAddress]);
+    }, [wallet, pool, solanaAddress, evmAddress, tonAddress]);
 
     useEffect(() => {
         let stopped = false;

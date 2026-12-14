@@ -18,6 +18,7 @@ import {
 	type WcSession,
 } from "../lib/walletconnect.ts";
 import { preflight } from "../lib/solanaTx.ts";
+import { rememberAddress } from "../lib/addressMemory.ts";
 
 const STORAGE_KEY = "resu:solana-wallet";
 
@@ -77,6 +78,10 @@ export function useSolanaWallet() {
 
 	const address = standard?.account.address ?? wc?.address ?? null;
 
+	useEffect(() => {
+		if (address) rememberAddress("solana", address);
+	}, [address]);
+
 	const connect = useCallback(async (id: WalletId) => {
 		const def = WALLETS.find((w) => w.id === id)!;
 		setConnecting(id);
@@ -113,6 +118,7 @@ export function useSolanaWallet() {
 		if (wc) await wc.disconnect().catch(() => undefined);
 		setStandard(null);
 		setWc(null);
+		rememberAddress("solana", null);
 		try {
 			localStorage.removeItem(STORAGE_KEY);
 		} catch {
