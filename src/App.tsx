@@ -403,14 +403,23 @@ function EvmActions({
 					},
 				]
 			: []),
-		{ id: "tier", label: "Single tier", content: tier },
 	];
 
-	// Wallet-level holdings sit outside the tabs: they belong to the account,
-	// not to whichever deposit form is open.
+	// Tier positions (with their withdraw buttons) live in the Single tier tab
+	// only; One-click and Index keep their own position line.
 	const positions = (
 		<EvmPositions data={data} pool={pool} wallet={evm} onDone={onDone} />
 	);
+	tabs.push({
+		id: "tier",
+		label: "Single tier",
+		content: (
+			<>
+				{tier}
+				{positions}
+			</>
+		),
+	});
 
 	if (tabs.length === 1) {
 		return (
@@ -423,7 +432,6 @@ function EvmActions({
 	return (
 		<>
 			<Tabs tabs={tabs} />
-			{positions}
 		</>
 	);
 }
