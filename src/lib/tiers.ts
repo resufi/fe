@@ -7,6 +7,9 @@ export type Tier = {
 	boost: number;
 };
 
+/** Points per $1 deposited per day, before the tier boost. */
+export const POINTS_PER_USD_DAY = 1;
+
 /** Shown below the first threshold. */
 export const STARTER = "Newcomer";
 

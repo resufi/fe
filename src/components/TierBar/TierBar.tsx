@@ -1,6 +1,6 @@
 import type { TierState } from "../../hooks/useTier.ts";
 import { useId } from "react";
-import { STARTER, TIERS } from "../../lib/tiers.ts";
+import { POINTS_PER_USD_DAY, STARTER, TIERS } from "../../lib/tiers.ts";
 import css from "./TierBar.module.css";
 
 /** Info button with a popover listing every tier, its threshold and points boost. */
@@ -47,12 +47,12 @@ function TierInfo({ current }: { current: string | null }) {
 							<tr key={t.id} className={t.id === current ? css.popOn : undefined}>
 								<td>{t.name}</td>
 								<td className="num">${t.at.toLocaleString("en-US")}</td>
-								<td className="num">{Math.round(t.at * 24 * t.boost).toLocaleString("en-US")}</td>
+								<td className="num">{Math.round(t.at * POINTS_PER_USD_DAY * t.boost).toLocaleString("en-US")}</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
-				<p className={css.popNote}>At the tier's minimum deposit. Every $1 earns 1 point an hour, and higher tiers multiply it.</p>
+				<p className={css.popNote}>At the tier's minimum deposit. Every $1 earns 1 point a day, and higher tiers multiply it.</p>
 			</div>
 		</>
 	);
