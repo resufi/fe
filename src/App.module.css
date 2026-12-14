@@ -235,6 +235,7 @@
 	background: var(--switch-bg);
 	border: 1px solid var(--line);
 	border-radius: 14px;
+	box-shadow: 0 8px 32px color-mix(in srgb, var(--brand) 18%, transparent);
 }
 
 .openTitle {
