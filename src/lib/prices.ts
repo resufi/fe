@@ -12,7 +12,17 @@ const IDS = {
 export type Prices = Partial<Record<keyof typeof IDS, number>>;
 
 const TTL_MS = 5 * 60 * 1000;
-let cache: { at: number; value: Prices } | null = null;
+const KEY = "resu_prices";
+let cache: { at: number; value: Prices } | null = (() => {
+	try {
+		return JSON.parse(localStorage.getItem(KEY) ?? "null") as { at: number; value: Prices } | null;
+	} catch {
+		return null;
+	}
+})();
+
+/** Last prices seen in this browser, for a first paint before the fetch. */
+export const lastPrices = (): Prices => cache?.value ?? {};
 let inflight: Promise<Prices> | null = null;
 
 export function fetchPrices(): Promise<Prices> {
@@ -29,6 +39,11 @@ export function fetchPrices(): Promise<Prices> {
 				if (typeof usd === "number") value[sym as keyof typeof IDS] = usd;
 			}
 			cache = { at: Date.now(), value };
+			try {
+				localStorage.setItem(KEY, JSON.stringify(cache));
+			} catch {
+				/* not kept */
+			}
 			return value;
 		})
 		.catch(() => cache?.value ?? {})

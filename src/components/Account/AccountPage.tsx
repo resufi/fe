@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { BalanceProbe } from "./BalanceProbe.tsx";
 import type { Holding } from "../Charts/AllocationCharts.tsx";
-import { fetchPrices, type Prices } from "../../lib/prices.ts";
+import { fetchPrices, lastPrices, type Prices } from "../../lib/prices.ts";
+import { cachedMine, cachedTvl, keepMine, keepTvl } from "../../lib/balanceCache.ts";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "../../hooks/useEvmWallet.ts";
@@ -63,7 +64,7 @@ export function AccountPage() {
 	const primary = wallets.find((w) => w.address)?.address ?? null;
 
 	// Total balance: every live pool on a network with a connected wallet.
-	const [prices, setPrices] = useState<Prices>({});
+	const [prices, setPrices] = useState<Prices>(lastPrices);
 	useEffect(() => {
 		void fetchPrices().then(setPrices);
 	}, []);
@@ -72,17 +73,33 @@ export function AccountPage() {
 		(p) =>
 			(p.chain === "ton" ? !!ton : p.chain === "solana" ? !!solana.address : p.chain in EVM_CHAINS && !!evm.address),
 	);
-	const [values, setValues] = useState<Record<string, number[] | null>>({});
+	const ownerOf = (p: Pool) =>
+		(p.chain === "ton" ? ton : p.chain === "solana" ? solana.address : evm.address) ?? "";
+	const [fresh, setValues] = useState<Record<string, number[] | null>>({});
 	const onValue = useCallback(
 		(id: string, usd: number[] | null) =>
 			setValues((v) => (v[id]?.join() === usd?.join() ? v : { ...v, [id]: usd })),
 		[],
 	);
+	// Fresh reads win; until one lands, show what this browser saw last time.
+	const values: Record<string, number[] | null> = {};
+	for (const p of held) {
+		const owner = ownerOf(p);
+		const f = fresh[p.id];
+		if (f && owner) keepMine(owner, p.id, f);
+		values[p.id] = f ?? (owner ? (cachedMine(owner, p.id) ?? null) : null);
+	}
 	const sum = (u: number[] | null | undefined) => (u ? u.reduce((a, b) => a + b, 0) : 0);
 	const read = held.flatMap((p) => (values[p.id] ? [values[p.id]!] : []));
 	const deposited = read.length ? read.reduce((a, u) => a + sum(u), 0) : null;
 	// The "All" charts show the whole protocol, not just this wallet.
-	const [tvl, setTvl] = useState<Record<string, number[] | null>>({});
+	const [freshTvl, setTvl] = useState<Record<string, number[] | null>>({});
+	const tvl: Record<string, number[] | null> = {};
+	for (const p of live) {
+		const f = freshTvl[p.id];
+		if (f) keepTvl(p.id, f);
+		tvl[p.id] = f ?? cachedTvl(p.id) ?? null;
+	}
 	const onTvl = useCallback(
 		(id: string, usd: number[] | null) =>
 			setTvl((v) => (v[id]?.join() === usd?.join() ? v : { ...v, [id]: usd })),
@@ -138,7 +155,7 @@ export function AccountPage() {
 						pool={p}
 						solana={mine && p.chain === "solana" ? solana.address : null}
 						evm={mine && p.chain in EVM_CHAINS ? evm.address : null}
-						owner={mine ? ((p.chain === "ton" ? ton : p.chain === "solana" ? solana.address : evm.address) ?? "") : ""}
+						owner={mine ? ownerOf(p) : ""}
 						prices={prices}
 						onValue={onValue}
 						onTvl={onTvl}
