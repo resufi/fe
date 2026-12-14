@@ -11,7 +11,10 @@
 	gap: var(--s3);
 	min-width: 0;
 	padding: var(--s5);
-	border-radius: 22px;
+	/* Same surface as the account page cards (Your positions). */
+	background: var(--switch-bg);
+	border: 1px solid var(--line);
+	border-radius: 14px;
 }
 
 .head {
