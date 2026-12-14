@@ -299,15 +299,16 @@
 	-webkit-mask-position: center;
 }
 
+/* Every chain mark fills the same 18px box inside its 34px tile. */
 .imgMark {
-	width: 20px;
-	height: 20px;
+	width: 18px;
+	height: 18px;
 	border-radius: 5px;
 }
 
 .solMark {
-	width: 16px;
-	height: 13px;
+	width: 18px;
+	height: 18px;
 	background: currentColor;
 	mask: url("../../icons/solana.svg") center / contain no-repeat;
 	-webkit-mask: url("../../icons/solana.svg") center / contain no-repeat;

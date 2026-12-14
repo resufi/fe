@@ -14,7 +14,7 @@ import css from "./Account.module.css";
 const TON_BRAND = { bg: "#0098ea", fg: "#ffffff" };
 const SOLANA_BRAND = { bg: "#14151a", fg: "#ffffff" };
 
-const TonMark = ({ size = 17 }: { size?: number }) => (
+const TonMark = ({ size = 18 }: { size?: number }) => (
 	<svg viewBox="4 4 16 16" width={size} height={size} aria-hidden="true">
 		<path
 			d="M6.2 5h11.6c1.1 0 1.8 1.2 1.2 2.1L12.9 17.8a1 1 0 0 1-1.8 0L5 7.1C4.4 6.2 5.1 5 6.2 5Zm5 1.8H7.1l4.1 7.4V6.8Zm1.6 0v7.4l4.1-7.4h-4.1Z"
@@ -61,8 +61,11 @@ type Props = {
 	evm: EvmWallet;
 };
 
-/** Every chain that has a live pool, in the order the pools are listed. */
-const ROWS = [...new Set(POOLS.filter((p) => p.deployed).map((p) => p.chain))].map((id) => ({
+/** Display order; chains without a live pool are skipped. */
+const ORDER: ChainId[] = ["solana", "base", "robinhood", "hyperevm", "arbitrum", "monad", "ton"];
+const LIVE = new Set(POOLS.filter((p) => p.deployed).map((p) => p.chain));
+
+const ROWS = [...ORDER.filter((c) => LIVE.has(c)), ...[...LIVE].filter((c) => !ORDER.includes(c))].map((id) => ({
 	id,
 	name: CHAINS[id].name,
 	pools: POOLS.filter((p) => p.deployed && p.chain === id).map((p) => p.label),
