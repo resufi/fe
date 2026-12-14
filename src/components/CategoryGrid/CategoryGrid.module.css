@@ -5,7 +5,8 @@
 	gap: 4px;
 	padding: 4px;
 	margin: 0 0 calc(var(--s5) - 11px);
-	background: var(--switch-bg);
+	/* A shade darker than the card it sits in, so the row stands apart. */
+	background: color-mix(in srgb, #000 22%, var(--switch-bg));
 	border: 1px solid var(--line);
 	border-radius: 14px;
 }
