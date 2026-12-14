@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { BalanceProbe } from "./BalanceProbe.tsx";
+import { fetchPrices, type Prices } from "../../lib/prices.ts";
 import { useTonAddress } from "@tonconnect/ui-react";
 import { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { useEvmWallet } from "../../hooks/useEvmWallet.ts";
@@ -54,7 +56,26 @@ export function AccountPage() {
 		{ id: "evm", name: "EVM", address: evm.address },
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
-	const tier = useTier(primary);
+
+	// Total balance: every live pool on a network with a connected wallet.
+	const [prices, setPrices] = useState<Prices>({});
+	useEffect(() => {
+		void fetchPrices().then(setPrices);
+	}, []);
+	const held = POOLS.filter(
+		(p) =>
+			p.deployed &&
+			(p.chain === "ton" ? !!ton : p.chain === "solana" ? !!solana.address : p.chain in EVM_CHAINS && !!evm.address),
+	);
+	const [values, setValues] = useState<Record<string, number | null>>({});
+	const onValue = useCallback(
+		(id: string, usd: number | null) =>
+			setValues((v) => (v[id] === usd ? v : { ...v, [id]: usd })),
+		[],
+	);
+	const read = held.map((p) => values[p.id]).filter((v): v is number => typeof v === "number");
+	const deposited = read.length ? read.reduce((a, b) => a + b, 0) : null;
+	const tier = useTier(primary, deposited);
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(ACCOUNT_OPENED);
 	useTrackPageTime("Account page");
@@ -90,6 +111,17 @@ export function AccountPage() {
 					</a>
 				</span>
 			</header>
+
+			{held.map((p) => (
+				<BalanceProbe
+					key={p.id}
+					pool={p}
+					solana={p.chain === "solana" ? solana.address : null}
+					evm={p.chain in EVM_CHAINS ? evm.address : null}
+					prices={prices}
+					onValue={onValue}
+				/>
+			))}
 
 			<div className={css.grid}>
 				<TierCard state={tier} address={primary} />

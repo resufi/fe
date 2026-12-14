@@ -291,18 +291,6 @@
 	font-weight: 500;
 }
 
-.status {
-	width: 6px;
-	height: 6px;
-	border-radius: 999px;
-	background: var(--line);
-}
-
-.status[data-on] {
-	background: #3fb37f;
-	box-shadow: 0 0 0 3px color-mix(in srgb, #3fb37f 22%, transparent);
-}
-
 .walletHint {
 	overflow: hidden;
 	font-size: 12px;

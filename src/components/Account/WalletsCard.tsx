@@ -154,7 +154,6 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 							<span className={css.walletText}>
 								<span className={css.walletName}>
 									{r.name}
-									<span className={css.status} data-on={address ? "" : undefined} />
 								</span>
 								<span className={css.walletHint}>{r.pools.join(", ")}</span>
 							</span>
