@@ -15,8 +15,9 @@ function usdPerUnit(pool: Pool, rate: number | null, prices: Prices): number | n
 }
 
 /**
- * Reads the connected wallet's positions in one pool and reports their USD
- * value. Renders nothing: one is mounted per pool the account can hold.
+ * Reads one pool and reports, in USD per tranche, the connected wallet's
+ * positions and the whole pool (TVL). Renders nothing: one is mounted per
+ * live pool.
  */
 export function BalanceProbe({
 	pool,
@@ -25,6 +26,7 @@ export function BalanceProbe({
 	owner,
 	prices,
 	onValue,
+	onTvl,
 }: {
 	pool: Pool;
 	solana: string | null;
@@ -34,6 +36,8 @@ export function BalanceProbe({
 	prices: Prices;
 	/** USD per tranche (by tranche id), or null while unknown. */
 	onValue: (poolId: string, usd: number[] | null) => void;
+	/** The pool's total assets in USD per tranche, or null while unknown. */
+	onTvl: (poolId: string, usd: number[] | null) => void;
 }) {
 	const { data } = useProtocol(pool, solana, evm);
 
@@ -46,6 +50,17 @@ export function BalanceProbe({
 	const usd = !units ? null : empty ? [0, 0, 0] : price === null ? null : units.map((u) => u * price);
 	const usdKey = usd?.join(",") ?? "";
 
+	const tvl =
+		data && price !== null
+			? data.tranches.map((t) => (Number(t.totalAssets) / 10 ** valueDecimals(pool)) * price)
+			: null;
+	const tvlKey = tvl?.join(",") ?? "";
+	useEffect(() => {
+		onTvl(pool.id, tvl);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [pool.id, tvlKey, onTvl]);
+	useEffect(() => () => onTvl(pool.id, null), [pool.id, onTvl]);
+
 	useEffect(() => {
 		onValue(pool.id, usd);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,7 +68,7 @@ export function BalanceProbe({
 
 	const unitsKey = units?.join(",") ?? "";
 	useEffect(() => {
-		if (!units) return;
+		if (!units || !owner) return;
 		recordPositions(owner, {
 			t: Date.now(),
 			pool: pool.id,

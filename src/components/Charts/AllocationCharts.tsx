@@ -9,8 +9,8 @@ export type Holding = { id: string; label: string; usd: number[] };
 const money = (v: number) =>
 	`$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-/** "All" view: the whole deposit split by tier, and how much sits in each pool. */
-export function AllocationCharts({ holdings }: { holdings: Holding[] }) {
+/** "All" view: everything staked in the protocol, by pool and by tier, in USD. */
+export function AllocationCharts({ holdings, loading }: { holdings: Holding[]; loading?: boolean }) {
 	const byTier = ORDER.map((id) => holdings.reduce((s, h) => s + (h.usd[id] ?? 0), 0));
 	const rows = holdings
 		.map((h) => ({ ...h, total: h.usd.reduce((a, b) => a + b, 0) }))
@@ -22,7 +22,7 @@ export function AllocationCharts({ holdings }: { holdings: Holding[] }) {
 		<section className={css.row} aria-label="Your allocation">
 			<article className={css.card}>
 				<header className={css.head}>
-					<h3 className={css.title}>Staked by pool</h3>
+					<h3 className={css.title}>Protocol TVL by pool</h3>
 					<span className={`${css.val} num`}>{money(total)}</span>
 				</header>
 				{rows.length ? (
@@ -51,14 +51,14 @@ export function AllocationCharts({ holdings }: { holdings: Holding[] }) {
 					</ul>
 				) : (
 					<div className={css.emptyBox} style={{ height: 260 }}>
-						<p className={css.note}>No deposits yet in any pool on your connected networks.</p>
+						<p className={css.note}>{loading ? "Reading every pool…" : "Nothing is staked in the protocol yet."}</p>
 					</div>
 				)}
 				<p className={css.foot}>
-					Bar length is the pool's share of everything you hold; colours are the tiers inside it.
+					Bar length is the pool's share of the protocol; colours are the tiers inside it.
 				</p>
 			</article>
-			<TrancheDonut title="Staked by tier" values={byTier} unit="USD" caption="USD staked" />
+			<TrancheDonut title="Protocol TVL by tier" values={byTier} unit="USD" caption="USD staked" />
 		</section>
 	);
 }

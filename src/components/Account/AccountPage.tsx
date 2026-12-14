@@ -67,9 +67,9 @@ export function AccountPage() {
 	useEffect(() => {
 		void fetchPrices().then(setPrices);
 	}, []);
-	const held = POOLS.filter(
+	const live = POOLS.filter((p) => p.deployed);
+	const held = live.filter(
 		(p) =>
-			p.deployed &&
 			(p.chain === "ton" ? !!ton : p.chain === "solana" ? !!solana.address : p.chain in EVM_CHAINS && !!evm.address),
 	);
 	const [values, setValues] = useState<Record<string, number[] | null>>({});
@@ -81,9 +81,17 @@ export function AccountPage() {
 	const sum = (u: number[] | null | undefined) => (u ? u.reduce((a, b) => a + b, 0) : 0);
 	const read = held.flatMap((p) => (values[p.id] ? [values[p.id]!] : []));
 	const deposited = read.length ? read.reduce((a, u) => a + sum(u), 0) : null;
-	const holdings: Holding[] = held.flatMap((p) =>
-		values[p.id] ? [{ id: p.id, label: p.label, usd: values[p.id]! }] : [],
+	// The "All" charts show the whole protocol, not just this wallet.
+	const [tvl, setTvl] = useState<Record<string, number[] | null>>({});
+	const onTvl = useCallback(
+		(id: string, usd: number[] | null) =>
+			setTvl((v) => (v[id]?.join() === usd?.join() ? v : { ...v, [id]: usd })),
+		[],
 	);
+	const protocol: Holding[] = live.flatMap((p) =>
+		tvl[p.id] ? [{ id: p.id, label: p.label, usd: tvl[p.id]! }] : [],
+	);
+	const protocolReady = live.every((p) => Array.isArray(tvl[p.id]));
 	const [all, setAll] = useState(true);
 	const tier = useTier(primary, deposited);
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
@@ -122,17 +130,21 @@ export function AccountPage() {
 				</span>
 			</header>
 
-			{held.map((p) => (
-				<BalanceProbe
-					key={p.id}
-					pool={p}
-					solana={p.chain === "solana" ? solana.address : null}
-					evm={p.chain in EVM_CHAINS ? evm.address : null}
-					owner={(p.chain === "ton" ? ton : p.chain === "solana" ? solana.address : evm.address) ?? ""}
-					prices={prices}
-					onValue={onValue}
-				/>
-			))}
+			{live.map((p) => {
+				const mine = held.includes(p);
+				return (
+					<BalanceProbe
+						key={p.id}
+						pool={p}
+						solana={mine && p.chain === "solana" ? solana.address : null}
+						evm={mine && p.chain in EVM_CHAINS ? evm.address : null}
+						owner={mine ? ((p.chain === "ton" ? ton : p.chain === "solana" ? solana.address : evm.address) ?? "") : ""}
+						prices={prices}
+						onValue={onValue}
+						onTvl={onTvl}
+					/>
+				);
+			})}
 
 			<div className={css.grid}>
 				<TierCard state={tier} address={primary} />
@@ -196,7 +208,7 @@ export function AccountPage() {
 				<section className={`${css.wide} ${css.poolSection}`}>
 					{all ? (
 						<Suspense fallback={<ChartsSkeleton />}>
-							<AllocationCharts holdings={holdings} />
+							<AllocationCharts holdings={protocol} loading={!protocolReady} />
 						</Suspense>
 					) : data ? (
 						<Suspense fallback={<ChartsSkeleton />}>
