@@ -3,7 +3,6 @@ import { useId } from "react";
 import { POINTS_PER_USD_DAY, STARTER, TIERS } from "../../lib/tiers.ts";
 import css from "./TierBar.module.css";
 
-/** Info button with a popover listing every tier, its threshold and points boost. */
 function TierInfo({ current }: { current: string | null }) {
 	const id = useId();
 	return (
@@ -71,7 +70,6 @@ function note(state: TierState) {
   return goal(Math.floor(state.deposited), next);
 }
 
-/** Opens the wallet picker that sits in the page header. */
 function openWalletPicker() {
 	const el = document.querySelector<HTMLElement>(
 		'[data-tour="wallet"] button, [data-tour="wallet"] [role="button"]',

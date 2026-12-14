@@ -23,11 +23,9 @@ function writeName(address: string, name: string) {
 	try {
 		localStorage.setItem(NAME_KEY, JSON.stringify(all));
 	} catch {
-		/* storage blocked: the name just won't stick */
 	}
 }
 
-/** Account name, kept per wallet address in this browser. */
 function AccountName({ address }: { address: string | null }) {
 	const [name, setName] = useState(() => (address && readNames()[address]) || DEFAULT_NAME);
 	const [editing, setEditing] = useState(false);

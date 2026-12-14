@@ -7,18 +7,9 @@ import type { EvmWallet } from "./useEvmWallet.ts";
 
 type Link = { network: string; address: string | null; wallet: string | null };
 
-/**
- * Last address seen per network, shared by every page so going from the app
- * to the account page and back does not report the same wallet again.
- */
 const seen = new Map<string, Link>();
 let identified: string | null = null;
 
-/**
- * Reports `Wallet connected` / `Wallet disconnected` per network with the
- * wallet app's name, and keeps the analytics user on the first connected
- * address.
- */
 export const useAnalyticsUser = ({
 	solana,
 	evm,

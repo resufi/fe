@@ -3,12 +3,6 @@ import { Buffer } from 'buffer';
 
 import { env } from "./env.ts";
 
-/*
- * A tiny toncenter v2 client: the two calls the app makes (get-methods and
- * account state) over fetch. Replaces @ton/ton's TonClient, which pulled in
- * axios, zod and @ton/crypto for the same two requests.
- */
-
 const TONCENTER = {
     mainnet: 'https://toncenter.com/api/v2/jsonRPC',
     testnet: 'https://testnet.toncenter.com/api/v2/jsonRPC',
@@ -19,7 +13,6 @@ const NETWORK = (env("VITE_NETWORK") ?? "testnet") as "testnet" | "mainnet";
 const ENDPOINT = env("VITE_TON_ENDPOINT") ?? TONCENTER[NETWORK];
 const API_KEY = env("VITE_TONCENTER_API_KEY");
 
-/** Error carrying the HTTP status, so the rate-limit retry below sees 429s. */
 class RpcError extends Error {
     constructor(message: string, readonly response: { status: number }) {
         super(message);

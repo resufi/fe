@@ -166,7 +166,6 @@
 	background: color-mix(in srgb, #000 35%, transparent);
 }
 
-/* Title centred, close button pinned to the right. */
 .popHead {
 	position: relative;
 	display: flex;
@@ -241,7 +240,6 @@
 	color: var(--muted);
 }
 
-/* Connected: same surface as the account page cards. */
 .wrap:not(.locked) {
 	box-shadow: none;
 	background: var(--switch-bg);

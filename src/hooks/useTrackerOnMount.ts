@@ -6,7 +6,6 @@ export type AnalyticsEvent = {
 	event_properties?: Record<string, unknown>;
 };
 
-/** Sends one event when the component mounts (pass a stable object). */
 export const useTrackerOnMount = (event?: AnalyticsEvent) => {
 	useEffect(() => {
 		if (!event) return;

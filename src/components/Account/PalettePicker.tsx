@@ -4,7 +4,6 @@ import { CHART_PALETTES, readChartPalette, setChartPalette } from "../../lib/cha
 import chip from "../PoolControls/PoolControls.module.css";
 import css from "./Account.module.css";
 
-/** Chart colour scheme switch: Standard (tranche colours) or Classic (violet scale). */
 export function PalettePicker() {
 	const theme = useTheme();
 	const [on, setOn] = useState(readChartPalette);

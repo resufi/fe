@@ -1,7 +1,6 @@
 import { Logo } from "../Logo/Logo.tsx";
 import css from "./SolanaConnect.module.css";
 
-/** Shared top of the wallet pickers: help, close, logo, title and hint. */
 export function ConnectHead({ onClose, title = "Connect Wallet" }: { onClose: () => void; title?: string }) {
 	return (
 		<header className={css.head}>

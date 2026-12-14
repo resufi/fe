@@ -300,7 +300,6 @@ export function useProtocol(
         let stopped = false;
         let timer: ReturnType<typeof setTimeout>;
 
-        // No polling while the tab is hidden; one read as soon as it is back.
         let waiting = false;
         const loop = async () => {
             if (document.hidden) {

@@ -5,7 +5,6 @@ import type { Pool } from "../../lib/pools.ts";
 import type { Prices } from "../../lib/prices.ts";
 import { recordPositions } from "../../lib/positionHistory.ts";
 
-/** USD for one unit of what the pool reports positions in; null when unknown. */
 function usdPerUnit(pool: Pool, rate: number | null, prices: Prices): number | null {
 	if (pool.unit === "USD") return 1;
 	if (pool.asset === "tsUSDe") return prices.tsUSDe ?? null;
@@ -14,11 +13,6 @@ function usdPerUnit(pool: Pool, rate: number | null, prices: Prices): number | n
 	return null;
 }
 
-/**
- * Reads one pool and reports, in USD per tranche, the connected wallet's
- * positions and the whole pool (TVL). Renders nothing: one is mounted per
- * live pool.
- */
 export function BalanceProbe({
 	pool,
 	solana,
@@ -31,12 +25,9 @@ export function BalanceProbe({
 	pool: Pool;
 	solana: string | null;
 	evm: string | null;
-	/** Wallet the positions belong to, for the positions history. */
 	owner: string;
 	prices: Prices;
-	/** USD per tranche (by tranche id), or null while unknown. */
 	onValue: (poolId: string, usd: number[] | null) => void;
-	/** The pool's total assets in USD per tranche, or null while unknown. */
 	onTvl: (poolId: string, usd: number[] | null) => void;
 }) {
 	const { data } = useProtocol(pool, solana, evm);

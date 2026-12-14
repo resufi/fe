@@ -260,7 +260,6 @@
 	margin: 0 0 var(--s4);
 }
 
-/* Links read by colour; a soft underline appears only on hover. */
 .prose a {
 	color: var(--brand-vivid);
 	text-decoration: underline;
@@ -455,7 +454,6 @@
 	}
 }
 
-/* Previous / next chapter cards. */
 .pager {
 	display: grid;
 	grid-template-columns: 1fr 1fr;

@@ -52,7 +52,6 @@ import { useTrackerOnMount } from "./hooks/useTrackerOnMount.ts";
 import { useTrackPageTime } from "./hooks/useTrackPageTime.ts";
 import { useAnalyticsUser } from "./hooks/useAnalyticsUser.ts";
 
-
 function connectPrompt(chain: ChainId, network: string): string {
 	if (chain in EVM_CHAINS)
 		return "Connect an EVM wallet to deposit. Pool state above is live on-chain.";
@@ -115,8 +114,6 @@ export default function App() {
 		if (inCat[0]) switchPool(inCat[0]);
 	}
 
-	// The tier follows the person, not the pool: the wallet of the current
-	// chain comes first, but any connected wallet unlocks the bar.
 	const activeAddress =
 		(chain === "solana"
 			? solana.address
@@ -152,7 +149,6 @@ export default function App() {
 			live.tranches.every((t) => t.totalAssets === 0n),
 		);
 	}
-	// Real deposited total across every pool, read by <DepositedTotal> below.
 	const [deposited, setDeposited] = useState<number | null>(null);
 	const tier = useTier(activeAddress, activeAddress ? deposited : undefined);
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
@@ -334,7 +330,6 @@ export default function App() {
 								</p>
 							)}
 
-
 							<PointsPanel
 								address={chain === "solana" ? solana.address : evm.address}
 							/>
@@ -405,8 +400,6 @@ function EvmActions({
 			: []),
 	];
 
-	// Tier positions (with their withdraw buttons) live in the Single tier tab
-	// only; One-click and Index keep their own position line.
 	const positions = (
 		<EvmPositions data={data} pool={pool} wallet={evm} onDone={onDone} />
 	);

@@ -28,8 +28,6 @@ export function DocsPage({ route }: Props) {
 				? LEGAL.privacy.source
 				: chapter?.source;
 
-	// The chapters carry a plain-text "← prev · Back to index · Next →" line;
-	// the page draws its own pager instead.
 	const rendered = useMemo(
 		() =>
 			markdown
@@ -249,7 +247,6 @@ function Arrow({ d }: { d: string }) {
 	);
 }
 
-/** Previous / next chapter cards at the end of every chapter. */
 function Pager({ slug }: { slug: string }) {
 	const i = CHAPTERS.findIndex((c) => c.slug === slug);
 	const prev = CHAPTERS[i - 1];

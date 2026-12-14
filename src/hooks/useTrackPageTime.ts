@@ -1,10 +1,6 @@
 import { useEffect, useRef } from "react";
 import { trackMetrics } from "./useMetricsTracker.ts";
 
-/**
- * Reports `Time on <page>` whenever the tab is hidden and when the page
- * unmounts. Pass null as parameters to hold off until they are known.
- */
 export const useTrackPageTime = (
 	pageName: string,
 	parameters?: Record<string, unknown> | null,

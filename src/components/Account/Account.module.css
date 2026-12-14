@@ -181,7 +181,6 @@
 	gap: var(--s3);
 }
 
-/* Chips stretch to fill the row, so its right edge lines up with the palette. */
 .pools {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -192,8 +191,6 @@
 	min-width: 0;
 }
 
-/* Header shares the pool grid: the palette's two chips take the last two
-   columns, so they are exactly as wide as the pool chips below. */
 .poolBar > .poolBarHead {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -253,7 +250,6 @@
 	color: var(--muted);
 }
 
-/* Wallets */
 .wallets {
 	display: grid;
 	gap: var(--s2);
@@ -299,7 +295,6 @@
 	-webkit-mask-position: center;
 }
 
-/* Every chain mark fills the same 18px box inside its 34px tile. */
 .imgMark {
 	width: 18px;
 	height: 18px;
@@ -476,7 +471,6 @@
 	color: var(--brand-vivid);
 }
 
-/* Phone layout */
 @media (max-width: 640px) {
 	.profile {
 		gap: var(--s4);
@@ -487,7 +481,6 @@
 		gap: var(--s4);
 	}
 
-	/* Balance and points side by side, read left to right. */
 	.stats {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -504,7 +497,6 @@
 		gap: var(--s2);
 	}
 
-	/* Pools scroll sideways in one row instead of stacking four rows high. */
 	.poolBar > .pools {
 		display: flex;
 		flex-wrap: nowrap;

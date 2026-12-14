@@ -68,7 +68,6 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 	const m = pool.mandate;
 	const coupon = pool.kind === "coupon";
 
-	// Aggressive has no fixed rate in coupon pools: track its share price here.
 	const jr = data.tranches[0];
 	const jrPrice = jr.totalShares > 0n ? Number(jr.totalAssets) / Number(jr.totalShares) : 0;
 	const [prices, setPrices] = useState(() => readSharePrices(pool.id));
@@ -229,7 +228,6 @@ function MixCard({ data, decimals, asset }: { data: ProtocolData; decimals: numb
 	return <TrancheDonut title="Deposits by tier" values={values} unit={asset} caption={`${asset} pooled`} />;
 }
 
-/** Donut of an amount split across tranches; `values` in Senior, Middle, Junior order. */
 export function TrancheDonut({
 	title,
 	values,

@@ -181,7 +181,6 @@ code {
 	}
 }
 
-/* Chart palettes: Standard (tranche colours) and Classic (violet scale). */
 :root { --chart-senior: var(--senior); --chart-mezz: var(--mezz); --chart-junior: var(--junior); }
 :root[data-chart="classic"] { --chart-senior: #4b3a9e; --chart-mezz: #8a5bff; --chart-junior: #c9a8ff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-chart="classic"] { --chart-senior: #c9b8ff; --chart-mezz: #9b72ff; --chart-junior: #6b4fd8; } }

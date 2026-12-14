@@ -227,7 +227,6 @@
 	}
 }
 
-/* The pool picker and deposit flow sit in one card, like the account page blocks. */
 .openCard {
 	display: grid;
 	gap: var(--s4);

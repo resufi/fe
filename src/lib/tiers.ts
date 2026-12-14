@@ -3,14 +3,11 @@ export type Tier = {
 	name: string;
 	/** Deposited value, in USD, at which this tier starts. */
 	at: number;
-	/** Points multiplier earned on deposits while in this tier. */
 	boost: number;
 };
 
-/** Points per $1 deposited per day, before the tier boost. */
 export const POINTS_PER_USD_DAY = 1;
 
-/** Shown below the first threshold. */
 export const STARTER = "Newcomer";
 
 export const TIERS: Tier[] = [
@@ -22,7 +19,6 @@ export const TIERS: Tier[] = [
 ];
 
 export type TierProgress = {
-	/** Null below the first threshold. */
 	tier: Tier | null;
 	/** The tier above, or null at the top of the ladder. */
 	next: Tier | null;

@@ -1,7 +1,3 @@
-/**
- * Aggressive tranche share price over time, recorded in this browser on each
- * read. Coupon pools have no public history for it, so we keep our own.
- */
 
 type Point = [t: number, price: number];
 
@@ -33,14 +29,9 @@ export function recordSharePrice(pool: string, price: number) {
 	try {
 		localStorage.setItem(KEY, JSON.stringify(all));
 	} catch {
-		/* not kept */
 	}
 }
 
-/**
- * Annualised return from the first point in the window to each later one,
- * once at least a day has passed (shorter spans annualise into noise).
- */
 export function annualised(points: Point[], from: number): [number, number][] {
 	const pts = points.filter((p) => p[0] >= from);
 	const first = pts[0];

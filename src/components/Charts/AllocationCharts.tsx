@@ -9,7 +9,6 @@ export type Holding = { id: string; label: string; usd: number[] };
 const money = (v: number) =>
 	`$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-/** "All" view: everything staked in the protocol, by pool and by tier, in USD. */
 export function AllocationCharts({ holdings, loading }: { holdings: Holding[]; loading?: boolean }) {
 	const byTier = ORDER.map((id) => holdings.reduce((s, h) => s + (h.usd[id] ?? 0), 0));
 	const rows = holdings

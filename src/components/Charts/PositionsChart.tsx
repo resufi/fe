@@ -13,10 +13,6 @@ const ORDER = [2, 1, 0];
 const compact = (v: number) =>
 	v.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
-/**
- * Every pool summed in USD: at each snapshot, the latest known USD split of
- * every pool, carried forward until that pool records again.
- */
 function combined(snaps: PositionSnapshot[]): PositionSnapshot[] {
 	const latest = new Map<string, number[]>();
 	const out: PositionSnapshot[] = [];
@@ -44,16 +40,10 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	const snaps = useMemo(() => readPositions(addresses), [key, version]);
 	const rows = pool === "all" ? combined(snaps) : snaps.filter((s) => s.pool === pool);
 	const unit = pool === "all" ? "USD" : (rows[0]?.unit ?? "");
-	// A position holds its value until the next read, so carry the last one to
-	// now: one snapshot already draws a band instead of three lone dots.
 	const now = Date.now();
 	const last = rows[rows.length - 1];
-	// Always end on "now", and keep at least ten minutes of width so a snapshot
-	// taken seconds ago still draws as a band rather than a single invisible point.
 	const end = last ? Math.max(now, last.t + 10 * 60_000) : now;
 	const points = last ? [...rows, { ...last, t: end }] : rows;
-	// Under a couple of days there is only one or two dates to show: label the
-	// ends instead of letting the axis repeat the same day on every tick.
 	const short = points.length ? end - points[0].t < 2 * 864e5 : false;
 
 	const money = (v: number) =>
@@ -108,7 +98,6 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 					fontFamily: p.mono,
 					fontSize: 11,
 					hideOverlap: true,
-					// Short history: one date at the start, not the same day on every tick.
 					formatter: short ? (v: number, i: number) => (i === 0 ? dateLabel(v) : "") : dateLabel,
 					showMinLabel: true,
 				},
@@ -141,7 +130,6 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	);
 
 	if (!rows.length) {
-		// Same box as the chart, so switching to a pool with no deposit does not jump.
 		return (
 			<>
 				<div className={`${css.emptyBox} ${css.positionsEmpty}`} style={{ height: POSITIONS_HEIGHT }}>

@@ -1,22 +1,13 @@
-/**
- * There is no indexer yet, so a wallet's position history is recorded in the
- * browser: each time the app reads the wallet's positions it stores one
- * snapshot per pool, at most once an hour. The chart grows from the first
- * visit onward.
- */
 
 export type PositionSnapshot = {
 	t: number;
 	pool: string;
 	unit: string;
-	/** Position value per tranche, indexed by tranche id, in display units. */
 	values: number[];
-	/** Same split in USD, when a price was known at record time. */
 	usd?: number[];
 };
 
 const KEY = "resu_position_history";
-/** Fired on window whenever a snapshot is stored, so charts can redraw. */
 export const CHANGED = "resu-positions";
 const GAP_MS = 60 * 60 * 1000;
 const LIMIT = 2000;
@@ -48,7 +39,6 @@ export function recordPositions(address: string, snap: PositionSnapshot): void {
 		localStorage.setItem(KEY, JSON.stringify(store));
 		window.dispatchEvent(new Event(CHANGED));
 	} catch {
-		/* storage full or blocked: history just doesn't grow */
 	}
 }
 

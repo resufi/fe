@@ -39,7 +39,6 @@ export function BasketsPanel({
 }: {
 	chain: ChainId;
 	wallet: EvmWallet;
-	/** The pool picked above; when it has baskets, the panel locks to it. */
 	asset?: string;
 }) {
 	const baskets = basketsOfChain(chain);

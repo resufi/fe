@@ -1,13 +1,7 @@
-/**
- * Last known USD figures, kept in this browser so the account page shows them
- * at once on reload while the fresh read runs in the background.
- */
 
 type Split = number[];
 type Store = {
-	/** Pool TVL per tranche, by pool id. */
 	tvl: Record<string, Split>;
-	/** A wallet's position per tranche, by `${owner}|${poolId}`. */
 	mine: Record<string, Split>;
 };
 
@@ -28,7 +22,6 @@ function save() {
 	try {
 		localStorage.setItem(KEY, JSON.stringify(store));
 	} catch {
-		/* not kept: the next reload just reads again */
 	}
 }
 

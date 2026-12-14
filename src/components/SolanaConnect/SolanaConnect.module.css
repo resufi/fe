@@ -211,7 +211,6 @@
 	color: var(--junior);
 }
 
-/* Wallet marks: 36px tiles, whatever the source (img, span or svg). */
 .icon,
 .item > svg {
 	width: 36px;

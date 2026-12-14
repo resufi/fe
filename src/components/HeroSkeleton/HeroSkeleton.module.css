@@ -62,7 +62,6 @@
 	}
 }
 
-/* Ghost shapes tinted from the text colour: visible on the card surface in both themes. */
 :root {
 	--ghost: color-mix(in srgb, var(--fg) 9%, transparent);
 }

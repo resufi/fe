@@ -24,10 +24,6 @@ async function readDeposited(_address: string): Promise<number> {
 	return 0;
 }
 
-/**
- * `known`: a deposited total read elsewhere (the account page sums every
- * pool). `undefined` falls back to the stub read; `null` means still loading.
- */
 export function useTier(address: string | null, known?: number | null): TierState {
 	const [deposited, setDeposited] = useState<number | null>(null);
 	const [loading, setLoading] = useState(false);

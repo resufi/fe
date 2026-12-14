@@ -61,7 +61,6 @@ type Props = {
 	evm: EvmWallet;
 };
 
-/** Display order; chains without a live pool are skipped. */
 const ORDER: ChainId[] = ["solana", "base", "robinhood", "hyperevm", "arbitrum", "monad", "ton"];
 const LIVE = new Set(POOLS.filter((p) => p.deployed).map((p) => p.chain));
 
@@ -135,7 +134,6 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 			setCopied(id);
 			setTimeout(() => setCopied((c) => (c === id ? null : c)), 1400);
 		} catch {
-			/* clipboard blocked: nothing to do */
 		}
 	}
 

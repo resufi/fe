@@ -37,7 +37,6 @@ function apply(id: ChartPaletteId) {
 	else delete document.documentElement.dataset.chart;
 }
 
-/** Applies the remembered palette; call once before the first render. */
 export function initChartPalette() {
 	apply(readChartPalette());
 }
@@ -47,7 +46,6 @@ export function setChartPalette(id: ChartPaletteId) {
 	try {
 		localStorage.setItem(KEY, id);
 	} catch {
-		/* not remembered, still applied */
 	}
 	window.dispatchEvent(new Event("resu-chart-palette"));
 	trackMetrics({ eventMessage: "Chart palette switched", eventProperties: { palette: id } });

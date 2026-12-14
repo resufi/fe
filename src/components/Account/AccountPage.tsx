@@ -63,7 +63,6 @@ export function AccountPage() {
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
 
-	// Total balance: every live pool on a network with a connected wallet.
 	const [prices, setPrices] = useState<Prices>(lastPrices);
 	useEffect(() => {
 		void fetchPrices().then(setPrices);
@@ -81,7 +80,6 @@ export function AccountPage() {
 			setValues((v) => (v[id]?.join() === usd?.join() ? v : { ...v, [id]: usd })),
 		[],
 	);
-	// Fresh reads win; until one lands, show what this browser saw last time.
 	const values: Record<string, number[] | null> = {};
 	for (const p of held) {
 		const owner = ownerOf(p);
@@ -92,7 +90,6 @@ export function AccountPage() {
 	const sum = (u: number[] | null | undefined) => (u ? u.reduce((a, b) => a + b, 0) : 0);
 	const read = held.flatMap((p) => (values[p.id] ? [values[p.id]!] : []));
 	const deposited = read.length ? read.reduce((a, u) => a + sum(u), 0) : null;
-	// The "All" charts show the whole protocol, not just this wallet.
 	const [freshTvl, setTvl] = useState<Record<string, number[] | null>>({});
 	const tvl: Record<string, number[] | null> = {};
 	for (const p of live) {
@@ -165,7 +162,6 @@ export function AccountPage() {
 
 			<div className={css.grid}>
 				<TierCard state={tier} address={primary} />
-
 
 				<section className={`${css.wide} ${css.poolBar}`} aria-label="Pools">
 					<div className={css.poolBarHead}>

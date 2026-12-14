@@ -9,14 +9,9 @@ type Props = {
 	ton: string | null;
 	solana: string | null;
 	evm: string | null;
-	/** Sum of every connected wallet's positions in USD; null until anything is known. */
 	onTotal: (usd: number | null) => void;
 };
 
-/**
- * Reads the user's deposits in every live pool (same probes as the account
- * page) and reports the USD total, so the tier bar on the main page is real.
- */
 export function DepositedTotal({ ton, solana, evm, onTotal }: Props) {
 	const [prices, setPrices] = useState<Prices>(lastPrices);
 	useEffect(() => {

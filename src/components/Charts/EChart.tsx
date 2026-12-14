@@ -38,7 +38,6 @@ export type Palette = {
 	sans: string;
 };
 
-/** Chart colours come from the same tokens as the rest of the page. */
 export function readPalette(): Palette {
 	const s = getComputedStyle(document.documentElement);
 	const v = (name: string) => s.getPropertyValue(name).trim();

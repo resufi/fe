@@ -29,7 +29,6 @@ export const setAnalyticsReady = (ready: boolean) => {
 	if (ready) flushQueue();
 };
 
-/** Wallet address events are attributed to; null on disconnect. */
 export const setMetricsUser = (userId: string | null) => {
 	currentUserId = userId ?? undefined;
 };

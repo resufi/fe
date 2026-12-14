@@ -1,7 +1,3 @@
-/**
- * USD prices for the assets whose pools report value in the asset itself
- * (TON and Solana pools). EVM coupon pools already report in USD.
- */
 
 const IDS = {
 	TON: "the-open-network",
@@ -21,7 +17,6 @@ let cache: { at: number; value: Prices } | null = (() => {
 	}
 })();
 
-/** Last prices seen in this browser, for a first paint before the fetch. */
 export const lastPrices = (): Prices => cache?.value ?? {};
 let inflight: Promise<Prices> | null = null;
 
@@ -42,7 +37,6 @@ export function fetchPrices(): Promise<Prices> {
 			try {
 				localStorage.setItem(KEY, JSON.stringify(cache));
 			} catch {
-				/* not kept */
 			}
 			return value;
 		})
