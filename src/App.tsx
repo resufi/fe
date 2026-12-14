@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTonAddress } from "@tonconnect/ui-react";
+import { DepositedTotal } from "./components/Account/DepositedTotal.tsx";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
 import { fmtAmount, fmtBps, fmtDuration, shortAddress } from "./lib/format.ts";
@@ -151,7 +152,9 @@ export default function App() {
 			live.tranches.every((t) => t.totalAssets === 0n),
 		);
 	}
-	const tier = useTier(activeAddress);
+	// Real deposited total across every pool, read by <DepositedTotal> below.
+	const [deposited, setDeposited] = useState<number | null>(null);
+	const tier = useTier(activeAddress, activeAddress ? deposited : undefined);
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(APP_OPENED);
 	useTrackPageTime("App page");
@@ -195,6 +198,12 @@ export default function App() {
 			</p>
 
 			<div className={css.tier}>
+				<DepositedTotal
+					ton={wallet || null}
+					solana={solana.address ?? null}
+					evm={evm.address ?? null}
+					onTotal={setDeposited}
+				/>
 				<TierBar state={tier} />
 			</div>
 
