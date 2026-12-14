@@ -1,6 +1,6 @@
 import type { TierState } from "../../hooks/useTier.ts";
 import { useId } from "react";
-import { TIERS } from "../../lib/tiers.ts";
+import { STARTER, TIERS } from "../../lib/tiers.ts";
 import css from "./TierBar.module.css";
 
 /** Info button with a popover listing every tier, its threshold and points boost. */
@@ -95,7 +95,7 @@ export const TierBar = ({ state }: { state: TierState }) => {
         <header className={css.head}>
           <span className={css.name}>
             <span className={css.caption}>Tier</span>
-            {tier?.name ?? "None"}
+            {tier?.name ?? STARTER}
             <TierInfo current={tier?.id ?? null} />
           </span>
           <span className={css.note}>{note(state)}</span>
@@ -107,7 +107,7 @@ export const TierBar = ({ state }: { state: TierState }) => {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={known ? Math.round(ratio * 100) : 0}
-          aria-valuetext={`${tier?.name ?? "No tier"}, ${Math.round(ratio * 100)} percent to the next tier`}
+          aria-valuetext={`${tier?.name ?? STARTER}, ${Math.round(ratio * 100)} percent to the next tier`}
         >
           <div
             className={css.fill}

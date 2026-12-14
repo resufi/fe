@@ -7,6 +7,9 @@ export type Tier = {
 	boost: number;
 };
 
+/** Shown below the first threshold. */
+export const STARTER = "Newcomer";
+
 export const TIERS: Tier[] = [
 	{ id: "novice", boost: 1, name: "Novice", at: 100 },
 	{ id: "adept", boost: 1.25, name: "Adept", at: 1_000 },
