@@ -3,14 +3,16 @@ export type Tier = {
 	name: string;
 	/** Deposited value, in USD, at which this tier starts. */
 	at: number;
+	/** Points multiplier earned on deposits while in this tier. */
+	boost: number;
 };
 
 export const TIERS: Tier[] = [
-	{ id: "novice", name: "Novice", at: 100 },
-	{ id: "adept", name: "Adept", at: 1_000 },
-	{ id: "expert", name: "Expert", at: 5_000 },
-	{ id: "master", name: "Master", at: 20_000 },
-	{ id: "legend", name: "Legend", at: 50_000 },
+	{ id: "novice", boost: 1, name: "Novice", at: 100 },
+	{ id: "adept", boost: 1.25, name: "Adept", at: 1_000 },
+	{ id: "expert", boost: 1.5, name: "Expert", at: 5_000 },
+	{ id: "master", boost: 2, name: "Master", at: 20_000 },
+	{ id: "legend", boost: 3, name: "Legend", at: 50_000 },
 ];
 
 export type TierProgress = {

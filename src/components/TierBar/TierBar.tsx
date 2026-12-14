@@ -1,5 +1,50 @@
 import type { TierState } from "../../hooks/useTier.ts";
+import { useId } from "react";
+import { TIERS } from "../../lib/tiers.ts";
 import css from "./TierBar.module.css";
+
+/** Info button with a popover listing every tier, its threshold and points boost. */
+function TierInfo({ current }: { current: string | null }) {
+	const id = useId();
+	return (
+		<>
+			<button
+				type="button"
+				className={css.info}
+				{...({ popovertarget: id } as object)}
+				aria-label="All tiers"
+				title="All tiers"
+			>
+				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+					<circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+					<path d="M8 7.2v4M8 4.6v.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+				</svg>
+			</button>
+			<div id={id} {...({ popover: "auto" } as object)} className={css.pop}>
+				<p className={css.popTitle}>Tiers</p>
+				<table className={css.popTable}>
+					<thead>
+						<tr>
+							<th>Tier</th>
+							<th>Deposit from</th>
+							<th>Points</th>
+						</tr>
+					</thead>
+					<tbody>
+						{TIERS.map((t) => (
+							<tr key={t.id} className={t.id === current ? css.popOn : undefined}>
+								<td>{t.name}</td>
+								<td className="num">${t.at.toLocaleString("en-US")}</td>
+								<td className="num">×{t.boost}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+				<p className={css.popNote}>Points accrue on your deposit, multiplied by your tier.</p>
+			</div>
+		</>
+	);
+}
 
 function note(state: TierState): string {
   if (!state.connected) return "0/100 to Novice";
@@ -39,6 +84,7 @@ export const TierBar = ({ state }: { state: TierState }) => {
           <span className={css.name}>
             <span className={css.caption}>Tier</span>
             {tier?.name ?? "None"}
+            <TierInfo current={tier?.id ?? null} />
           </span>
           <span className={css.note}>{note(state)}</span>
         </header>
