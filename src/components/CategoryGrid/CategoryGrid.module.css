@@ -84,3 +84,13 @@
 		font-size: 13px;
 	}
 }
+
+@media (prefers-color-scheme: dark) {
+	:global(:root:not([data-theme="light"])) .track {
+		background: color-mix(in srgb, var(--bg) 50%, var(--switch-bg));
+	}
+}
+
+:global(:root[data-theme="dark"]) .track {
+	background: color-mix(in srgb, var(--bg) 50%, var(--switch-bg));
+}
