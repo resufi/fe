@@ -44,6 +44,17 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	const snaps = useMemo(() => readPositions(addresses), [key, version]);
 	const rows = pool === "all" ? combined(snaps) : snaps.filter((s) => s.pool === pool);
 	const unit = pool === "all" ? "USD" : (rows[0]?.unit ?? "");
+	// A position holds its value until the next read, so carry the last one to
+	// now: one snapshot already draws a band instead of three lone dots.
+	const now = Date.now();
+	const last = rows[rows.length - 1];
+	const points = last && now - last.t > 60_000 ? [...rows, { ...last, t: now }] : rows;
+	const span = points.length ? now - points[0].t : 0;
+	const short = span < 2 * 864e5;
+	const tick = (t: number) =>
+		short
+			? new Date(t).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })
+			: dateLabel(t);
 
 	const money = (v: number) =>
 		unit === "USD"
@@ -87,6 +98,8 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 			},
 			xAxis: {
 				type: "time",
+				min: points[0]?.t,
+				max: now,
 				axisLine: { lineStyle: { color: p.line } },
 				axisTick: { show: false },
 				splitNumber: window.innerWidth < 560 ? 3 : 5,
@@ -95,7 +108,7 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 					fontFamily: p.mono,
 					fontSize: 11,
 					hideOverlap: true,
-					formatter: dateLabel,
+					formatter: tick,
 				},
 			},
 			yAxis: {
@@ -114,8 +127,8 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 				type: "line",
 				stack: "total",
 				step: "end",
-				showSymbol: rows.length < 3,
-				data: rows.map((r) => [r.t, r.values[id] ?? 0]),
+				showSymbol: false,
+				data: points.map((r) => [r.t, r.values[id] ?? 0]),
 				lineStyle: { width: 1.5, color: p.tranche[id] },
 				itemStyle: { color: p.tranche[id] },
 				areaStyle: { color: p.tranche[id], opacity: 0.22 },
