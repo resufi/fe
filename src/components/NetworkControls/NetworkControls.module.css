@@ -53,13 +53,6 @@
 	fill: #ffffff !important;
 }
 
-:global([data-tc-wallets-modal-container]),
-:global([data-tc-modal]) {
-	background: var(--bg) !important;
-	color: var(--fg) !important;
-	border: 1px solid var(--fg) !important;
-}
-
 @media (max-width: 560px) {
 	.controls {
 		gap: var(--s2);
