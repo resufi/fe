@@ -168,8 +168,10 @@ export function AccountPage() {
 
 
 				<section className={`${css.wide} ${css.poolBar}`} aria-label="Pools">
-					<h2 className={css.cardTitle}>Pools</h2>
 					<div className={css.poolBarHead}>
+						<h2 className={css.cardTitle}>Pools</h2>
+						<PalettePicker />
+					</div>
 						<div className={css.pools} role="radiogroup" aria-label="Pool">
 							<button
 								type="button"
@@ -205,8 +207,6 @@ export function AccountPage() {
 								</button>
 							))}
 						</div>
-						<PalettePicker />
-					</div>
 				</section>
 
 				<section className={`${css.card} ${css.wide}`}>

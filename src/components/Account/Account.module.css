@@ -181,10 +181,20 @@
 	gap: var(--s3);
 }
 
+/* Chips stretch to fill the row, so its right edge lines up with the palette. */
 .pools {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
 	gap: var(--s2);
+}
+
+.pools > button {
+	min-width: 0;
+}
+
+/* The palette picker reuses the chip row but keeps its natural width. */
+.poolBarHead .pools {
+	display: flex;
 }
 
 .poolBar {
@@ -193,17 +203,12 @@
 	margin-top: var(--s2);
 }
 
-/* Pools on the left, palette on the right, top-aligned on the first row. */
 .poolBarHead {
 	display: flex;
-	align-items: flex-start;
+	flex-wrap: wrap;
+	align-items: center;
 	justify-content: space-between;
 	gap: var(--s3);
-}
-
-.poolBarHead > .pools {
-	flex: 1;
-	min-width: 0;
 }
 
 .poolSection {
@@ -486,14 +491,9 @@
 		gap: var(--s2);
 	}
 
-	/* Palette above the sideways-scrolling pool row on phones. */
-	.poolBarHead {
-		flex-direction: column-reverse;
-		align-items: stretch;
-	}
-
 	/* Pools scroll sideways in one row instead of stacking four rows high. */
-	.poolBarHead > .pools {
+	.poolBar > .pools {
+		display: flex;
 		flex-wrap: nowrap;
 		overflow-x: auto;
 		margin: 0 calc(-1 * var(--s4));
@@ -504,11 +504,11 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
-	.poolBarHead > .pools::-webkit-scrollbar {
+	.poolBar > .pools::-webkit-scrollbar {
 		display: none;
 	}
 
-	.poolBarHead > .pools > button {
+	.poolBar > .pools > button {
 		min-width: 0;
 		scroll-snap-align: start;
 	}
