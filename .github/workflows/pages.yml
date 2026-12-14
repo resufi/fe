@@ -73,6 +73,10 @@ jobs:
           # Without it WalletConnect won't work at all.
           # Public by design: it ends up in the bundle and is visible to all.
           VITE_WALLETCONNECT_PROJECT_ID: ${{ secrets.VITE_WALLETCONNECT_PROJECT_ID }}
+
+          # --- Points ---
+          # Public points ledger API (DigitalOcean VPS behind Caddy).
+          VITE_POINTS_API: https://points.resu.finance
         run: npm run build
 
       - uses: actions/configure-pages@v5

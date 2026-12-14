@@ -9,7 +9,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--s4);
-	margin-bottom: var(--s8);
+	margin-bottom: var(--s6);
 }
 
 .brand {
@@ -224,5 +224,27 @@
 	.addrLink:hover code {
 		text-decoration: underline;
 		text-underline-offset: 3px;
+	}
+}
+
+.openCard {
+	display: grid;
+	gap: var(--s4);
+	padding: var(--s5);
+	background: var(--switch-bg);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	box-shadow: 0 8px 32px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+.openTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+@media (max-width: 560px) {
+	.openCard {
+		padding: var(--s4);
 	}
 }

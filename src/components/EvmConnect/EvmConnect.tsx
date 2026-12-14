@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { ConnectHead } from "../SolanaConnect/ConnectHead.tsx";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
@@ -137,7 +139,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 				Connect Wallet
 			</button>
 
-			{open && (
+			{open && createPortal(
 				<div
 					className={css.backdrop}
 					onClick={(e) => e.target === e.currentTarget && setOpen(false)}
@@ -148,17 +150,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 						aria-modal="true"
 						aria-label="Connect wallet"
 					>
-						<header className={css.head}>
-							<h2 className={css.title}>Connect a wallet</h2>
-							<button
-								type="button"
-								className={css.close}
-								onClick={() => setOpen(false)}
-								aria-label="Close"
-							>
-								✕
-							</button>
-						</header>
+						<ConnectHead onClose={() => setOpen(false)} />
 
 						<div className={css.list}>
 							{wallet.entries.map((w) => {
@@ -204,7 +196,8 @@ export function EvmConnect({ wallet, chain }: Props) {
 
 						{wallet.error && <p className={css.error}>{wallet.error}</p>}
 					</div>
-				</div>
+				</div>,
+				document.body,
 			)}
 		</>
 	);

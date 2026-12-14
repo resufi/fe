@@ -68,6 +68,10 @@ export type WalletData = {
     jettonWallet?: Address;
 
     allowance?: bigint;
+
+    /** EVM wrap pools: balance of the underlying WETH and its allowance to the wrapper. */
+    underlyingBalance?: bigint;
+    underlyingAllowance?: bigint;
 };
 
 export type ProtocolData = {
@@ -170,6 +174,7 @@ export function useProtocol(
                     vault: pool.vault!,
                     asset: pool.jettonMaster!,
                     trancheTokens: pool.trancheMasters,
+                    ...(pool.wrap ? { wrap: { underlying: pool.wrap.underlying } } : {}),
                 };
 
                 let v: EvmVaultState;
@@ -216,6 +221,8 @@ export function useProtocol(
                     wallet: {
                         balance: w.balance,
                         allowance: w.allowance,
+                        underlyingBalance: w.underlyingBalance,
+                        underlyingAllowance: w.underlyingAllowance,
                         positions: [0, 1, 2]
                             .filter((i) => w.shares[i] > 0n || w.tickets[i].shares > 0n)
                             .map((i) => ({
@@ -300,15 +307,27 @@ export function useProtocol(
         let stopped = false;
         let timer: ReturnType<typeof setTimeout>;
 
+        let waiting = false;
         const loop = async () => {
+            if (document.hidden) {
+                waiting = true;
+                return;
+            }
             await refresh();
             if (!stopped) timer = setTimeout(() => void loop(), refreshGapMs(pool.chain));
         };
+        const onVisible = () => {
+            if (document.hidden || !waiting || stopped) return;
+            waiting = false;
+            void loop();
+        };
+        document.addEventListener("visibilitychange", onVisible);
         void loop();
 
         return () => {
             stopped = true;
             clearTimeout(timer);
+            document.removeEventListener("visibilitychange", onVisible);
         };
     }, [refresh]);
 

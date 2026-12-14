@@ -1,4 +1,5 @@
 import css from "./Footer.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 const AUDIT_PDF = `${import.meta.env.BASE_URL}resu-pre-audit.pdf`;
 
@@ -8,18 +9,27 @@ const LINKS = [
 	{ href: "#/privacy", label: "Privacy Policy" },
 ] as const;
 
+const trackLink = (link: string) =>
+	trackMetrics({ eventMessage: "Footer link clicked", eventProperties: { link } });
+
 export function Footer() {
 	return (
 		<footer className={css.footer}>
 			<nav className={css.links} aria-label="Legal">
 				{LINKS.map((link) => (
-					<a key={link.href} className={css.link} href={link.href}>
+					<a
+						key={link.href}
+						className={css.link}
+						href={link.href}
+						onClick={() => trackLink(link.label)}
+					>
 						{link.label}
 					</a>
 				))}
 				<a
 					className={css.link}
 					href={AUDIT_PDF}
+					onClick={() => trackLink("Audit")}
 					target="_blank"
 					rel="noreferrer"
 				>

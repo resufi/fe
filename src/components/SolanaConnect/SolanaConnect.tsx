@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { ConnectHead } from "./ConnectHead.tsx";
 import { useEffect, useState } from "react";
 import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { isMobile } from "../../lib/wallets.ts";
@@ -43,23 +45,13 @@ export function SolanaConnect({ wallet }: Props) {
 				Connect Wallet
 			</button>
 
-			{open && (
+			{open && createPortal(
 				<div
 					className={css.backdrop}
 					onClick={(e) => e.target === e.currentTarget && setOpen(false)}
 				>
 					<div className={css.modal} role="dialog" aria-modal="true" aria-label="Connect wallet">
-						<header className={css.head}>
-							<h2 className={css.title}>Connect a Solana wallet</h2>
-							<button
-								type="button"
-								className={css.close}
-								onClick={() => setOpen(false)}
-								aria-label="Close"
-							>
-								✕
-							</button>
-						</header>
+						<ConnectHead onClose={() => setOpen(false)} />
 
 						<div className={css.list}>
 							{wallet.entries.map((w) => {
@@ -78,7 +70,10 @@ export function SolanaConnect({ wallet }: Props) {
 										type="button"
 										className={css.item}
 										disabled={wallet.connecting !== null}
-										onClick={() => void wallet.connect(w.id)}
+										onClick={() => {
+											if (w.id === "walletconnect" || !w.installed) setOpen(false);
+											void wallet.connect(w.id);
+										}}
 									>
 										<WalletMark id={w.id} />
 										<span className={css.name}>{w.name}</span>
@@ -95,7 +90,8 @@ export function SolanaConnect({ wallet }: Props) {
 
 						{wallet.error && <p className={css.error}>{wallet.error}</p>}
 					</div>
-				</div>
+				</div>,
+				document.body,
 			)}
 		</>
 	);

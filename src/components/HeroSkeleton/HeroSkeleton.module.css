@@ -8,7 +8,7 @@
 
 .ghost {
 	color: transparent;
-	background: var(--raise);
+	background: var(--ghost);
 	border-radius: 4px;
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
@@ -19,7 +19,7 @@
 }
 
 .block.block {
-	background: var(--raise);
+	background: var(--ghost);
 	cursor: default;
 }
 
@@ -30,19 +30,19 @@
 
 .line {
 	height: 20px;
-	background: linear-gradient(var(--raise), var(--raise)) center / 100% 13px
+	background: linear-gradient(var(--ghost), var(--ghost)) center / 100% 13px
 		no-repeat;
 }
 
 .input {
 	height: 55px;
-	background: linear-gradient(var(--raise), var(--raise)) center / 100% 38px
+	background: linear-gradient(var(--ghost), var(--ghost)) center / 100% 38px
 		no-repeat;
 }
 
 .button {
 	height: 47px;
-	background: var(--raise);
+	background: var(--ghost);
 	border-radius: var(--radius);
 }
 
@@ -60,4 +60,8 @@
 	50% {
 		opacity: 0.55;
 	}
+}
+
+:root {
+	--ghost: color-mix(in srgb, var(--fg) 9%, transparent);
 }

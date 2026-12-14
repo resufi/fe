@@ -199,7 +199,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				}
 				localStorage?.setItem(REMEMBER_KEY, id);
 			} catch (e) {
-				setError(e instanceof Error ? e.message : "Connection rejected");
+				if (!(e instanceof Error && e.message === "Connection cancelled")) setError(e instanceof Error ? e.message : "Connection rejected");
 			} finally {
 				setConnecting(null);
 			}

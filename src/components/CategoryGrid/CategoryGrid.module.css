@@ -5,7 +5,7 @@
 	gap: 4px;
 	padding: 4px;
 	margin: 0 0 calc(var(--s5) - 11px);
-	background: var(--switch-bg);
+	background: var(--bg);
 	border: 1px solid var(--line);
 	border-radius: 14px;
 }
@@ -83,4 +83,14 @@
 		padding: 0 var(--s2);
 		font-size: 13px;
 	}
+}
+
+@media (prefers-color-scheme: dark) {
+	:global(:root:not([data-theme="light"])) .track {
+		background: color-mix(in srgb, var(--bg) 50%, var(--switch-bg));
+	}
+}
+
+:global(:root[data-theme="dark"]) .track {
+	background: color-mix(in srgb, var(--bg) 50%, var(--switch-bg));
 }

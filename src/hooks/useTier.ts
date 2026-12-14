@@ -14,7 +14,7 @@ export type TierState = {
  * Demo mode: pretend a wallet is connected and has this much deposited.
  * Set to null to go back to the real wallet.
  */
-const MOCK_DEPOSITED: number | null = 90;
+const MOCK_DEPOSITED: number | null = null;
 
 /**
  * Stand-in for the deposited total the protocol will report: swap this one
@@ -24,7 +24,7 @@ async function readDeposited(_address: string): Promise<number> {
 	return 0;
 }
 
-export function useTier(address: string | null): TierState {
+export function useTier(address: string | null, known?: number | null): TierState {
 	const [deposited, setDeposited] = useState<number | null>(null);
 	const [loading, setLoading] = useState(false);
 
@@ -47,6 +47,15 @@ export function useTier(address: string | null): TierState {
 			alive = false;
 		};
 	}, [address]);
+
+	if (known !== undefined && MOCK_DEPOSITED === null) {
+		return {
+			connected: address !== null,
+			deposited: address ? known : null,
+			progress: tierAt(known ?? 0),
+			loading: address !== null && known === null,
+		};
+	}
 
 	if (MOCK_DEPOSITED !== null) {
 		return {

@@ -7,6 +7,7 @@ import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import type { Pool } from "../../lib/pools.ts";
 import { isStockAsset, usMarketClosed } from "../../lib/market.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -25,6 +26,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 
 	const assetAddr = pool.jettonMaster!;
 	const vaultAddr = pool.vault!;
+	const wrap = pool.wrap;
 	const gasSymbol = evmChain(pool.chain).nativeCurrency.symbol;
 	const amount = parseAmount(raw, decimals);
 	const meta = TRANCHES[trancheId];
@@ -54,6 +56,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 			const hash = await wallet.send(to, data_);
 			setNote(`${done} ${hash.slice(0, 10)}…`);
 			setTimeout(onDone, 4000);
+			return true;
 		} catch (e) {
 			setNote(e instanceof Error ? e.message : "Transaction rejected");
 		} finally {
@@ -70,13 +73,58 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 		);
 	}
 
+	const canWrap =
+		!!wallet.address &&
+		!wallet.wrongChain &&
+		!!w &&
+		!!wrap &&
+		w.underlyingBalance !== undefined &&
+		w.underlyingAllowance !== undefined &&
+		w.underlyingBalance > 0n;
+	const wrapNeedsApproval = canWrap && w!.underlyingAllowance! < w!.underlyingBalance!;
+
+	async function approveUnderlying() {
+		if (!wrap) return;
+		await run(
+			wrap.underlying,
+			encode(SIG.approve, assetAddr, MAX_UINT),
+			"Approved.",
+		);
+	}
+
+	async function wrapAll() {
+		if (!wrap || !w?.underlyingBalance || !wallet.address) return;
+		await run(
+			assetAddr,
+			encode(SIG.deposit4626, w.underlyingBalance, wallet.address),
+			"Wrapped.",
+		);
+	}
+
+	async function unwrapAll() {
+		if (!wrap || !w || w.balance === 0n || !wallet.address) return;
+		await run(
+			assetAddr,
+			encode(SIG.redeem4626, w.balance, wallet.address, wallet.address),
+			"Unwrapped.",
+		);
+	}
+
 	async function deposit() {
 		if (amount === null) return;
-		await run(
+		const ok = await run(
 			vaultAddr,
 			encode(SIG.deposit, trancheId, amount),
 			"Sent.",
 		);
+		if (ok)
+			trackMetrics({
+				eventMessage: "Deposit sent",
+				chain: pool.chain,
+				pool_id: pool.id,
+				pool_name: pool.label,
+				eventProperties: { tranche: trancheId, amount: amount.toString() },
+			});
 	}
 
 	return (
@@ -104,6 +152,41 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 				aria-label="Deposit amount"
 			/>
 
+			{wrap && w && (
+				<div className={css.wrapRow}>
+					<span className="small num">
+						{wrap.underlyingSymbol}{" "}
+						{w.underlyingBalance !== undefined
+							? fmtAmount(w.underlyingBalance, 4, decimals)
+							: "…"}
+					</span>
+					<span className={css.wrapActions}>
+						{canWrap && (
+							<button
+								type="button"
+								className={css.balance}
+								disabled={busy}
+								onClick={() => void (wrapNeedsApproval ? approveUnderlying() : wrapAll())}
+							>
+								{wrapNeedsApproval
+									? `Approve ${wrap.underlyingSymbol}`
+									: `Wrap to ${pool.asset}`}
+							</button>
+						)}
+						{w.balance > 0n && (
+							<button
+								type="button"
+								className={css.balance}
+								disabled={busy || wallet.wrongChain}
+								onClick={() => void unwrapAll()}
+							>
+								Unwrap to {wrap.underlyingSymbol}
+							</button>
+						)}
+					</span>
+				</div>
+			)}
+
 			<button
 				className={css.submit}
 				onClick={() => void (needsApproval ? approve() : deposit())}
@@ -123,6 +206,14 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 				<p className={css.note}>
 					US stocks trade on weekdays only — the market is closed right now. You can still deposit;
 					prices and values resume when it reopens.
+				</p>
+			)}
+
+			{wrap && (
+				<p className={css.note}>
+					Deposits are made in {pool.asset}, Aave&apos;s wrapped {wrap.underlyingSymbol}. Wrap{" "}
+					{wrap.underlyingSymbol} here first; claimed withdrawals arrive as {pool.asset} and can be
+					unwrapped back to {wrap.underlyingSymbol}.
 				</p>
 			)}
 

@@ -50,12 +50,21 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 	provider.on("display_uri", onUri);
 
 	let cancelled = false;
+	let wasOpen = false;
+	let onCancel: (e: Error) => void = () => {};
+	const closed = new Promise<never>((_, reject) => {
+		onCancel = reject;
+	});
 	const unsubscribe = modal.subscribeModal((s: { open: boolean }) => {
-		if (!s.open) cancelled = true;
+		if (s.open) wasOpen = true;
+		else if (wasOpen) {
+			cancelled = true;
+			onCancel(new Error("Connection cancelled"));
+		}
 	});
 
 	try {
-		await provider.connect({
+		await Promise.race([provider.connect({
 			optionalNamespaces: {
 				eip155: {
 					chains: [chain],
@@ -68,7 +77,7 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 					events: ["accountsChanged", "chainChanged"],
 				},
 			},
-		});
+		}), closed]);
 	} finally {
 		provider.removeListener("display_uri", onUri);
 		unsubscribe();

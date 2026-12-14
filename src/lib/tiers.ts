@@ -3,18 +3,23 @@ export type Tier = {
 	name: string;
 	/** Deposited value, in USD, at which this tier starts. */
 	at: number;
+	boost: number;
 };
 
+export const POINTS_PER_USD_DAY = 1;
+
+export const STARTER = "Newcomer";
+
 export const TIERS: Tier[] = [
-	{ id: "novice", name: "Novice", at: 0 },
-	{ id: "adept", name: "Adept", at: 1_000 },
-	{ id: "expert", name: "Expert", at: 10_000 },
-	{ id: "master", name: "Master", at: 50_000 },
-	{ id: "legend", name: "Legend", at: 250_000 },
+	{ id: "novice", boost: 1, name: "Novice", at: 100 },
+	{ id: "adept", boost: 1.25, name: "Adept", at: 1_000 },
+	{ id: "expert", boost: 1.5, name: "Expert", at: 5_000 },
+	{ id: "master", boost: 2, name: "Master", at: 20_000 },
+	{ id: "legend", boost: 3, name: "Legend", at: 50_000 },
 ];
 
 export type TierProgress = {
-	tier: Tier;
+	tier: Tier | null;
 	/** The tier above, or null at the top of the ladder. */
 	next: Tier | null;
 	/** Still needed to reach `next`, in USD. Zero at the top. */
@@ -26,7 +31,7 @@ export type TierProgress = {
 export function tierAt(deposited: number): TierProgress {
 	const value = Number.isFinite(deposited) && deposited > 0 ? deposited : 0;
 
-	let index = 0;
+	let index = -1;
 	for (let i = TIERS.length - 1; i >= 0; i--) {
 		if (value >= TIERS[i].at) {
 			index = i;
@@ -34,12 +39,13 @@ export function tierAt(deposited: number): TierProgress {
 		}
 	}
 
-	const tier = TIERS[index];
+	const tier = TIERS[index] ?? null;
 	const next = TIERS[index + 1] ?? null;
 	if (!next) return { tier, next: null, toNext: 0, ratio: 1 };
 
-	const span = next.at - tier.at;
-	const done = value - tier.at;
+	const from = tier?.at ?? 0;
+	const span = next.at - from;
+	const done = value - from;
 	return {
 		tier,
 		next,

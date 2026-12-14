@@ -7,6 +7,7 @@ import { fmtAmount, parseAmount } from "../../lib/format.ts";
 import { depositMessage, DEPOSIT_TOTAL_TON } from "../../lib/payloads.ts";
 import { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "./DepositPanel.module.css";
+import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -60,6 +61,13 @@ export function DepositPanel({ data, trancheId, pool, onDone }: Props) {
 						payload: body.toBoc().toString("base64"),
 					},
 				],
+			});
+			trackMetrics({
+				eventMessage: "Deposit sent",
+				chain: pool.chain,
+				pool_id: pool.id,
+				pool_name: pool.label,
+				eventProperties: { tranche: trancheId, amount: amount.toString() },
 			});
 			setRaw("");
 			setNote(
