@@ -48,13 +48,13 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 	// now: one snapshot already draws a band instead of three lone dots.
 	const now = Date.now();
 	const last = rows[rows.length - 1];
-	const points = last && now - last.t > 60_000 ? [...rows, { ...last, t: now }] : rows;
-	const span = points.length ? now - points[0].t : 0;
-	const short = span < 2 * 864e5;
-	const tick = (t: number) =>
-		short
-			? new Date(t).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })
-			: dateLabel(t);
+	// Always end on "now", and keep at least ten minutes of width so a snapshot
+	// taken seconds ago still draws as a band rather than a single invisible point.
+	const end = last ? Math.max(now, last.t + 10 * 60_000) : now;
+	const points = last ? [...rows, { ...last, t: end }] : rows;
+	// Under a couple of days there is only one or two dates to show: label the
+	// ends instead of letting the axis repeat the same day on every tick.
+	const short = points.length ? end - points[0].t < 2 * 864e5 : false;
 
 	const money = (v: number) =>
 		unit === "USD"
@@ -99,16 +99,18 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 			xAxis: {
 				type: "time",
 				min: points[0]?.t,
-				max: now,
+				max: end,
 				axisLine: { lineStyle: { color: p.line } },
 				axisTick: { show: false },
-				splitNumber: window.innerWidth < 560 ? 3 : 5,
+				splitNumber: short ? 1 : window.innerWidth < 560 ? 3 : 5,
 				axisLabel: {
 					color: p.muted,
 					fontFamily: p.mono,
 					fontSize: 11,
 					hideOverlap: true,
-					formatter: tick,
+					// Short history: one date at the start, not the same day on every tick.
+					formatter: short ? (v: number, i: number) => (i === 0 ? dateLabel(v) : "") : dateLabel,
+					showMinLabel: true,
 				},
 			},
 			yAxis: {
