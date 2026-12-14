@@ -241,8 +241,9 @@
 	color: var(--muted);
 }
 
-/* Connected: no outline; a soft brand tint keeps it from blending into the page. */
+/* Connected: same surface as the account page cards. */
 .wrap:not(.locked) {
 	box-shadow: none;
-	background: color-mix(in srgb, var(--brand) 10%, transparent);
+	background: var(--switch-bg);
+	border: 1px solid var(--line);
 }
