@@ -209,6 +209,8 @@ export default function App() {
 
 			<CategoryGrid active={category} onPick={pickCategory} />
 
+			<section className={css.openCard} aria-labelledby="open-position">
+			<h2 id="open-position" className={css.openTitle}>Open position</h2>
 			<div ref={held.outer} className={css.content}>
 				<div ref={held.inner}>
 					{!CHAINS[chain].deployed ? (
@@ -346,6 +348,7 @@ export default function App() {
 					)}
 				</div>
 			</div>
+			</section>
 
 			<Footer />
 		</div>

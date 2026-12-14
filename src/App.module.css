@@ -226,3 +226,25 @@
 		text-underline-offset: 3px;
 	}
 }
+
+/* The pool picker and deposit flow sit in one card, like the account page blocks. */
+.openCard {
+	display: grid;
+	gap: var(--s4);
+	padding: var(--s5);
+	background: var(--switch-bg);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+}
+
+.openTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+@media (max-width: 560px) {
+	.openCard {
+		padding: var(--s4);
+	}
+}
