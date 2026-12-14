@@ -326,11 +326,9 @@ export default function App() {
 							)}
 
 							<PointsPanel
-								addresses={
-									(chain === "solana" ? [solana.address] : [evm.address]).filter(
-										(a): a is string => !!a,
-									)
-								}
+								addresses={[evm.address, solana.address, wallet].filter(
+									(a): a is string => !!a,
+								)}
 							/>
 
 							{live ? (

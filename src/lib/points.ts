@@ -1,3 +1,4 @@
+import { Address } from "@ton/core";
 import { env } from "./env.ts";
 
 export type AddressPoints = {
@@ -17,6 +18,24 @@ export type PointsResult = {
 
 const MICRO = 1_000_000;
 const toPoints = (micro: string): number => Number(micro) / MICRO;
+
+const TON_RAW = /^-?\d+:[0-9a-f]{64}$/;
+const TON_FRIENDLY = /^[A-Za-z0-9_\-+/=]{48}$/;
+
+/** Canonical form for matching address points: TON → raw `wc:hex`, others lowercase. */
+export function canonPointAddress(a: string): string {
+	const t = a.trim();
+	if (TON_RAW.test(t)) return t.toLowerCase();
+	if (TON_FRIENDLY.test(t)) {
+		try {
+			const raw = Address.parse(t).toRawString().toLowerCase();
+			if (TON_RAW.test(raw)) return raw;
+		} catch {
+			// not a TON address
+		}
+	}
+	return t.toLowerCase();
+}
 
 function apiBase(): string | null {
 	const v = env("VITE_POINTS_API");
@@ -49,7 +68,7 @@ async function fetchApiPoints(base: string, addresses: string[]): Promise<Points
 		const lb = (await lbRes.json()) as ApiLeaderboard;
 		const leaderboard: AddressPoints[] = (lb.entries ?? []).map((e) => ({
 			rank: e.rank,
-			address: e.address,
+			address: canonPointAddress(e.address),
 			points: toPoints(e.pointsMicro),
 			byToken: {},
 		}));
@@ -58,15 +77,15 @@ async function fetchApiPoints(base: string, addresses: string[]): Promise<Points
 		for (const meRes of meResults) {
 			if (!meRes.ok) continue;
 			const me = (await meRes.json()) as ApiPoints;
-			const a = me.address.toLowerCase();
-			const idx = leaderboard.findIndex((e) => e.address.toLowerCase() === a);
+			const canon = canonPointAddress(me.address);
+			const idx = leaderboard.findIndex((e) => e.address === canon);
 			const byToken: Record<string, number> = {};
 			for (const p of me.pools ?? []) byToken[p.poolId] = toPoints(p.pointsMicro);
 			const pts = toPoints(me.pointsMicro);
 			if (idx >= 0) {
 				leaderboard[idx] = { ...leaderboard[idx], points: pts, byToken };
 			} else if (pts > 0) {
-				leaderboard.push({ rank: me.rank, address: me.address, points: pts, byToken });
+				leaderboard.push({ rank: me.rank, address: canon, points: pts, byToken });
 				if (leaderboard.length > total) total = leaderboard.length;
 			}
 			generatedAt = me.asOf ?? generatedAt;
@@ -97,9 +116,9 @@ async function fetchStaticPoints(): Promise<PointsResult | null> {
 export async function fetchPoints(
 	address?: string | string[] | null,
 ): Promise<PointsResult | null> {
-	const list = (Array.isArray(address) ? address : address ? [address] : []).filter(
-		(a, i, arr) => !!a && arr.indexOf(a) === i,
-	);
+	const list = (Array.isArray(address) ? address : address ? [address] : [])
+		.filter((a): a is string => !!a)
+		.filter((a, i, arr) => arr.findIndex((b) => canonPointAddress(b) === canonPointAddress(a)) === i);
 	const base = apiBase();
 	if (base) return fetchApiPoints(base, list);
 	return fetchStaticPoints();
@@ -107,8 +126,8 @@ export async function fetchPoints(
 
 export function entryOf(result: PointsResult, address: string | null): AddressPoints | null {
 	if (!address) return null;
-	const a = address.toLowerCase();
-	return result.leaderboard.find((e) => e.address.toLowerCase() === a) ?? null;
+	const a = canonPointAddress(address);
+	return result.leaderboard.find((e) => canonPointAddress(e.address) === a) ?? null;
 }
 
 /** Entries for every connected address, skipping addresses with no entry. */

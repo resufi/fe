@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { canonPointAddress } from "../../lib/points.ts";
 import { shortAddress } from "../../lib/format.ts";
 import { fetchPoints, entriesOf, fmtPoints, totalPointsOf, type PointsResult } from "../../lib/points.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
@@ -28,7 +29,7 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 
 	const mine = entriesOf(data, addresses);
 	const total = totalPointsOf(data, addresses) ?? 0;
-	const mineSet = new Set(mine.map((e) => e.address.toLowerCase()));
+	const mineSet = new Set(mine.map((e) => canonPointAddress(e.address)));
 	const top = data.leaderboard.slice(0, open ? 25 : 5);
 
 	return (
@@ -77,7 +78,7 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 
 			<ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
 				{top.map((e) => {
-					const isMine = mineSet.has(e.address.toLowerCase());
+					const isMine = mineSet.has(canonPointAddress(e.address));
 					return (
 						<li
 							key={e.address}

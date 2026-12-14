@@ -62,9 +62,8 @@ export function AccountPage() {
 		{ id: "evm", name: "EVM", address: evm.address },
 	];
 	const primary = wallets.find((w) => w.address)?.address ?? null;
-	// TON pools are not in the points ledger yet; count every wallet that can
-	// hold points-bearing positions.
-	const pointAddresses = [evm.address, solana.address].filter(
+	// Count every connected wallet that can hold points-bearing positions.
+	const pointAddresses = [evm.address, solana.address, ton].filter(
 		(a): a is string => !!a,
 	);
 
