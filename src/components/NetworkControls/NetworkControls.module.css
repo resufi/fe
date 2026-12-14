@@ -68,3 +68,10 @@
 		padding: 0 10px !important;
 	}
 }
+
+.wallet :global([data-tc-connect-button]),
+.wallet :global([data-tc-connect-button]):hover,
+.wallet :global([data-tc-dropdown-button]),
+.wallet :global([data-tc-dropdown-button]):hover {
+	transform: none !important;
+}
