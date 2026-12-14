@@ -390,7 +390,7 @@ function EvmActions({
 					{
 						id: "oneclick",
 						label: "One-click",
-						content: <BasketsPanel chain={chain} wallet={evm} />,
+						content: <BasketsPanel chain={chain} wallet={evm} asset={pool.asset} />,
 					},
 				]
 			: []),

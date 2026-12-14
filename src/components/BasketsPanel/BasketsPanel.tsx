@@ -35,9 +35,12 @@ const PROFILE_ORDER: Profile[] = ["conservative", "balanced", "aggressive"];
 export function BasketsPanel({
 	chain,
 	wallet,
+	asset,
 }: {
 	chain: ChainId;
 	wallet: EvmWallet;
+	/** The pool picked above; when it has baskets, the panel locks to it. */
+	asset?: string;
 }) {
 	const baskets = basketsOfChain(chain);
 	const canZap = zapSupported(chain);
@@ -59,7 +62,8 @@ export function BasketsPanel({
 	const [quoting, setQuoting] = useState(false);
 	const [usdcAllowance, setUsdcAllowance] = useState<bigint | null>(null);
 
-	const activeAsset = assets.includes(assetSel) ? assetSel : (assets[0] ?? "");
+	const locked = !!asset && assets.includes(asset);
+	const activeAsset = locked ? asset! : assets.includes(assetSel) ? assetSel : (assets[0] ?? "");
 	const forAsset = baskets.filter((x) => x.assetSymbol === activeAsset);
 	const orderedProfiles = PROFILE_ORDER.map((pr) =>
 		forAsset.find((x) => x.profile === pr),
@@ -280,7 +284,7 @@ export function BasketsPanel({
 				</button>
 			</header>
 
-			{assets.length > 1 && (
+			{!locked && assets.length > 1 && (
 				<div className={bs.group}>
 					<div className={bs.label}>Asset</div>
 					<div className={bs.assets} role="radiogroup" aria-label="Asset">
