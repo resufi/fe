@@ -56,16 +56,23 @@ type ApiPoints = {
 	pools?: { poolId: string; pointsMicro: string }[];
 };
 
+const POINTS_FETCH_TIMEOUT_MS = 12_000;
+
+const fetchJsonWithTimeout = (url: string): Promise<Response> =>
+	fetch(url, { cache: "no-store", signal: AbortSignal.timeout(POINTS_FETCH_TIMEOUT_MS) });
+
 async function fetchApiPoints(base: string, addresses: string[]): Promise<PointsResult | null> {
 	try {
-		const [lbRes, ...meResults] = await Promise.all([
-			fetch(`${base}/leaderboard?limit=100`, { cache: "no-store" }),
+		// Each request is independent: a slow or failed per-address /points call
+		// must not hide the leaderboard, and no call may hang the panel forever.
+		const [lbSettled, ...meSettled] = await Promise.allSettled([
+			fetchJsonWithTimeout(`${base}/leaderboard?limit=100`),
 			...addresses.map((address) =>
-				fetch(`${base}/points?address=${encodeURIComponent(address)}`, { cache: "no-store" }),
+				fetchJsonWithTimeout(`${base}/points?address=${encodeURIComponent(address)}`),
 			),
 		]);
-		if (!lbRes.ok) return null;
-		const lb = (await lbRes.json()) as ApiLeaderboard;
+		if (lbSettled.status !== "fulfilled" || !lbSettled.value.ok) return null;
+		const lb = (await lbSettled.value.json()) as ApiLeaderboard;
 		const leaderboard: AddressPoints[] = (lb.entries ?? []).map((e) => ({
 			rank: e.rank,
 			address: canonPointAddress(e.address),
@@ -74,9 +81,14 @@ async function fetchApiPoints(base: string, addresses: string[]): Promise<Points
 		}));
 		let generatedAt = lb.asOf ?? null;
 		let total = lb.total;
-		for (const meRes of meResults) {
-			if (!meRes.ok) continue;
-			const me = (await meRes.json()) as ApiPoints;
+		for (const settled of meSettled) {
+			if (settled.status !== "fulfilled" || !settled.value.ok) continue;
+			let me: ApiPoints;
+			try {
+				me = (await settled.value.json()) as ApiPoints;
+			} catch {
+				continue;
+			}
 			const canon = canonPointAddress(me.address);
 			const idx = leaderboard.findIndex((e) => e.address === canon);
 			const byToken: Record<string, number> = {};
