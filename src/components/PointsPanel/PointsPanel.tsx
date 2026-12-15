@@ -36,7 +36,7 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 		<section className={css.panel}>
 			<header className={css.head}>
 				<h2 className={css.title}>Activity points</h2>
-				<span className={`${css.balance} num`}>{data.holders} holders</span>
+				<span className="num muted" style={{ fontSize: 13, cursor: "default", userSelect: "none" }}>{data.holders} holders</span>
 			</header>
 
 			<p className="small muted" style={{ marginBottom: 10 }}>

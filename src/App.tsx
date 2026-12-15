@@ -25,7 +25,6 @@ import { EvmPanel } from "./components/EvmPanel/EvmPanel.tsx";
 import { EvmPositions } from "./components/EvmPositions/EvmPositions.tsx";
 import type { EvmWallet } from "./hooks/useEvmWallet.ts";
 import type { ProtocolData } from "./hooks/useProtocol.ts";
-import { PointsPanel } from "./components/PointsPanel/PointsPanel.tsx";
 import { CHAINS, saveChain, type ChainId } from "./lib/chains.ts";
 import { loadCategory, saveCategory, type CategoryId } from "./lib/categories.ts";
 import { poolsOfCategory } from "./lib/pools.ts";
@@ -324,12 +323,6 @@ export default function App() {
 									</button>
 								</p>
 							)}
-
-							<PointsPanel
-								addresses={[evm.address, solana.address, wallet].filter(
-									(a): a is string => !!a,
-								)}
-							/>
 
 							{live ? (
 								<Details vault={live.vault} pool={pool} loading={loading} />
