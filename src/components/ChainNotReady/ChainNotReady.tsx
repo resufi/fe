@@ -8,7 +8,7 @@ export function ChainNotReady({ chain }: { chain: ChainId }) {
 		<section className={css.box}>
 			<h2 className={css.title}>{t("{pool} is not live yet", { pool: c.name })}</h2>
 			<p className="muted">
-				{t("The contracts are written and the economics are covered by tests, but nothing is deployed on {chain} yet — so there is nothing to show.", { chain: c.name })}
+				{t("The contracts are written and the economics are covered by tests, but nothing is deployed on {chain} yet - so there is nothing to show.", { chain: c.name })}
 			</p>
 			<dl className={css.facts}>
 				<div>

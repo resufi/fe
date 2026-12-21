@@ -32,7 +32,7 @@ export const HeroSkeleton = ({
 			{controls}
 			<div className={wf.headline}>
 				<h2 className={wf.title}>
-					<Ghost>{t("Risk tiers")} {t("— protected on top, a loss hits the bottom first")}</Ghost>
+					<Ghost>{t("Risk tiers")} {t("- protected on top, a loss hits the bottom first")}</Ghost>
 				</h2>
 				{!empty && (
 					<span className="muted small">
@@ -73,7 +73,7 @@ export const HeroSkeleton = ({
 
 		{empty ? (
 			<p className="muted small">
-				<Ghost>{t("No deposits yet — be the first. Your deposit sets the starting mix.")}</Ghost>
+				<Ghost>{t("No deposits yet - be the first. Your deposit sets the starting mix.")}</Ghost>
 			</p>
 		) : kind === "coupon" ? (
 			<p className={wf.capNote}>

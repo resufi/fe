@@ -137,7 +137,7 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 					<p className={css.note}>
 						{pool === "all"
 							? t("No positions in any pool yet.")
-							: t("No positions in {pool} yet.", { pool: POOLS.find((p) => p.id === pool)?.label ?? "—" })}
+							: t("No positions in {pool} yet.", { pool: POOLS.find((p) => p.id === pool)?.label ?? "-" })}
 						<br />
 						<a href="#/">{t("Open the app")}</a> {t("to make a deposit. Its value is tracked here over time.")}
 					</p>

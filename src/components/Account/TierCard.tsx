@@ -116,7 +116,7 @@ export function TierCard({
 	const balance =
 		state.connected && state.deposited !== null
 			? `$${state.deposited.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-			: "—";
+			: "-";
 
 	return (
 		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label={t("Account")}>
@@ -147,7 +147,7 @@ export function TierCard({
 					<div className={css.balance}>
 						<span className={css.cardTitle}>{t("Points")}</span>
 						<span className={`${css.balanceValue} ${css.pointsValue} num`}>
-							{points === null ? "—" : fmtPoints(points)}
+							{points === null ? "-" : fmtPoints(points)}
 						</span>
 					</div>
 				</div>

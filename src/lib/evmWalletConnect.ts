@@ -5,7 +5,7 @@ export const projectId = () => env("VITE_WALLETCONNECT_PROJECT_ID");
 
 export type EvmWcSession = {
 	address: string;
-	/** The chain the wallet actually approved, taken from the session — not from
+	/** The chain the wallet actually approved, taken from the session - not from
 	 * an `eth_chainId` RPC, which on UniversalProvider returns an unset default. */
 	chainId: number;
 	provider: Eip1193;
@@ -37,8 +37,8 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 	const chain = `eip155:${chainId}`;
 
 	// UniversalProvider restores the last session from storage on init. A
-	// session approved on another chain cannot serve this one — every request
-	// fails with "request() chainId: eip155:<id>" — so drop it and let the
+	// session approved on another chain cannot serve this one - every request
+	// fails with "request() chainId: eip155:<id>" - so drop it and let the
 	// wallet approve a fresh one for the chain we actually need.
 	const stored = provider.session?.namespaces?.eip155?.accounts ?? [];
 	if (stored.length > 0 && !stored.some((a) => a.split(":")[1] === String(chainId))) {
@@ -98,7 +98,7 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 				params: [{ chainId: `0x${chainId.toString(16)}` }],
 			});
 		} catch {
-			/* fall through — the caller reports the wallet's actual chain */
+			/* fall through - the caller reports the wallet's actual chain */
 		}
 	}
 
@@ -120,7 +120,7 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 	try {
 		provider.setDefaultChain(`eip155:${resolvedChainId}`);
 	} catch {
-		/* older provider without setDefaultChain — session is single-chain anyway */
+		/* older provider without setDefaultChain - session is single-chain anyway */
 	}
 
 	return {
@@ -136,7 +136,7 @@ export async function connectEvmWalletConnect(chainId: number): Promise<EvmWcSes
 /**
  * Rebuild a WalletConnect session from the one UniversalProvider keeps in
  * storage, without opening the modal. Returns null when there is nothing to
- * restore — the caller stays disconnected and can still connect by hand.
+ * restore - the caller stays disconnected and can still connect by hand.
  */
 export async function restoreEvmWalletConnect(): Promise<EvmWcSession | null> {
 	const id = projectId();
@@ -172,7 +172,7 @@ export async function restoreEvmWalletConnect(): Promise<EvmWcSession | null> {
 	try {
 		provider.setDefaultChain(`eip155:${sessionChainId}`);
 	} catch {
-		/* older provider without setDefaultChain — session is single-chain anyway */
+		/* older provider without setDefaultChain - session is single-chain anyway */
 	}
 
 	return {

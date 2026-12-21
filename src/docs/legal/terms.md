@@ -119,7 +119,7 @@ Because the smart contracts are deployed on public blockchains, changes to their
 
 ## 16. Suspension and termination
 
-We may suspend or terminate your access to the Interface at any time, with or without notice, if we reasonably believe you have breached these Terms, if required by law, or to protect the Interface or third parties. Sections that by their nature should survive termination — including intellectual property, disclaimers, limitation of liability, indemnification and governing law — will survive.
+We may suspend or terminate your access to the Interface at any time, with or without notice, if we reasonably believe you have breached these Terms, if required by law, or to protect the Interface or third parties. Sections that by their nature should survive termination - including intellectual property, disclaimers, limitation of liability, indemnification and governing law - will survive.
 
 Termination of access to the Interface does not affect your ability to interact with the smart contracts directly, nor does it affect any rights you may have under applicable law.
 

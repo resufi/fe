@@ -151,7 +151,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				setAddress(accounts[0]);
 				await readChain(w.provider);
 			} catch {
-				/* stay disconnected — a manual connect still works */
+				/* stay disconnected - a manual connect still works */
 			}
 		})();
 	}, [found, readChain]);
@@ -275,7 +275,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				// wallet to switch: WalletKit answers with a session_update that adds
 				// the chain's accounts, after which the same request goes through.
 				// The switch itself is sent on the same session, so it fails with the
-				// same raw "Missing or invalid. request() chainId" — that is not a user
+				// same raw "Missing or invalid. request() chainId" - that is not a user
 				// action, it means this session can never serve the chain.
 				try {
 					await p.request({

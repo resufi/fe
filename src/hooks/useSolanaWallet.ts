@@ -132,7 +132,7 @@ export function useSolanaWallet() {
 
 			// Simulate on our side first. When the wallet's own simulation fails it
 			// shows a "this dApp may be malicious" screen; catching it here turns
-			// that into a readable error. A network hiccup must not block the send —
+			// that into a readable error. A network hiccup must not block the send -
 			// only a real simulation failure does.
 			try {
 				await preflight(transaction);

@@ -126,10 +126,10 @@ export function AccountPage() {
 	useTrackPageTime("Account page");
 
 	useEffect(() => {
-		document.title = t("Account — Resu");
+		document.title = t("Account - Resu");
 		window.scrollTo(0, 0);
 		return () => {
-			document.title = t("Resu — choose your risk on any asset");
+			document.title = t("Resu - choose your risk on any asset");
 		};
 	}, []);
 

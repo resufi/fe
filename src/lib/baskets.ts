@@ -174,7 +174,7 @@ export type BasketMinimum = {
 	amount: bigint;
 	/** That amount expressed in USD (1e18). */
 	usd: bigint;
-	/** The vault's per-tranche floor, in USD (1e18) — the immutable mandate value. */
+	/** The vault's per-tranche floor, in USD (1e18) - the immutable mandate value. */
 	floorUsd: bigint;
 };
 
@@ -226,7 +226,7 @@ export async function readBasketMinimum(b: Basket): Promise<BasketMinimum> {
 }
 
 /** The basket pulls the asset from you, then the vault pulls it from the
- * basket — and that second approval starts at zero, so the first deposit into
+ * basket - and that second approval starts at zero, so the first deposit into
  * a fresh basket needs this one-time, permissionless setup call. */
 export async function readBasketVaultReady(
 	b: Basket,

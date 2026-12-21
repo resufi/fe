@@ -127,7 +127,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 				},
 				tooltip: {
 					...tooltip(p),
-					valueFormatter: (v: unknown) => (typeof v === "number" ? pct(v) : "—"),
+					valueFormatter: (v: unknown) => (typeof v === "number" ? pct(v) : "-"),
 				},
 				xAxis: {
 					type: "time",
@@ -310,7 +310,7 @@ export function TrancheDonut({
 						<span className={css.dot} style={{ background: `var(--chart-${TRANCHES[id].key === "mezzanine" ? "mezz" : TRANCHES[id].key})` }} />
 						<span>{TRANCHES[id].name}</span>
 						<span className={`${css.val} num`}>
-							{total ? `${((values[i] / total) * 100).toFixed(1)}%` : "—"}
+							{total ? `${((values[i] / total) * 100).toFixed(1)}%` : "-"}
 						</span>
 					</li>
 				))}

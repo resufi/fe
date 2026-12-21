@@ -1,6 +1,6 @@
 /**
  * US equity hours. Tokenized stocks (SPY, MSFT, NVDA) only have a live price
- * while the US market is open — weekdays 9:30–16:00 ET. On weekends and outside
+ * while the US market is open - weekdays 9:30–16:00 ET. On weekends and outside
  * those hours the feed is paused: deposits still work, but values don't move.
  */
 

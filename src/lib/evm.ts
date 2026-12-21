@@ -86,9 +86,9 @@ export const SIG = {
 	balanceOf: "0x70a08231",
 	allowance: "0xdd62ed3e",
 	approve: "0x095ea7b3",
-	/** ERC-4626 deposit(uint256 assets, address receiver) — used to wrap WETH into Aave's waWETH. */
+	/** ERC-4626 deposit(uint256 assets, address receiver) - used to wrap WETH into Aave's waWETH. */
 	deposit4626: "0x6e553f65",
-	/** ERC-4626 redeem(uint256 shares, address receiver, address owner) — unwrap waWETH back to WETH. */
+	/** ERC-4626 redeem(uint256 shares, address receiver, address owner) - unwrap waWETH back to WETH. */
 	redeem4626: "0xba087652",
 } as const;
 

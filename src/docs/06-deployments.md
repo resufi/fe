@@ -8,13 +8,13 @@ except Solana (currently devnet).
 > **Source of truth.** These addresses are the current deployment. The canonical,
 > always-current list lives in each contract repo's `deployments/` folder and in
 > the frontend config (`frontend/src/lib/*.ts`). Tier tokens are ordered
-> **Junior / Middle / Senior**. Addresses can repeat across chains — the same
+> **Junior / Middle / Senior**. Addresses can repeat across chains - the same
 > deterministic deployer produces the same address on each chain; they are
 > distinct contracts on distinct networks.
 
 ---
 
-## Base — tokenized stocks (coupon model)
+## Base - tokenized stocks (coupon model)
 
 **MSFT** · weights 20 / 20 / 60 · coupons Senior 6% / Middle 10%
 
@@ -36,7 +36,7 @@ except Solana (currently devnet).
 | Middle (mlNVDA) | `0xBa381a91B5eDA6b4E81c5dF9ec7625600398c2E6` |
 | Senior (srNVDA) | `0xa62Ce45DB8C157CB972b98f466A16a8A6dE87Af3` |
 
-### Base — one-click profiles & index (convenience wrappers)
+### Base - one-click profiles & index (convenience wrappers)
 
 See [Baskets & zap](08-baskets-and-zap.md). Each profile wraps one vault; the
 index holds Senior across both stocks. Blends are Junior / Middle / Senior.
@@ -63,7 +63,7 @@ index holds Senior across both stocks. Blends are Junior / Middle / Senior.
 |---|---|
 | Index | `0xf7C26f2f281B48B6FBD148C0394f0528Ca304914` |
 
-## Arbitrum One — WETH (coupon model)
+## Arbitrum One - WETH (coupon model)
 
 weights 35 / 35 / 30 · coupons Senior 6% / Middle 10%
 
@@ -75,7 +75,7 @@ weights 35 / 35 / 30 · coupons Senior 6% / Middle 10%
 | Middle (mlETH) | `0xbb62765f8f3cB9bd06a12636aF2cF7B7BF02350f` |
 | Senior (srETH) | `0xD3e5E6fa025D11b0F22b65DA16FA1d3F192B1752` |
 
-## Robinhood Chain — tokenized SPY (coupon model)
+## Robinhood Chain - tokenized SPY (coupon model)
 
 coupons Senior 6% / Middle 10%
 
@@ -87,7 +87,7 @@ coupons Senior 6% / Middle 10%
 | Middle (mlSPY) | `0xE078943a7C021b5d9ADCD94F2bC3A52C8fa26FE6` |
 | Senior (srSPY) | `0xB5bb6A23096566c00652CBb3b8Ab8683Bfe3cBbe` |
 
-## Hyperliquid (HyperEVM) — HLP (coupon model, precompile-read)
+## Hyperliquid (HyperEVM) - HLP (coupon model, precompile-read)
 
 coupons Senior 6% / Middle 10%
 
@@ -100,7 +100,7 @@ coupons Senior 6% / Middle 10%
 | Middle (mlHLP) | `0xAF908F4BA0C5722326475aCD6911B1a483A42dB5` |
 | Senior (srHLP) | `0xdD0C964aE11d84e01133B0Ac3E9B12Dd6aF2055B` |
 
-## Monad — aprMON (coupon model over an LST)
+## Monad - aprMON (coupon model over an LST)
 
 Price feed: `MON/USD (Chainlink) × aprMON→MON rate (ERC-4626)`.
 
@@ -113,7 +113,7 @@ Price feed: `MON/USD (Chainlink) × aprMON→MON rate (ERC-4626)`.
 | Middle (mlaprMON) | `0x162507d813030eB5845e349787a8F040f1cc2F63` |
 | Senior (sraprMON) | `0xE078943a7C021b5d9ADCD94F2bC3A52C8fa26FE6` |
 
-## TON — tsTON & tsUSDe (fee model)
+## TON - tsTON & tsUSDe (fee model)
 
 weights 20 / 20 / 60 · Senior fee 2%
 
@@ -125,7 +125,7 @@ weights 20 / 20 / 60 · Senior fee 2%
 Tier jettons (jrrsGRAM / mlrsGRAM / srrsGRAM, etc.) are derived from the pool; see
 `resu-sc-ton/deployments/`.
 
-## Solana — JitoSOL (fee model)
+## Solana - JitoSOL (fee model)
 
 Currently on **devnet**. Program id and pool addresses are in
 `resu-sc-solana/deployments/devnet.json`. Mainnet deployment is pending an audit.

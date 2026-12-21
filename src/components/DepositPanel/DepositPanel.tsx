@@ -72,7 +72,7 @@ export function DepositPanel({ data, trancheId, pool, onDone }: Props) {
 			});
 			setRaw("");
 			setNote(
-				t("Sent. Shares appear once the transaction reaches the contract — usually a few seconds."),
+				t("Sent. Shares appear once the transaction reaches the contract - usually a few seconds."),
 			);
 			setTimeout(onDone, 6000);
 		} catch (e) {

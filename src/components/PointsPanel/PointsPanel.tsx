@@ -41,7 +41,7 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 			</header>
 
 			<p className="small muted" style={{ marginBottom: 10 }}>
-				{t("Earn points for value held over time — Aggressive ×3, Balanced ×2, Protected ×1. Points go toward the future $RESU allocation.")}
+				{t("Earn points for value held over time - Aggressive ×3, Balanced ×2, Protected ×1. Points go toward the future $RESU allocation.")}
 			</p>
 
 			{mine.length > 0 ? (
@@ -71,7 +71,7 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 			) : (
 				<p className="small muted" style={{ marginBottom: 12 }}>
 					{addresses.length
-						? t("No points yet — deposit into a pool or basket to start earning.")
+						? t("No points yet - deposit into a pool or basket to start earning.")
 						: t("Connect a wallet to see your points.")}
 				</p>
 			)}

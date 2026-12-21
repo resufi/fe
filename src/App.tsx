@@ -187,7 +187,7 @@ export default function App() {
 			</h1>
 
 			<p className={css.subhead}>
-				{t("Built first for tokenized real-world assets — and just as at home with ETH, staking tokens and yield-bearing stablecoins. One deposit, your choice of risk.")}
+				{t("Built first for tokenized real-world assets - and just as at home with ETH, staking tokens and yield-bearing stablecoins. One deposit, your choice of risk.")}
 			</p>
 
 			<div className={css.tier}>
@@ -463,7 +463,7 @@ function Details({
 }
 
 function Addr({ pool, addr }: { pool: Pool; addr: string | null }) {
-	if (!addr) return <code>—</code>;
+	if (!addr) return <code>-</code>;
 	return (
 		<a
 			className={css.addrLink}

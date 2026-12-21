@@ -194,7 +194,7 @@ export function useProtocol(
                             ? t("shortly")
                             : t("in about {count} hours", { count: h });
                     setPaused(
-                        t("Markets are on pause — stocks trade on weekdays only. The pool is live; prices and values resume when the market reopens {when}.", { when }),
+                        t("Markets are on pause - stocks trade on weekdays only. The pool is live; prices and values resume when the market reopens {when}.", { when }),
                     );
                     v = { nav: 0n, values: [0n, 0n, 0n], totalShares: [0n, 0n, 0n] };
                 }
@@ -294,7 +294,7 @@ export function useProtocol(
             const stalePrice = /stale price/i.test(raw);
             setError(
                 stalePrice
-                    ? 'Price feed is paused — the stock market is closed. Live values resume when it reopens.'
+                    ? 'Price feed is paused - the stock market is closed. Live values resume when it reopens.'
                     : limited
                         ? 'The public node is rate-limiting us. Numbers may be a little behind; the next refresh usually gets through.'
                         : raw,

@@ -36,7 +36,7 @@ type RateView = { label: string; caption: string };
  * charged only while a junior tranche exists. No protected tranche means no
  * fee at all, so senior simply earns the base yield.
  *
- * Returns null when the tranche has no deposits — nobody earns there yet.
+ * Returns null when the tranche has no deposits - nobody earns there yet.
  */
 export function trancheApy(
 	id: number,
@@ -92,17 +92,17 @@ function rateView(
 			};
 		if (m.weights && m.weights[0] > 0)
 			return { label: `${(100 / m.weights[0]).toFixed(1)}×`, caption: "price leverage" };
-		return { label: "—", caption: "price leverage" };
+		return { label: "-", caption: "price leverage" };
 	}
 
-	if (baseApy === null) return { label: "—", caption: "no live APY feed" };
+	if (baseApy === null) return { label: "-", caption: "no live APY feed" };
 
 	// Nothing deposited at all: the first depositor keeps the full base yield,
-	// whichever tier they pick — no fee is charged without protected assets.
+	// whichever tier they pick - no fee is charged without protected assets.
 	if (total === 0n) return { label: fmtApy(baseApy), caption: "est. APY · base yield" };
 
 	const apy = trancheApy(id, m, tranches, baseApy);
-	if (apy === null) return { label: "—", caption: "waiting for deposits" };
+	if (apy === null) return { label: "-", caption: "waiting for deposits" };
 
 	return { label: fmtApy(apy), caption: "est. APY · current mix" };
 }
@@ -144,7 +144,7 @@ export function Waterfall({
 						{t("Risk tiers")}
 						<span className="muted">
 							{" "}
-							{t("— protected on top, a loss hits the bottom first")}
+							{t("- protected on top, a loss hits the bottom first")}
 						</span>
 					</h2>
 					{!empty && (
@@ -211,7 +211,7 @@ export function Waterfall({
 
 			{empty ? (
 				<p className="muted small">
-					{t("No deposits yet — be the first. Your deposit sets the starting mix.")}
+					{t("No deposits yet - be the first. Your deposit sets the starting mix.")}
 				</p>
 			) : kind === "coupon" ? (
 				<p className={s.capNote}>

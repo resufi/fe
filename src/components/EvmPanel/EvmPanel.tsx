@@ -207,7 +207,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 
 			{isStockAsset(pool.asset) && usMarketClosed() && (
 				<p className={css.note}>
-					{t("US stocks trade on weekdays only — the market is closed right now. You can still deposit; prices and values resume when it reopens.")}
+					{t("US stocks trade on weekdays only - the market is closed right now. You can still deposit; prices and values resume when it reopens.")}
 				</p>
 			)}
 

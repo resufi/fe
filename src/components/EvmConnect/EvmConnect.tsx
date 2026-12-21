@@ -173,7 +173,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 										disabled={wallet.connecting !== null}
 										onClick={() => {
 											// WalletConnect opens its own modal and an
-											// uninstalled wallet opens a new tab — in both cases
+											// uninstalled wallet opens a new tab - in both cases
 											// our picker should get out of the way instead of
 											// stacking behind theirs. Installed wallets keep the
 											// picker open to show the "connecting…" state, and it

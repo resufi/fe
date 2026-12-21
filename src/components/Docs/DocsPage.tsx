@@ -52,8 +52,8 @@ export function DocsPage({ route }: Props) {
 
 	useEffect(() => {
 		document.title = title
-			? `${title} — Resu Docs`
-			: t("Documentation — Resu");
+			? `${title} - Resu Docs`
+			: t("Documentation - Resu");
 
 		if (route.kind === "docs" && route.anchor) {
 			// Some cross-links were written against shortened heading ids; fall
@@ -198,7 +198,7 @@ function DocsIndex() {
 				<span className={css.eyebrow}>{t("Documentation")}</span>
 				<h1 className={css.heroTitle}>{t("Resu in full.")}</h1>
 				<p className={css.heroText}>
-					{t("Risk-grading for on-chain assets. One asset, three tiers that differ only in the order they take a loss — and the arithmetic behind every number the app shows. Start with the overview, or jump to whatever you need.")}
+					{t("Risk-grading for on-chain assets. One asset, three tiers that differ only in the order they take a loss - and the arithmetic behind every number the app shows. Start with the overview, or jump to whatever you need.")}
 				</p>
 			</div>
 
