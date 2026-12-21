@@ -6,6 +6,7 @@ import type { Pool, PoolKind } from "../../lib/pools.ts";
 import { fmtAmount, fmtApy, fmtBps, toGram } from "../../lib/format.ts";
 import s from "./Waterfall.module.css";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	tranches: TrancheState[];
@@ -35,7 +36,7 @@ type RateView = { label: string; caption: string };
  * charged only while a junior tranche exists. No protected tranche means no
  * fee at all, so senior simply earns the base yield.
  *
- * Returns null when the tranche has no deposits — nobody earns there yet.
+ * Returns null when the tranche has no deposits - nobody earns there yet.
  */
 export function trancheApy(
 	id: number,
@@ -91,17 +92,17 @@ function rateView(
 			};
 		if (m.weights && m.weights[0] > 0)
 			return { label: `${(100 / m.weights[0]).toFixed(1)}×`, caption: "price leverage" };
-		return { label: "—", caption: "price leverage" };
+		return { label: "-", caption: "price leverage" };
 	}
 
-	if (baseApy === null) return { label: "—", caption: "no live APY feed" };
+	if (baseApy === null) return { label: "-", caption: "no live APY feed" };
 
 	// Nothing deposited at all: the first depositor keeps the full base yield,
-	// whichever tier they pick — no fee is charged without protected assets.
+	// whichever tier they pick - no fee is charged without protected assets.
 	if (total === 0n) return { label: fmtApy(baseApy), caption: "est. APY · base yield" };
 
 	const apy = trancheApy(id, m, tranches, baseApy);
-	if (apy === null) return { label: "—", caption: "waiting for deposits" };
+	if (apy === null) return { label: "-", caption: "waiting for deposits" };
 
 	return { label: fmtApy(apy), caption: "est. APY · current mix" };
 }
@@ -140,15 +141,15 @@ export function Waterfall({
 				{controls}
 				<div className={s.headline}>
 					<h2 className={s.title}>
-						Risk tiers
+						{t("Risk tiers")}
 						<span className="muted">
 							{" "}
-							— protected on top, a loss hits the bottom first
+							{t("- protected on top, a loss hits the bottom first")}
 						</span>
 					</h2>
 					{!empty && (
 						<span className="muted small">
-							{fmtAmount(total, 2, BigInt(decimals))} {asset} pooled
+							{t("{amount} {asset} pooled", { amount: fmtAmount(total, 2, BigInt(decimals)), asset })}
 						</span>
 					)}
 				</div>
@@ -172,7 +173,7 @@ export function Waterfall({
 								<span className={s.name}>
 									{meta.name} <span className="muted small">· {meta.tech}</span>
 								</span>
-								<span className={s.order}>{meta.order}</span>
+								<span className={s.order}>{t(meta.order)}</span>
 							</span>
 
 							<span className={s.figures}>
@@ -192,7 +193,7 @@ export function Waterfall({
 											>
 												{view.label}
 											</span>
-											<span className={s.caption}>{view.caption}</span>
+											<span className={s.caption}>{t(view.caption)}</span>
 										</>
 									);
 								})()}
@@ -210,12 +211,11 @@ export function Waterfall({
 
 			{empty ? (
 				<p className="muted small">
-					No deposits yet — be the first. Your deposit sets the starting mix.
+					{t("No deposits yet - be the first. Your deposit sets the starting mix.")}
 				</p>
 			) : kind === "coupon" ? (
 				<p className={s.capNote}>
-					Your tier's value tracks the pool live. Aggressive absorbs a drop
-					first, then Balanced, and Protected only if both are used up.
+					{t("Your tier's value tracks the pool live. Aggressive absorbs a drop first, then Balanced, and Protected only if both are used up.")}
 				</p>
 			) : (
 				<div className={s.cap}>
@@ -223,17 +223,17 @@ export function Waterfall({
 						<div className={s.fill} style={{ width: `${headroomPct}%` }} />
 					</div>
 					<p className={s.capNote}>
-						Loss buffer:{" "}
+						{t("Loss buffer:")}{" "}
 						<span className="num">
 							{fmtAmount(headroom, 2, BigInt(decimals))}
 						</span>
-						. A loss larger than this is rejected outright.
+						{t(". A loss larger than this is rejected outright.")}
 					</p>
 				</div>
 			)}
 			{priceFeed === "chainlink" && (
 				<p className={s.feed}>
-					Prices provided by{" "}
+					{t("Prices provided by")}{" "}
 					<svg className={s.feedMark} viewBox="0 0 24 24" aria-hidden="true">
 						<path
 							fill="currentColor"

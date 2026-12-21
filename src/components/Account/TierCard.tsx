@@ -4,6 +4,7 @@ import type { TierState } from "../../hooks/useTier.ts";
 import { shortAddress } from "../../lib/format.ts";
 import { TierBar } from "../TierBar/TierBar.tsx";
 import css from "./Account.module.css";
+import { t } from "../../i18n/index.ts";
 
 const NAME_KEY = "resu_account_name";
 const DEFAULT_NAME = "Account";
@@ -49,7 +50,7 @@ function AccountName({ address }: { address: string | null }) {
 				className={css.nameInput}
 				defaultValue={name}
 				maxLength={32}
-				aria-label="Account name"
+				aria-label={t("Account name")}
 				onBlur={(e) => save(e.currentTarget.value)}
 				onKeyDown={(e) => {
 					if (e.key === "Enter") save(e.currentTarget.value);
@@ -60,12 +61,12 @@ function AccountName({ address }: { address: string | null }) {
 
 	return (
 		<h1 className={css.name}>
-			{name}
+			{name === DEFAULT_NAME ? t(DEFAULT_NAME) : name}
 			{address && (
 				<button
 					type="button"
 					className={css.rename}
-					aria-label="Rename account"
+					aria-label={t("Rename account")}
 					onClick={() => setEditing(true)}
 				>
 					<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
@@ -115,17 +116,17 @@ export function TierCard({
 	const balance =
 		state.connected && state.deposited !== null
 			? `$${state.deposited.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-			: "—";
+			: "-";
 
 	return (
-		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label="Account">
+		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label={t("Account")}>
 			<div className={css.profileHead}>
 				<div className={css.who}>
 					<AccountName key={address ?? "none"} address={address} />
 					<p className={css.sub}>
 						{pointAddresses.length > 0 ? (
 							<>
-								Signed in as{" "}
+								{t("Signed in as")}{" "}
 								{pointAddresses.map((a, i) => (
 									<span key={a}>
 										{i > 0 && " · "}
@@ -134,19 +135,19 @@ export function TierCard({
 								))}
 							</>
 						) : (
-							"Connect a wallet to see your tier, positions and points."
+							t("Connect a wallet to see your tier, positions and points.")
 						)}
 					</p>
 				</div>
 				<div className={css.stats}>
 					<div className={css.balance}>
-						<span className={css.cardTitle}>Total balance</span>
+						<span className={css.cardTitle}>{t("Total balance")}</span>
 						<span className={`${css.balanceValue} num`}>{balance}</span>
 					</div>
 					<div className={css.balance}>
-						<span className={css.cardTitle}>Points</span>
+						<span className={css.cardTitle}>{t("Points")}</span>
 						<span className={`${css.balanceValue} ${css.pointsValue} num`}>
-							{points === null ? "—" : fmtPoints(points)}
+							{points === null ? "-" : fmtPoints(points)}
 						</span>
 					</div>
 				</div>

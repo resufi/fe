@@ -6,6 +6,8 @@ import { Logo } from "../Logo/Logo.tsx";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle.tsx";
 import tour from "../TourButton/TourButton.module.css";
 import css from "./Docs.module.css";
+import { t } from "../../i18n/index.ts";
+import { LangSwitch } from "../LangSwitch/LangSwitch.tsx";
 
 const AUDIT_PDF = `${import.meta.env.BASE_URL}resu-pre-audit.pdf`;
 
@@ -50,8 +52,8 @@ export function DocsPage({ route }: Props) {
 
 	useEffect(() => {
 		document.title = title
-			? `${title} — Resu Docs`
-			: "Documentation — Resu";
+			? `${title} - Resu Docs`
+			: t("Documentation - Resu");
 
 		if (route.kind === "docs" && route.anchor) {
 			// Some cross-links were written against shortened heading ids; fall
@@ -90,14 +92,15 @@ export function DocsPage({ route }: Props) {
 	return (
 		<div className={css.shell}>
 			<header className={css.topbar}>
-				<a className={css.brand} href="#/" aria-label="Resu app">
+				<a className={css.brand} href="#/" aria-label={t("Resu app")}>
 					<Logo />
 					<span className={css.brandName}>Resu</span>
-					<span className={css.brandSection}>Docs</span>
+					<span className={css.brandSection}>{t("Docs")}</span>
 				</a>
 				<span className={css.actions}>
+					<LangSwitch />
 					<ThemeToggle />
-					<a className={tour.button} href="#/" aria-label="Back to app">
+					<a className={tour.button} href="#/" aria-label={t("Back to app")}>
 						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
 							<path
 								d="M19 12H5.5M11 6l-6 6 6 6"
@@ -114,13 +117,13 @@ export function DocsPage({ route }: Props) {
 
 			<div className={css.layout}>
 				<aside className={css.sidebar}>
-					<nav className={css.nav} aria-label="Documentation">
-						<span className={css.navTitle}>Documentation</span>
+					<nav className={css.nav} aria-label={t("Documentation")}>
+						<span className={css.navTitle}>{t("Documentation")}</span>
 						<a
 							className={`${css.navLink} ${isIndex ? css.navActive : ""}`}
 							href="#/docs"
 						>
-							Introduction
+							{t("Introduction")}
 						</a>
 						{CHAPTERS.map((c) => (
 							<a
@@ -137,22 +140,22 @@ export function DocsPage({ route }: Props) {
 						))}
 					</nav>
 
-					<nav className={`${css.nav} ${css.navLegal}`} aria-label="Legal">
-						<span className={css.navTitle}>Legal & security</span>
+					<nav className={`${css.nav} ${css.navLegal}`} aria-label={t("Legal")}>
+						<span className={css.navTitle}>{t("Legal & security")}</span>
 						<a
 							className={`${css.navLink} ${route.kind === "terms" ? css.navActive : ""}`}
 							href="#/terms"
 						>
-							Terms of Service
+							{t("Terms of Service")}
 						</a>
 						<a
 							className={`${css.navLink} ${route.kind === "privacy" ? css.navActive : ""}`}
 							href="#/privacy"
 						>
-							Privacy Policy
+							{t("Privacy Policy")}
 						</a>
 						<a className={css.navLink} href={AUDIT_PDF} target="_blank" rel="noreferrer">
-							Pre-audit report <span className={css.ext}>PDF</span>
+							{t("Pre-audit report")} <span className={css.ext}>PDF</span>
 						</a>
 					</nav>
 				</aside>
@@ -192,13 +195,10 @@ function DocsIndex() {
 	return (
 		<>
 			<div className={css.hero}>
-				<span className={css.eyebrow}>Documentation</span>
-				<h1 className={css.heroTitle}>Resu in full.</h1>
+				<span className={css.eyebrow}>{t("Documentation")}</span>
+				<h1 className={css.heroTitle}>{t("Resu in full.")}</h1>
 				<p className={css.heroText}>
-					Risk-grading for on-chain assets. One asset, three tiers that differ
-					only in the order they take a loss — and the arithmetic behind every
-					number the app shows. Start with the overview, or jump to whatever
-					you need.
+					{t("Risk-grading for on-chain assets. One asset, three tiers that differ only in the order they take a loss - and the arithmetic behind every number the app shows. Start with the overview, or jump to whatever you need.")}
 				</p>
 			</div>
 
@@ -223,13 +223,13 @@ function DocsIndex() {
 
 			<div className={css.legalCards}>
 				<a className={css.legalCard} href="#/terms">
-					Terms of Service
-				</a>
+							{t("Terms of Service")}
+						</a>
 				<a className={css.legalCard} href="#/privacy">
-					Privacy Policy
-				</a>
+							{t("Privacy Policy")}
+						</a>
 				<a className={css.legalCard} href={AUDIT_PDF} target="_blank" rel="noreferrer">
-					Pre-audit report <span className={css.ext}>PDF</span>
+					{t("Pre-audit report")} <span className={css.ext}>PDF</span>
 				</a>
 			</div>
 		</>
@@ -252,26 +252,26 @@ function Pager({ slug }: { slug: string }) {
 	const prev = CHAPTERS[i - 1];
 	const next = CHAPTERS[i + 1];
 	return (
-		<nav className={css.pager} aria-label="Chapters">
+		<nav className={css.pager} aria-label={t("Chapters")}>
 			{prev ? (
 				<a className={css.pagerLink} href={`#/docs/${prev.slug}`}>
 					<span className={css.pagerHint}>
-						<Arrow d={ARROW_LEFT} /> Previous
+						<Arrow d={ARROW_LEFT} /> {t("Previous")}
 					</span>
 					<span className={css.pagerTitle}>{prev.title}</span>
 				</a>
 			) : (
 				<a className={css.pagerLink} href="#/docs">
 					<span className={css.pagerHint}>
-						<Arrow d={ARROW_LEFT} /> Back to
+						<Arrow d={ARROW_LEFT} /> {t("Back to")}
 					</span>
-					<span className={css.pagerTitle}>Introduction</span>
+					<span className={css.pagerTitle}>{t("Introduction")}</span>
 				</a>
 			)}
 			{next && (
 				<a className={`${css.pagerLink} ${css.pagerNext}`} href={`#/docs/${next.slug}`}>
 					<span className={css.pagerHint}>
-						Next <Arrow d={ARROW_RIGHT} />
+						{t("Next")} <Arrow d={ARROW_RIGHT} />
 					</span>
 					<span className={css.pagerTitle}>{next.title}</span>
 				</a>

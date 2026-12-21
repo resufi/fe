@@ -8,6 +8,7 @@ import type { Pool } from "../../lib/pools.ts";
 import { isStockAsset, usMarketClosed } from "../../lib/market.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -38,17 +39,17 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 		amount !== null && w?.allowance !== undefined && w.allowance < amount;
 
 	const problem = !wallet.address
-		? "Connect a wallet"
+		? t("Connect a wallet")
 		: wallet.wrongChain
-			? "Wrong network"
+			? t("Wrong network")
 			: !w
-				? "Loading balance…"
+				? t("Loading balance…")
 				: raw && amount === null
-					? "Invalid amount"
+					? t("Invalid amount")
 					: amount !== null && amount < pool.minDeposit
-						? `Minimum is ${fmtAmount(pool.minDeposit, 6, decimals)}`
+						? t("Minimum is {amount}", { amount: fmtAmount(pool.minDeposit, 6, decimals) })
 						: amount !== null && amount > w.balance
-							? "Exceeds your balance"
+							? t("Exceeds your balance")
 							: null;
 
 	async function run(to: string, data_: string, done: string) {
@@ -56,11 +57,11 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 		setNote(null);
 		try {
 			const hash = await wallet.send(to, data_);
-			setNote(`${done} ${hash.slice(0, 10)}…`);
+			setNote(`${t(done)} ${hash.slice(0, 10)}…`);
 			setTimeout(onDone, 4000);
 			return true;
 		} catch (e) {
-			setNote(e instanceof Error ? e.message : "Transaction rejected");
+			setNote(e instanceof Error ? e.message : t("Transaction rejected"));
 		} finally {
 			setBusy(false);
 		}
@@ -132,7 +133,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 	return (
 		<section className={css.panel}>
 			<header className={css.head}>
-				<h2 className={css.title}>Deposit into {meta.name}</h2>
+				<h2 className={css.title}>{t("Deposit into {tier}", { tier: meta.name })}</h2>
 				<button
 					type="button"
 					className={`${css.balance} num`}
@@ -151,7 +152,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 				placeholder="0"
 				value={raw}
 				onChange={(e) => setRaw(e.target.value)}
-				aria-label="Deposit amount"
+				aria-label={t("Deposit amount")}
 			/>
 
 			{wrap && w && (
@@ -171,8 +172,8 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 								onClick={() => void (wrapNeedsApproval ? approveUnderlying() : wrapAll())}
 							>
 								{wrapNeedsApproval
-									? `Approve ${wrap.underlyingSymbol}`
-									: `Wrap to ${pool.asset}`}
+									? t("Approve {asset}", { asset: wrap.underlyingSymbol })
+									: t("Wrap to {asset}", { asset: pool.asset })}
 							</button>
 						)}
 						{w.balance > 0n && (
@@ -182,7 +183,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 								disabled={busy || wallet.wrongChain}
 								onClick={() => void unwrapAll()}
 							>
-								Unwrap to {wrap.underlyingSymbol}
+								{t("Unwrap to {asset}", { asset: wrap.underlyingSymbol })}
 							</button>
 						)}
 					</span>
@@ -195,10 +196,10 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 				disabled={busy || !!problem || amount === null}
 			>
 				{busy
-					? "Sending…"
+					? t("Sending…")
 					: needsApproval
-						? `Approve ${pool.asset}`
-						: "Deposit"}
+						? t("Approve {asset}", { asset: pool.asset })
+						: t("Deposit")}
 			</button>
 
 			{problem && <p className={css.problem}>{problem}</p>}
@@ -206,20 +207,17 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 
 			{isStockAsset(pool.asset) && usMarketClosed() && (
 				<p className={css.note}>
-					US stocks trade on weekdays only — the market is closed right now. You can still deposit;
-					prices and values resume when it reopens.
+					{t("US stocks trade on weekdays only - the market is closed right now. You can still deposit; prices and values resume when it reopens.")}
 				</p>
 			)}
 
 			{wrap && (
 				<p className={css.note}>
-					Deposits are made in {pool.asset}, Aave&apos;s wrapped {wrap.underlyingSymbol}. Wrap{" "}
-					{wrap.underlyingSymbol} here first; claimed withdrawals arrive as {pool.asset} and can be
-					unwrapped back to {wrap.underlyingSymbol}.
+					{t("Deposits are made in {asset}, Aave's wrapped {base}. Wrap {base} here first; claimed withdrawals arrive as {asset} and can be unwrapped back to {base}.", { asset: pool.asset, base: wrap.underlyingSymbol })}
 				</p>
 			)}
 
-			<p className={css.gas}>Gas is paid in {gasSymbol}</p>
+			<p className={css.gas}>{t("Gas is paid in {asset}", { asset: gasSymbol })}</p>
 		</section>
 	);
 }

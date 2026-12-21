@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "../../i18n/index.ts";
 import * as echarts from "echarts/core";
 import { LineChart, PieChart, BarChart } from "echarts/charts";
 import {
@@ -60,6 +61,7 @@ type Props = {
 };
 
 export function EChart({ build, height = 260, label }: Props) {
+	const lang = useLang();
 	const el = useRef<HTMLDivElement>(null);
 	const chart = useRef<echarts.ECharts | null>(null);
 	const theme = useTheme();
@@ -90,7 +92,7 @@ export function EChart({ build, height = 260, label }: Props) {
 
 	useEffect(() => {
 		chart.current?.setOption(build(readPalette()), { notMerge: true });
-	}, [build, theme, palette]);
+	}, [build, theme, palette, lang]);
 
 	return (
 		<div

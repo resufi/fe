@@ -8,7 +8,7 @@ import type { Pool } from "./pools.ts";
  * earns. The waterfall then moves a slice of that yield between tiers, so the
  * number a depositor sees per tier is derived from this one in Waterfall.tsx.
  *
- * Feeds are third-party and may go away. A null answer is a valid state —
+ * Feeds are third-party and may go away. A null answer is a valid state -
  * the UI says the feed is unavailable rather than inventing a rate.
  */
 
@@ -16,7 +16,7 @@ type CacheEntry = { value: number | null; at: number };
 
 const TTL_MS = 5 * 60 * 1000;
 
-/** A failed read is retried sooner than a good one — the feed may come back. */
+/** A failed read is retried sooner than a good one - the feed may come back. */
 const FAIL_TTL_MS = 60 * 1000;
 
 const cache = new Map<string, CacheEntry>();
@@ -52,7 +52,7 @@ async function tonstakers(): Promise<number | null> {
 
 /**
  * P0 (Project Ø) publishes every marginfi bank's live supply APY, already as
- * a decimal fraction. Pick the exact bank the vault lends into — a symbol
+ * a decimal fraction. Pick the exact bank the vault lends into - a symbol
  * match would be ambiguous, there are several USDC banks.
  */
 async function p0(bank: string): Promise<number | null> {
@@ -67,7 +67,7 @@ async function p0(bank: string): Promise<number | null> {
 /**
  * tsUSDe is TON's staked USDe: it accrues the same yield as Ethena's sUSDe.
  * Ethena's own API is closed to browser reads, so take sUSDe's rate from
- * DeFiLlama's chart series for it — the last point is the current APY, in
+ * DeFiLlama's chart series for it - the last point is the current APY, in
  * percent.
  */
 const SUSDE_CHART =

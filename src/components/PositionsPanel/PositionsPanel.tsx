@@ -6,6 +6,7 @@ import { fmtAmount, fmtDuration, toGram } from "../../lib/format.ts";
 import { burnMessage, claimMessage, BURN_TON, CLAIM_TON } from "../../lib/payloads.ts";
 import { MyPosition, ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "./PositionsPanel.module.css";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -35,7 +36,7 @@ export function PositionsPanel({
 
 	return (
 		<section className={css.panel}>
-			<h2 className={css.title}>Your positions</h2>
+			<h2 className={css.title}>{t("Your positions")}</h2>
 			<div className={css.list}>
 				{data.wallet.positions.map((p) => (
 					<PositionRow
@@ -113,15 +114,14 @@ function PositionRow({
 					</div>
 					<div className="muted small num">
 						{rate === null ? null : <>{fmtAmount(pos.valueNow, 4, BigInt(decimals))} {asset} · </>}
-						{fmtAmount(pos.shares + pos.pendingShares, 4, sd)} shares
+						{t("{amount} shares", { amount: fmtAmount(pos.shares + pos.pendingShares, 4, sd) })}
 					</div>
 				</div>
 			</div>
 
 			{waiting && (
 				<p className={css.hint}>
-					{fmtAmount(pos.pendingShares, 4, sd)} exiting · available in{" "}
-					{fmtDuration(pos.unlockAt - now)}
+					{t("{amount} exiting · available in {time}", { amount: fmtAmount(pos.pendingShares, 4, sd), time: fmtDuration(pos.unlockAt - now) })}
 				</p>
 			)}
 
@@ -140,7 +140,7 @@ function PositionRow({
 							)
 						}
 					>
-						Withdraw
+						{t("Withdraw")}
 					</button>
 				)}
 				{matured && ticket && (
@@ -155,15 +155,14 @@ function PositionRow({
 							)
 						}
 					>
-						Claim
+						{t("Claim")}
 					</button>
 				)}
 			</div>
 
 			{pos.shares > 0n && pos.pendingShares === 0n && (
 				<p className={css.hint}>
-					Shares are transferable · withdrawal takes{" "}
-					{fmtDuration(withdrawDelay)}
+					{t("Shares are transferable · withdrawal takes {time}", { time: fmtDuration(withdrawDelay) })}
 				</p>
 			)}
 		</div>

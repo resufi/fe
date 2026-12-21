@@ -188,7 +188,7 @@ export async function readIndexMinimum(x: IndexBasket): Promise<bigint[]> {
 }
 
 /** Like the single-asset basket, each leg's vault pulls the asset from the
- * index, and those approvals start at zero — one permissionless call sets all. */
+ * index, and those approvals start at zero - one permissionless call sets all. */
 export async function readIndexReady(x: IndexBasket): Promise<boolean> {
 	const ok = await Promise.all(
 		x.legs.map(async (_leg, i) => {

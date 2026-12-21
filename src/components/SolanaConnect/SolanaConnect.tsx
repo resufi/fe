@@ -5,6 +5,7 @@ import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import { isMobile } from "../../lib/wallets.ts";
 import { WalletMark } from "../WalletMark/WalletMark.tsx";
 import css from "./SolanaConnect.module.css";
+import { t } from "../../i18n/index.ts";
 
 type Props = { wallet: ReturnType<typeof useSolanaWallet> };
 
@@ -30,7 +31,7 @@ export function SolanaConnect({ wallet }: Props) {
 				type="button"
 				className={css.button}
 				onClick={() => void wallet.disconnect()}
-				title={`${wallet.address} · click to disconnect`}
+				title={t("{address} · click to disconnect", { address: wallet.address })}
 			>
 				<span className={css.mark} aria-hidden="true" />
 				{short(wallet.address)}
@@ -42,7 +43,7 @@ export function SolanaConnect({ wallet }: Props) {
 		<>
 			<button type="button" className={css.button} onClick={() => setOpen(true)}>
 				<span className={css.mark} aria-hidden="true" />
-				Connect Wallet
+				{t("wallet.button")}
 			</button>
 
 			{open && createPortal(
@@ -50,7 +51,7 @@ export function SolanaConnect({ wallet }: Props) {
 					className={css.backdrop}
 					onClick={(e) => e.target === e.currentTarget && setOpen(false)}
 				>
-					<div className={css.modal} role="dialog" aria-modal="true" aria-label="Connect wallet">
+					<div className={css.modal} role="dialog" aria-modal="true" aria-label={t("Connect wallet")}>
 						<ConnectHead onClose={() => setOpen(false)} />
 
 						<div className={css.list}>
@@ -58,12 +59,12 @@ export function SolanaConnect({ wallet }: Props) {
 								const busy = wallet.connecting === w.id;
 
 								const state = busy
-									? "connecting…"
+									? t("connecting…")
 									: w.id === "walletconnect"
-										? isMobile() ? "open app" : "scan QR"
+										? isMobile() ? t("open app") : t("scan QR")
 										: w.installed
-											? "ready"
-											: isMobile() ? "open app" : "install";
+											? t("ready")
+											: isMobile() ? t("open app") : t("install");
 								return (
 									<button
 										key={w.id}
@@ -79,7 +80,7 @@ export function SolanaConnect({ wallet }: Props) {
 										<span className={css.name}>{w.name}</span>
 										<span className={css.state}>
 											{wallet.remembered === w.id && !busy && (
-												<span className={css.last}>last used</span>
+												<span className={css.last}>{t("last used")}</span>
 											)}
 											{state}
 										</span>

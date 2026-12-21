@@ -67,13 +67,13 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 		w && funded.some((e) => w.legs[e.i] && e.amt > w.legs[e.i].assetBalance);
 
 	// Each funded leg goes through its vault's deposit, which rejects anything
-	// under `mandate.minDepositUsd` — so a small leg would revert the whole call.
+	// under `mandate.minDepositUsd` - so a small leg would revert the whole call.
 	const belowMin = funded.find(
 		(e) => mins && mins[e.i] !== undefined && mins[e.i] > 0n && e.amt < mins[e.i],
 	);
 	const minText =
 		belowMin && mins
-			? `${x.legs[belowMin.i].assetSymbol} leg is below this vault's minimum deposit — deposit at least ${fmtAmount(
+			? `${x.legs[belowMin.i].assetSymbol} leg is below this vault's minimum deposit - deposit at least ${fmtAmount(
 					mins[belowMin.i],
 					4,
 					BigInt(x.legs[belowMin.i].assetDecimals),
@@ -184,7 +184,7 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 			)}
 
 			<p className="small muted" style={{ marginBottom: 10 }}>
-				{x.label} — {x.legs[0].tranche} spread across {x.legs.map((l) => l.assetSymbol).join(" + ")}.
+				{x.label} - {x.legs[0].tranche} spread across {x.legs.map((l) => l.assetSymbol).join(" + ")}.
 			</p>
 
 			{x.legs.map((leg, i) => (

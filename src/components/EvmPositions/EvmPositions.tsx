@@ -6,6 +6,7 @@ import { shareDecimalsOf, type Pool } from "../../lib/pools.ts";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
 import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import pos from "../PositionsPanel/PositionsPanel.module.css";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	data: ProtocolData | null;
@@ -39,10 +40,10 @@ export function EvmPositions({ data, pool, wallet, onDone }: Props) {
 		setNote(null);
 		try {
 			const hash = await wallet.send(to, payload);
-			setNote(`${done} ${hash.slice(0, 10)}…`);
+			setNote(`${t(done)} ${hash.slice(0, 10)}…`);
 			setTimeout(onDone, 4000);
 		} catch (e) {
-			const msg = e instanceof Error ? e.message : "Transaction rejected";
+			const msg = e instanceof Error ? e.message : t("Transaction rejected");
 			setNote(/reject|denied|cancel/i.test(msg) ? null : msg);
 		} finally {
 			setBusy(null);
@@ -51,7 +52,7 @@ export function EvmPositions({ data, pool, wallet, onDone }: Props) {
 
 	return (
 		<section className={pos.panel}>
-			<h2 className={pos.title}>Your positions</h2>
+			<h2 className={pos.title}>{t("Your positions")}</h2>
 			<div className={pos.list}>
 				{w.positions.map((p) => {
 					const matured = p.pendingShares > 0n && now >= p.unlockAt;
@@ -66,15 +67,14 @@ export function EvmPositions({ data, pool, wallet, onDone }: Props) {
 										<span className="muted"> {label}</span>
 									</div>
 									<div className="muted small num">
-										{fmtAmount(p.shares + p.pendingShares, 4, sd)} shares
+										{t("{amount} shares", { amount: fmtAmount(p.shares + p.pendingShares, 4, sd) })}
 									</div>
 								</div>
 							</div>
 
 							{waiting && (
 								<p className={pos.hint}>
-									{fmtAmount(p.pendingShares, 4, sd)} exiting · available in{" "}
-									{fmtDuration(p.unlockAt - now)}
+									{t("{amount} exiting · available in {time}", { amount: fmtAmount(p.pendingShares, 4, sd), time: fmtDuration(p.unlockAt - now) })}
 								</p>
 							)}
 
@@ -94,7 +94,7 @@ export function EvmPositions({ data, pool, wallet, onDone }: Props) {
 											)
 										}
 									>
-										{busy === `w${p.trancheId}` ? "Sending…" : "Withdraw"}
+										{busy === `w${p.trancheId}` ? t("Sending…") : t("Withdraw")}
 									</button>
 								)}
 								{matured && (
@@ -110,7 +110,7 @@ export function EvmPositions({ data, pool, wallet, onDone }: Props) {
 											)
 										}
 									>
-										{busy === `c${p.trancheId}` ? "Sending…" : "Claim"}
+										{busy === `c${p.trancheId}` ? t("Sending…") : t("Claim")}
 									</button>
 								)}
 							</div>

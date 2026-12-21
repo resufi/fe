@@ -59,7 +59,7 @@ export const CHAPTERS: Chapter[] = [
 	{
 		slug: "07-limits",
 		title: "Limits",
-		blurb: "What the protocol does not do — the honest boundaries.",
+		blurb: "What the protocol does not do - the honest boundaries.",
 		source: limits,
 	},
 	{

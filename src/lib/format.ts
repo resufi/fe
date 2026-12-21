@@ -1,4 +1,5 @@
 import { DECIMALS } from './units.ts';
+import { t } from "../i18n/index.ts";
 
 const ONE = 10n ** DECIMALS;
 
@@ -59,9 +60,9 @@ export function fmtApy(fraction: number): string {
 
 export function fmtDuration(seconds: number): string {
     const days = Math.round(seconds / 86400);
-    if (days >= 1) return days === 1 ? '1 day' : `${days} days`;
+    if (days >= 1) return t("{count} days", { count: days });
     const hours = Math.round(seconds / 3600);
-    return hours === 1 ? '1 hour' : `${hours} hours`;
+    return t("{count} hours", { count: hours });
 }
 
 export function shortAddress(a: string): string {

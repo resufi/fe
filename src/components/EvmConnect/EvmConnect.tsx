@@ -7,6 +7,7 @@ import { isMobile } from "../../lib/evmWallets.ts";
 import { CHAIN_BRAND } from "../../lib/chainBrand.ts";
 import type { ChainId } from "../../lib/chains.ts";
 import css from "../SolanaConnect/SolanaConnect.module.css";
+import { t } from "../../i18n/index.ts";
 
 type Props = { wallet: EvmWallet; chain: ChainId };
 
@@ -119,7 +120,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 				className={css.button}
 				style={brandStyle(chain)}
 				onClick={() => void wallet.disconnect()}
-				title={`${wallet.address} · click to disconnect`}
+				title={t("{address} · click to disconnect", { address: wallet.address })}
 			>
 				<ChainMark chain={chain} />
 				{short(wallet.address)}
@@ -136,7 +137,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 				onClick={() => setOpen(true)}
 			>
 				<ChainMark chain={chain} />
-				Connect Wallet
+				{t("wallet.button")}
 			</button>
 
 			{open && createPortal(
@@ -148,7 +149,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 						className={css.modal}
 						role="dialog"
 						aria-modal="true"
-						aria-label="Connect wallet"
+						aria-label={t("Connect wallet")}
 					>
 						<ConnectHead onClose={() => setOpen(false)} />
 
@@ -156,14 +157,14 @@ export function EvmConnect({ wallet, chain }: Props) {
 							{wallet.entries.map((w) => {
 								const busy = wallet.connecting === w.id;
 								const state = busy
-									? "connecting…"
+									? t("connecting…")
 									: w.id === "walletconnect"
 										? isMobile()
-											? "open app"
-											: "scan QR"
+											? t("open app")
+											: t("scan QR")
 										: w.installed
-											? "ready"
-											: "install";
+											? t("ready")
+											: t("install");
 								return (
 									<button
 										key={w.id}
@@ -172,7 +173,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 										disabled={wallet.connecting !== null}
 										onClick={() => {
 											// WalletConnect opens its own modal and an
-											// uninstalled wallet opens a new tab — in both cases
+											// uninstalled wallet opens a new tab - in both cases
 											// our picker should get out of the way instead of
 											// stacking behind theirs. Installed wallets keep the
 											// picker open to show the "connecting…" state, and it
@@ -185,7 +186,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 										<span className={css.name}>{w.name}</span>
 										<span className={css.state}>
 											{wallet.remembered === w.id && !busy && (
-												<span className={css.last}>last used</span>
+												<span className={css.last}>{t("last used")}</span>
 											)}
 											{state}
 										</span>
