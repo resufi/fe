@@ -171,8 +171,10 @@ export default function App() {
 				</span>
 				<span className={css.actions}>
 					<TourButton />
-					<LangSwitch />
-					<ThemeToggle />
+					<span className={css.desktopOnly}>
+						<LangSwitch />
+						<ThemeToggle />
+					</span>
 					<AccountButton />
 					<NetworkControls chain={chain} solana={solana} evm={evm} />
 				</span>

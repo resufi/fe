@@ -248,3 +248,13 @@
 		padding: var(--s4);
 	}
 }
+
+.desktopOnly {
+	display: contents;
+}
+
+@media (max-width: 560px) {
+	.desktopOnly {
+		display: none;
+	}
+}
