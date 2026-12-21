@@ -1,4 +1,5 @@
 import './polyfills';
+import { useLang } from './i18n/index.ts';
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -27,10 +28,12 @@ const manifestUrl =
 function Root() {
     const theme = useTheme();
     const route = useRoute();
+    const lang = useLang();
 
     return (
         <TonConnectUIProvider
             manifestUrl={manifestUrl}
+            language={lang === "ru" ? "ru" : "en"}
             uiPreferences={{ theme: theme === "dark" ? THEME.DARK : THEME.LIGHT }}
         >
             {route.kind === "app" ? (

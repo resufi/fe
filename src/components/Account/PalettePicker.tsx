@@ -3,13 +3,14 @@ import { useTheme } from "../../hooks/useTheme.ts";
 import { CHART_PALETTES, readChartPalette, setChartPalette } from "../../lib/chartPalette.ts";
 import chip from "../PoolControls/PoolControls.module.css";
 import css from "./Account.module.css";
+import { t } from "../../i18n/index.ts";
 
 export function PalettePicker() {
 	const theme = useTheme();
 	const [on, setOn] = useState(readChartPalette);
 
 	return (
-		<div className={css.pools} role="radiogroup" aria-label="Chart colours">
+		<div className={css.pools} role="radiogroup" aria-label={t("Chart colours")}>
 			{CHART_PALETTES.map((o) => (
 				<button
 					key={o.id}
@@ -27,7 +28,7 @@ export function PalettePicker() {
 							<i key={c} style={{ background: c }} />
 						))}
 					</span>
-					{o.label}
+					{t(o.label)}
 				</button>
 			))}
 		</div>

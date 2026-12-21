@@ -28,6 +28,8 @@ import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 import { useTrackerOnMount } from "../../hooks/useTrackerOnMount.ts";
 import { useTrackPageTime } from "../../hooks/useTrackPageTime.ts";
 import { useAnalyticsUser } from "../../hooks/useAnalyticsUser.ts";
+import { t } from "../../i18n/index.ts";
+import { LangSwitch } from "../LangSwitch/LangSwitch.tsx";
 
 const PoolCharts = lazy(() =>
 	import("../Charts/PoolCharts.tsx").then((m) => ({ default: m.PoolCharts })),
@@ -124,23 +126,24 @@ export function AccountPage() {
 	useTrackPageTime("Account page");
 
 	useEffect(() => {
-		document.title = "Account — Resu";
+		document.title = t("Account — Resu");
 		window.scrollTo(0, 0);
 		return () => {
-			document.title = "Resu — choose your risk on any asset";
+			document.title = t("Resu — choose your risk on any asset");
 		};
 	}, []);
 
 	return (
 		<div className={app.page}>
 			<header className={app.topbar}>
-				<a className={`${app.brand} ${css.home}`} href="#/" aria-label="Resu app">
+				<a className={`${app.brand} ${css.home}`} href="#/" aria-label={t("Resu app")}>
 					<Logo />
 					<span className={app.brandName}>Resu</span>
 				</a>
 				<span className={app.actions}>
+					<LangSwitch />
 					<ThemeToggle />
-					<a className={tour.button} href="#/" aria-label="Back to app">
+					<a className={tour.button} href="#/" aria-label={t("Back to app")}>
 						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
 							<path
 								d="M19 12H5.5M11 6l-6 6 6 6"
@@ -174,12 +177,12 @@ export function AccountPage() {
 			<div className={css.grid}>
 				<TierCard state={tier} address={primary} addresses={pointAddresses} />
 
-				<section className={`${css.wide} ${css.poolBar}`} aria-label="Pools">
+				<section className={`${css.wide} ${css.poolBar}`} aria-label={t("Pools")}>
 					<div className={css.poolBarHead}>
-						<h2 className={css.cardTitle}>Pools</h2>
+						<h2 className={css.cardTitle}>{t("Pools")}</h2>
 						<PalettePicker />
 					</div>
-						<div className={css.pools} role="radiogroup" aria-label="Pool">
+						<div className={css.pools} role="radiogroup" aria-label={t("Pool")}>
 							<button
 								type="button"
 								role="radio"
@@ -190,7 +193,7 @@ export function AccountPage() {
 									trackMetrics({ eventMessage: "Account pool selected", pool_id: "all", pool_name: "All" });
 								}}
 							>
-								All
+								{t("All")}
 							</button>
 							{POOLS.filter((p) => p.deployed).map((p) => (
 								<button
@@ -217,7 +220,7 @@ export function AccountPage() {
 				</section>
 
 				<section className={`${css.card} ${css.wide}`}>
-					<h2 className={css.cardTitle}>Your positions · {all ? "All pools" : pool.label}</h2>
+					<h2 className={css.cardTitle}>{t("Your positions")} · {all ? t("All pools") : pool.label}</h2>
 					<Suspense fallback={<PositionsSkeleton />}>
 						<PositionsChart
 							pool={all ? "all" : pool.id}

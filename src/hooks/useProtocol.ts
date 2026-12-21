@@ -46,6 +46,7 @@ import {
     TrancheState,
     VaultState,
 } from '../lib/chain';
+import { t } from "../i18n/index.ts";
 
 export type MyPosition = {
     trancheId: number;
@@ -163,7 +164,7 @@ export function useProtocol(
 
                 setData({ ...base, wallet: null });
                 if (!pool.solana) {
-                    throw new Error("This Solana vault is not deployed yet.");
+                    throw new Error(t("This Solana vault is not deployed yet."));
                 }
                 const w = await readSolanaWallet(solanaAddress, tranches, pool.solana);
                 setData({ ...base, wallet: w });
@@ -190,12 +191,10 @@ export function useProtocol(
                     const h = hoursUntilUsMarketOpen();
                     const when =
                         h <= 0
-                            ? "shortly"
-                            : h === 1
-                                ? "in about 1 hour"
-                                : `in about ${h} hours`;
+                            ? t("shortly")
+                            : t("in about {count} hours", { count: h });
                     setPaused(
-                        `Markets are on pause — stocks trade on weekdays only. The pool is live; prices and values resume when the market reopens ${when}.`,
+                        t("Markets are on pause — stocks trade on weekdays only. The pool is live; prices and values resume when the market reopens {when}.", { when }),
                     );
                     v = { nav: 0n, values: [0n, 0n, 0n], totalShares: [0n, 0n, 0n] };
                 }

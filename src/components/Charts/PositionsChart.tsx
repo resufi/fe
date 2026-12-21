@@ -7,6 +7,7 @@ import { EChart, type Palette } from "./EChart.tsx";
 import { dateLabel } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
 import { POSITIONS_HEIGHT } from "./ChartsSkeleton.tsx";
+import { locale, t } from "../../i18n/index.ts";
 
 const ORDER = [2, 1, 0];
 
@@ -70,7 +71,7 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 				textStyle: { color: p.fg, fontFamily: p.sans, fontSize: 12 },
 				formatter: (items: { marker: string; seriesName: string; value: [number, number] }[]) => {
 					if (!items.length) return "";
-					const when = new Date(items[0].value[0]).toLocaleString("en-US", {
+					const when = new Date(items[0].value[0]).toLocaleString(locale(), {
 						month: "short",
 						day: "numeric",
 						hour: "2-digit",
@@ -82,7 +83,7 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 					return [
 						`<div style="color:${p.muted};margin-bottom:4px">${when}</div>`,
 						...items.map((i) => row(`${i.marker}${i.seriesName}`, money(i.value[1]))),
-						`<div style="border-top:1px solid ${p.line};margin-top:6px;padding-top:6px">${row("Total", money(total), true)}</div>`,
+						`<div style="border-top:1px solid ${p.line};margin-top:6px;padding-top:6px">${row(t("Total"), money(total), true)}</div>`,
 					].join("");
 				},
 			},
@@ -134,21 +135,22 @@ export function PositionsChart({ addresses, pool }: { addresses: string[]; pool:
 			<>
 				<div className={`${css.emptyBox} ${css.positionsEmpty}`} style={{ height: POSITIONS_HEIGHT }}>
 					<p className={css.note}>
-						No positions in{" "}
-						{pool === "all" ? "any pool" : (POOLS.find((p) => p.id === pool)?.label ?? "this pool")} yet.
+						{pool === "all"
+							? t("No positions in any pool yet.")
+							: t("No positions in {pool} yet.", { pool: POOLS.find((p) => p.id === pool)?.label ?? "—" })}
 						<br />
-						<a href="#/">Open the app</a> to make a deposit. Its value is tracked here over time.
+						<a href="#/">{t("Open the app")}</a> {t("to make a deposit. Its value is tracked here over time.")}
 					</p>
 				</div>
-				<p className={css.foot}>Recorded in this browser each time the app reads your positions.</p>
+				<p className={css.foot}>{t("Recorded in this browser each time the app reads your positions.")}</p>
 			</>
 		);
 	}
 
 	return (
 		<>
-			<EChart build={build} height={POSITIONS_HEIGHT} label="Your positions over time" />
-			<p className={css.foot}>Recorded in this browser each time the app reads your positions.</p>
+			<EChart build={build} height={POSITIONS_HEIGHT} label={t("Your positions over time")} />
+			<p className={css.foot}>{t("Recorded in this browser each time the app reads your positions.")}</p>
 		</>
 	);
 }

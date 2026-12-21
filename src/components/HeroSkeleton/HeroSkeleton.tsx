@@ -4,6 +4,7 @@ import type { PoolKind } from "../../lib/pools.ts";
 import { rateCaption } from "../Waterfall/Waterfall.tsx";
 import wf from "../Waterfall/Waterfall.module.css";
 import css from "./HeroSkeleton.module.css";
+import { t } from "../../i18n/index.ts";
 
 const Ghost = ({ children }: { children: ReactNode }) => (
 	<span className={css.ghost}>{children}</span>
@@ -26,16 +27,16 @@ export const HeroSkeleton = ({
 	asset?: string;
 	priceFeed?: "chainlink";
 }) => (
-	<section className={wf.wf} data-skeleton aria-busy="true" aria-label="Loading pool">
+	<section className={wf.wf} data-skeleton aria-busy="true" aria-label={t("Loading pool")}>
 		<header className={wf.head}>
 			{controls}
 			<div className={wf.headline}>
 				<h2 className={wf.title}>
-					<Ghost>Risk tiers — protected on top, a loss hits the bottom first</Ghost>
+					<Ghost>{t("Risk tiers")} {t("— protected on top, a loss hits the bottom first")}</Ghost>
 				</h2>
 				{!empty && (
 					<span className="muted small">
-						<Ghost>0.00 {asset} pooled</Ghost>
+						<Ghost>{t("{amount} {asset} pooled", { amount: "0.00", asset })}</Ghost>
 					</span>
 				)}
 			</div>
@@ -52,7 +53,7 @@ export const HeroSkeleton = ({
 							</span>
 						</span>
 						<span className={wf.order}>
-							<Hidden>{TRANCHES[id].order}</Hidden>
+							<Hidden>{t(TRANCHES[id].order)}</Hidden>
 						</span>
 					</span>
 					<span className={wf.figures}>
@@ -60,7 +61,7 @@ export const HeroSkeleton = ({
 							<Hidden>+0.00%</Hidden>
 						</span>
 						<span className={wf.caption}>
-							<Hidden>{rateCaption(id, kind)}</Hidden>
+							<Hidden>{t(rateCaption(id, kind))}</Hidden>
 						</span>
 						<span className={`${wf.pool} num`}>
 							<Hidden>0 USD</Hidden>
@@ -72,27 +73,26 @@ export const HeroSkeleton = ({
 
 		{empty ? (
 			<p className="muted small">
-				<Ghost>No deposits yet — be the first. Your deposit sets the starting mix.</Ghost>
+				<Ghost>{t("No deposits yet — be the first. Your deposit sets the starting mix.")}</Ghost>
 			</p>
 		) : kind === "coupon" ? (
 			<p className={wf.capNote}>
 				<Ghost>
-					Your tier's value tracks the pool live. Aggressive absorbs a drop first,
-					then Balanced, and Protected only if both are used up.
+					{t("Your tier's value tracks the pool live. Aggressive absorbs a drop first, then Balanced, and Protected only if both are used up.")}
 				</Ghost>
 			</p>
 		) : (
 			<div className={wf.cap}>
 				<div className={wf.bar} />
 				<p className={wf.capNote}>
-					<Ghost>Loss buffer: 0.00. A loss larger than this is rejected outright.</Ghost>
+					<Ghost>{t("Loss buffer:")} 0.00{t(". A loss larger than this is rejected outright.")}</Ghost>
 				</p>
 			</div>
 		)}
 
 		{priceFeed === "chainlink" && (
 			<p className={wf.feed}>
-				<Ghost>Prices provided by ⬡ Chainlink</Ghost>
+				<Ghost>{t("Prices provided by")} ⬡ Chainlink</Ghost>
 			</p>
 		)}
 	</section>

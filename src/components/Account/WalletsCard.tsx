@@ -11,6 +11,7 @@ import { rememberAddress } from "../../lib/addressMemory.ts";
 import { SolanaConnect } from "../SolanaConnect/SolanaConnect.tsx";
 import { EvmConnect } from "../EvmConnect/EvmConnect.tsx";
 import css from "./Account.module.css";
+import { t } from "../../i18n/index.ts";
 
 const TON_BRAND = { bg: "#0098ea", fg: "#ffffff" };
 const SOLANA_BRAND = { bg: "#14151a", fg: "#ffffff" };
@@ -88,7 +89,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 					onClick={() => void tonUI.openModal()}
 				>
 					<TonMark size={13} />
-					Connect Wallet
+					{t("Connect Wallet")}
 				</button>
 			);
 		if (id === "solana")
@@ -141,9 +142,9 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 	}
 
 	return (
-		<section className={`${css.card} ${css.wide}`} aria-label="Wallets">
+		<section className={`${css.card} ${css.wide}`} aria-label={t("Wallets")}>
 			<header className={css.cardHead}>
-				<h2 className={css.cardTitle}>Wallets</h2>
+				<h2 className={css.cardTitle}>{t("Wallets")}</h2>
 				<span className={`${css.count} num`}>
 					{count}/{ROWS.length} networks connected
 				</span>
@@ -171,7 +172,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 										aria-expanded={menu === r.id}
 										onClick={() => setMenu((m) => (m === r.id ? null : r.id))}
 									>
-										{copied === r.id ? "Copied" : shortAddress(address)}
+										{copied === r.id ? t("Copied") : shortAddress(address)}
 										<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
 											<path
 												d="m6 9 6 6 6-6"
@@ -194,7 +195,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 													void copy(r.id, address);
 												}}
 											>
-												Copy address
+												{t("Copy address")}
 											</button>
 											<button
 												type="button"
@@ -205,7 +206,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 													void disconnect(r.id);
 												}}
 											>
-												Disconnect
+												{t("Disconnect")}
 											</button>
 										</span>
 									)}
