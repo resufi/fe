@@ -8,7 +8,6 @@ export function LangSwitch() {
 	const lang = useLang();
 	const [open, setOpen] = useState(false);
 	const root = useRef<HTMLSpanElement>(null);
-	const current = LANGS.find((l) => l.id === lang) ?? LANGS[0];
 
 	useEffect(() => {
 		if (!open) return;
@@ -28,13 +27,16 @@ export function LangSwitch() {
 		<span ref={root} className={css.wrap}>
 			<button
 				type="button"
-				className={`${toggle.toggle} ${css.button}`}
+				className={toggle.toggle}
 				aria-label={t("Language")}
 				aria-haspopup="menu"
 				aria-expanded={open}
 				onClick={() => setOpen((v) => !v)}
 			>
-				{current.short}
+				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+					<circle cx="12" cy="12" r="9" />
+					<path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
+				</svg>
 			</button>
 			{open && (
 				<span className={css.menu} role="menu">
