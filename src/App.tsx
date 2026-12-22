@@ -30,7 +30,8 @@ import { loadCategory, saveCategory, type CategoryId } from "./lib/categories.ts
 import { poolsOfCategory } from "./lib/pools.ts";
 import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
 import { evmChain, EVM_CHAINS, valueDecimals } from "./lib/evm.ts";
-import { loadPool, savePool, shareDecimalsOf, type Pool } from "./lib/pools.ts";
+import { findPool, loadPool, savePool, shareDecimalsOf, type Pool } from "./lib/pools.ts";
+import { navigate, parseRoute, useRoute } from "./lib/route.ts";
 import {
 	DetailsSkeleton,
 	FormSkeleton,
@@ -58,15 +59,27 @@ function connectPrompt(chain: ChainId, network: string): string {
 
 const APP_OPENED = { event_type: "App page opened" };
 
+const initialLinkPool = () => {
+	const r = parseRoute(
+		typeof location === "undefined" ? "" : location.pathname,
+		typeof location === "undefined" ? "" : location.hash,
+	);
+	return r.kind === "app" && r.pool ? findPool(r.pool) : undefined;
+};
+
 export default function App() {
+	const route = useRoute();
 	const [pool, setPoolState] = useState<Pool>(() => {
+		// A link like /base-cbbtc wins over everything else.
+		const fromLink = initialLinkPool();
+		if (fromLink) return fromLink;
 		// A remembered category decides the starting pool: coming back to the app
 		// must land where the person left, not on the first pool overall.
 		const saved = loadCategory();
 		return (saved ? poolsOfCategory(saved)[0] : undefined) ?? loadPool();
 	});
 	const [category, setCategoryState] = useState<CategoryId>(
-		() => loadCategory() ?? pool.category,
+		() => initialLinkPool()?.category ?? loadCategory() ?? pool.category,
 	);
 	const solana = useSolanaWallet();
 	const held = useHeightHold();
@@ -87,7 +100,31 @@ export default function App() {
 		setPoolState(p);
 		savePool(p.id);
 		saveChain(p.chain);
+		// Keep the address bar shareable: every asset has its own link.
+		navigate(`/${p.id}`, { replace: true });
 	}
+
+	// A pasted / edited link, or the browser's Back button returning from docs.
+	useEffect(() => {
+		if (route.kind !== "app" || !route.pool) return;
+		const p = findPool(route.pool);
+		if (!p) return;
+		setPoolState((cur) => (cur.id === p.id ? cur : p));
+		setCategoryState(p.category);
+		savePool(p.id);
+		saveCategory(p.category);
+		saveChain(p.chain);
+	}, [route]);
+
+	// Plain entry: put the current pool into the URL so it can be copied. Old
+	// hash links (#/base-cbbtc) are rewritten to the clean path too.
+	useEffect(() => {
+		const clean = route.kind === "app" && route.pool && findPool(route.pool);
+		if (clean && !location.hash.startsWith("#/")) return;
+		navigate(`/${pool.id}`, { replace: true });
+		// Only on mount; later pool changes go through switchPool.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
 
 	function pickCategory(id: CategoryId) {
 		if (id === category) return;
@@ -240,6 +277,8 @@ export default function App() {
 										decimals={valueDecimals(pool)}
 										kind={pool.kind}
 										priceFeed={pool.priceFeed}
+										underlying={pool.asset}
+										stock={pool.category === "stocks"}
 										controls={controls}
 										selected={selected}
 										onSelect={(id) => {

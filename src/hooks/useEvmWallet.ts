@@ -26,6 +26,13 @@ export type EvmEntry = {
 	url?: string;
 };
 
+export type TypedDataPayload = {
+	domain: Record<string, unknown>;
+	types: Record<string, { name: string; type: string }[]>;
+	primaryType: string;
+	message: Record<string, unknown>;
+};
+
 export type EvmWallet = {
 	address: string | null;
 	chainId: number | null;
@@ -41,6 +48,7 @@ export type EvmWallet = {
 
 	chainName: string;
 	send: (to: string, data: string) => Promise<string>;
+	signTypedData: (typed: TypedDataPayload) => Promise<string>;
 };
 
 const WC = "walletconnect";
@@ -303,6 +311,25 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		[active, address, chainId, target],
 	);
 
+	const signTypedData = useCallback(
+		async (typed: TypedDataPayload): Promise<string> => {
+			const p = active?.provider;
+			if (!p || !address) throw new Error(t("Wallet is not connected"));
+			if (chainId !== target.chainId) {
+				throw new Error(t("Switch the wallet to {chain} first", { chain: target.name }));
+			}
+			const sig = (await p.request({
+				method: "eth_signTypedData_v4",
+				params: [address, JSON.stringify(typed)],
+			})) as string;
+			if (typeof sig !== "string" || !/^0x[0-9a-fA-F]{130}$/.test(sig)) {
+				throw new Error(t("Signature rejected"));
+			}
+			return sig;
+		},
+		[active, address, chainId, target],
+	);
+
 	return {
 		address,
 		chainId,
@@ -316,5 +343,6 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		disconnect,
 		switchChain,
 		send,
+		signTypedData,
 	};
 }
