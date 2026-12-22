@@ -24,7 +24,7 @@ We do not collect or process:
 
 - your name, email address, phone number or postal address;
 - government identifiers, identity documents or KYC data;
-- your private keys or seed phrase — the Interface never asks for them and never has access to them;
+- your private keys or seed phrase - the Interface never asks for them and never has access to them;
 - your transaction history for marketing purposes;
 - advertising identifiers or cross-site tracking data.
 
@@ -60,7 +60,7 @@ These providers operate independently and process requests under their own priva
 
 ### Hosting
 
-The Interface is served as a static site. The hosting provider may process standard technical data — such as IP address, user agent, requested URL and timestamps — in server logs for security, abuse prevention and operational purposes, as is typical for any website.
+The Interface is served as a static site. The hosting provider may process standard technical data - such as IP address, user agent, requested URL and timestamps - in server logs for security, abuse prevention and operational purposes, as is typical for any website.
 
 ## 4. How information is used
 
@@ -135,7 +135,7 @@ If you are a California resident, you may have rights under the CCPA/CPRA, inclu
 
 ### EEA, UK and Switzerland residents
 
-If you are in the EEA, the UK or Switzerland, we process personal data only where we have a lawful basis to do so — typically your consent, the performance of a contract, compliance with a legal obligation, or our legitimate interests in operating and securing the Interface. You may withdraw consent at any time where processing is based on consent.
+If you are in the EEA, the UK or Switzerland, we process personal data only where we have a lawful basis to do so - typically your consent, the performance of a contract, compliance with a legal obligation, or our legitimate interests in operating and securing the Interface. You may withdraw consent at any time where processing is based on consent.
 
 ## 13. Children
 
@@ -155,4 +155,4 @@ Questions about this Policy can be sent to the Resu team by opening an issue in 
 
 ---
 
-**Documentation:** [Resu documentation](#/docs) · **Terms:** [Terms of Service](#/terms)
+**Documentation:** [Resu documentation](/docs) · **Terms:** [Terms of Service](/terms)

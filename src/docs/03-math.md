@@ -51,12 +51,12 @@ Junior is zeroed first, then Middle, and only then is Senior touched.
 pool drawdown  <  (j + m)      ← the whole Junior+Middle buffer
 ```
 
-So the buffer must exceed the asset's worst historical drawdown — that is how the
+So the buffer must exceed the asset's worst historical drawdown - that is how the
 weights are chosen (see §4).
 
 ---
 
-## 2. Fee model — how a 2% fee becomes 10%+
+## 2. Fee model - how a 2% fee becomes 10%+
 
 ### 2.1 Mechanism
 
@@ -121,17 +121,17 @@ the leverage:
 | 10 / 20 / 70 | 7.0 | ≈ +14% | **~18%+** |
 | 30 / 30 / 40 | 1.33 | ≈ +2.7% | **~7%** |
 
-A thin Junior under a thick Senior means a very high Junior rate — **and very thin
+A thin Junior under a thick Senior means a very high Junior rate - **and very thin
 protection** for Middle, and faster wipeout for Junior. The trade-off is set by
 the asset's drawdown (§4).
 
 ---
 
-## 3. Coupon model — leverage on price
+## 3. Coupon model - leverage on price
 
 The asset produces nothing itself; its value is read from an oracle (Chainlink /
 HyperCore). Senior and Middle take **fixed coupons** `c_s`, `c_m`; Junior takes the
-rest — i.e. the whole price move on the whole pool, minus the coupons paid.
+rest - i.e. the whole price move on the whole pool, minus the coupons paid.
 
 ### 3.1 Junior's return
 
@@ -196,10 +196,10 @@ drawdown**, so Senior survives an entry at the top. From that, each pool's weigh
 
 Three dials set at deployment, then frozen:
 
-1. **Buffer** `j+m` — above the asset's worst drawdown, so Senior stays whole.
-2. **Coupon or fee** — the price of protection, from the asset's return and hack
+1. **Buffer** `j+m` - above the asset's worst drawdown, so Senior stays whole.
+2. **Coupon or fee** - the price of protection, from the asset's return and hack
    statistics.
-3. **The split** `j/m/s` — more weight on Senior means more leverage (and yield)
+3. **The split** `j/m/s` - more weight on Senior means more leverage (and yield)
    for Junior.
 
 Plug in any token's volatility and yield, and every tier's return follows.
@@ -228,11 +228,11 @@ multiplier `s/j = 3`, so a 2% fee → ~+5.8 pts for Junior.
 | MSFT | Base | MSFTc | 20/20/60 | 6% | 10% | 5.0× | +5.6% |
 | NVDA | Base | NVDAc | 30/30/40 | 7% | 12% | 3.3× | +6.4% |
 | WETH | Arbitrum | WETH | 35/35/30 | 6% | 10% | 2.9× | +5.3% |
-| aprMON | Monad | aprMON | — | — | — | — | — |
+| aprMON | Monad | aprMON | - | - | - | - | - |
 
 > Coupon and fee rates are **mandate parameters**, immutable after deployment. The
 > numbers above are the current calibration; changing a rate means a new pool. The
-> Monad aprMON pool is a coupon pool over a staked LST — its price feed is
+> Monad aprMON pool is a coupon pool over a staked LST - its price feed is
 > `MON/USD × aprMON-rate`, so the staking yield flows into NAV on top of the MON
 > price move (see [Chains](05-chains.md)).
 

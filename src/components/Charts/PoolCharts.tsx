@@ -8,18 +8,19 @@ import { annualised, readSharePrices, recordSharePrice } from "../../lib/sharePr
 import { trancheApy } from "../Waterfall/Waterfall.tsx";
 import { EChart, type Palette } from "./EChart.tsx";
 import css from "./Charts.module.css";
+import { locale, t } from "../../i18n/index.ts";
 
 const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 const ORDER = [2, 1, 0];
 
 export const dateLabel = (t: number) =>
-	new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+	new Date(t).toLocaleDateString(locale(), { month: "short", day: "numeric" });
 
 type Props = { pool: Pool; data: ProtocolData; decimals: number; asset: string };
 
 export function PoolCharts({ pool, data, decimals, asset }: Props) {
 	return (
-		<section className={css.row} aria-label="Pool charts">
+		<section className={css.row} aria-label={t("Pool charts")}>
 			<YieldCard pool={pool} data={data} />
 			<MixCard data={data} decimals={decimals} asset={asset} />
 		</section>
@@ -101,7 +102,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 			} else {
 				const pts = (history ?? []).filter((h) => h.t >= from);
 				series = [
-					{ name: "Base yield", color: p.muted, base: true, points: pts.map((h) => [h.t, h.apy] as [number, number]) },
+					{ name: t("Base yield"), color: p.muted, base: true, points: pts.map((h) => [h.t, h.apy] as [number, number]) },
 					...ORDER.map((id) => ({
 						name: TRANCHES[id].name,
 						color: p.tranche[id],
@@ -126,7 +127,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 				},
 				tooltip: {
 					...tooltip(p),
-					valueFormatter: (v: unknown) => (typeof v === "number" ? pct(v) : "—"),
+					valueFormatter: (v: unknown) => (typeof v === "number" ? pct(v) : "-"),
 				},
 				xAxis: {
 					type: "time",
@@ -179,12 +180,12 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 	return (
 		<article className={css.card}>
 			<header className={css.head}>
-				<h3 className={css.title}>Yield over time</h3>
+				<h3 className={css.title}>{t("Yield over time")}</h3>
 				{(
 					<div
 						className={css.ranges}
 						role="group"
-						aria-label="Range"
+						aria-label={t("Range")}
 						style={empty ? { visibility: "hidden" } : undefined}
 					>
 						{RANGES.map((r) => (
@@ -195,7 +196,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 								aria-pressed={range === r.id}
 								onClick={() => setRange(r.id)}
 							>
-								{r.label}
+								{t(r.label)}
 							</button>
 						))}
 					</div>
@@ -203,21 +204,21 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 			</header>
 			{empty ? (
 				<div className={css.emptyBox} style={{ height: 260 }}>
-					<p className={css.note}>No public yield history for {pool.asset} yet.</p>
+					<p className={css.note}>{t("No public yield history for {asset} yet.", { asset: pool.asset })}</p>
 				</div>
 			) : history === undefined && !coupon ? (
 				<div className={css.loading} style={{ height: 260 }} />
 			) : (
-				<EChart build={build} label={`${pool.label} yield over time`} />
+				<EChart build={build} label={t("{pool} yield over time", { pool: pool.label })} />
 			)}
 			<p className={css.foot}>
 				{empty
-					? "The chart appears once a public source tracks this asset."
+					? t("The chart appears once a public source tracks this asset.")
 					: coupon
 					? prices.length && annualised(prices, 0).length
-						? "Protected and Balanced earn a fixed rate; Aggressive is its annualised share-price move, recorded in this browser."
-						: "Protected and Balanced earn a fixed rate; Aggressive takes the price move. Its line appears after a day of readings in this browser."
-					: "Tier rates are derived from the base yield at today's deposit mix. Source: DeFiLlama."}
+						? t("Protected and Balanced earn a fixed rate; Aggressive is its annualised share-price move, recorded in this browser.")
+							: t("Protected and Balanced earn a fixed rate; Aggressive takes the price move. Its line appears after a day of readings in this browser.")
+						: t("Tier rates are derived from the base yield at today's deposit mix. Source: DeFiLlama.")}
 			</p>
 		</article>
 	);
@@ -225,7 +226,7 @@ function YieldCard({ pool, data }: { pool: Pool; data: ProtocolData }) {
 
 function MixCard({ data, decimals, asset }: { data: ProtocolData; decimals: number; asset: string }) {
 	const values = ORDER.map((id) => Number(data.tranches[id].totalAssets) / 10 ** decimals);
-	return <TrancheDonut title="Deposits by tier" values={values} unit={asset} caption={`${asset} pooled`} />;
+	return <TrancheDonut title={t("Deposits by tier")} values={values} unit={asset} caption={t("{asset} pooled", { asset })} />;
 }
 
 export function TrancheDonut({
@@ -289,7 +290,7 @@ export function TrancheDonut({
 								value: values[i],
 								itemStyle: { color: p.tranche[id] },
 							}))
-						: [{ name: "Empty", value: 1, itemStyle: { color: p.line }, tooltip: { show: false } }],
+						: [{ name: t("Empty"), value: 1, itemStyle: { color: p.line }, tooltip: { show: false } }],
 				},
 			],
 		}),
@@ -302,14 +303,14 @@ export function TrancheDonut({
 			<header className={css.head}>
 				<h3 className={css.title}>{title}</h3>
 			</header>
-			<EChart build={build} label="Deposits split across tiers" />
+			<EChart build={build} label={t("Deposits split across tiers")} />
 			<ul className={css.legend}>
 				{ORDER.map((id, i) => (
 					<li key={id}>
 						<span className={css.dot} style={{ background: `var(--chart-${TRANCHES[id].key === "mezzanine" ? "mezz" : TRANCHES[id].key})` }} />
 						<span>{TRANCHES[id].name}</span>
 						<span className={`${css.val} num`}>
-							{total ? `${((values[i] / total) * 100).toFixed(1)}%` : "—"}
+							{total ? `${((values[i] / total) * 100).toFixed(1)}%` : "-"}
 						</span>
 					</li>
 				))}

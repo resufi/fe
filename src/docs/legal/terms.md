@@ -81,7 +81,7 @@ You retain ownership of your own content and data. You grant us no rights in you
 
 ## 9. Privacy
 
-Our collection and use of information is described in the [Privacy Policy](#/privacy), which forms part of these Terms.
+Our collection and use of information is described in the [Privacy Policy](/privacy), which forms part of these Terms.
 
 ## 10. Taxes
 
@@ -119,7 +119,7 @@ Because the smart contracts are deployed on public blockchains, changes to their
 
 ## 16. Suspension and termination
 
-We may suspend or terminate your access to the Interface at any time, with or without notice, if we reasonably believe you have breached these Terms, if required by law, or to protect the Interface or third parties. Sections that by their nature should survive termination — including intellectual property, disclaimers, limitation of liability, indemnification and governing law — will survive.
+We may suspend or terminate your access to the Interface at any time, with or without notice, if we reasonably believe you have breached these Terms, if required by law, or to protect the Interface or third parties. Sections that by their nature should survive termination - including intellectual property, disclaimers, limitation of liability, indemnification and governing law - will survive.
 
 Termination of access to the Interface does not affect your ability to interact with the smart contracts directly, nor does it affect any rights you may have under applicable law.
 
@@ -155,4 +155,4 @@ Questions about these Terms can be sent to the Resu team by opening an issue in 
 
 ---
 
-**Documentation:** [Resu documentation](#/docs) · **Privacy:** [Privacy Policy](#/privacy) · **Security:** the Resu pre-audit report is available from the footer of the Interface.
+**Documentation:** [Resu documentation](/docs) · **Privacy:** [Privacy Policy](/privacy) · **Security:** the Resu pre-audit report is available from the footer of the Interface.

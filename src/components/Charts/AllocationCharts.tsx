@@ -1,6 +1,7 @@
 import { TRANCHES } from "../../lib/config.ts";
 import { TrancheDonut } from "./PoolCharts.tsx";
 import css from "./Charts.module.css";
+import { t } from "../../i18n/index.ts";
 
 const ORDER = [2, 1, 0];
 
@@ -18,10 +19,10 @@ export function AllocationCharts({ holdings, loading }: { holdings: Holding[]; l
 	const total = rows.reduce((s, r) => s + r.total, 0);
 
 	return (
-		<section className={css.row} aria-label="Your allocation">
+		<section className={css.row} aria-label={t("Your allocation")}>
 			<article className={css.card}>
 				<header className={css.head}>
-					<h3 className={css.title}>Protocol TVL by pool</h3>
+					<h3 className={css.title}>{t("Protocol TVL by pool")}</h3>
 					<span className={`${css.val} num`}>{money(total)}</span>
 				</header>
 				{rows.length ? (
@@ -50,14 +51,14 @@ export function AllocationCharts({ holdings, loading }: { holdings: Holding[]; l
 					</ul>
 				) : (
 					<div className={css.emptyBox} style={{ height: 260 }}>
-						<p className={css.note}>{loading ? "Reading every pool…" : "Nothing is staked in the protocol yet."}</p>
+						<p className={css.note}>{loading ? t("Reading every pool…") : t("Nothing is staked in the protocol yet.")}</p>
 					</div>
 				)}
 				<p className={css.foot}>
 					Bar length is the pool's share of the protocol; colours are the tiers inside it.
 				</p>
 			</article>
-			<TrancheDonut title="Protocol TVL by tier" values={byTier} unit="USD" caption="USD staked" />
+			<TrancheDonut title={t("Protocol TVL by tier")} values={byTier} unit="USD" caption={t("USD staked")} />
 		</section>
 	);
 }

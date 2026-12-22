@@ -166,7 +166,7 @@ async function ensureAccount(
 // Deposits and claims CPI into marginfi on top of the token work, which can
 // exceed Solana's 200k default. Wallets simulate before signing, so an
 // under-funded budget shows up as a scary "could be malicious" warning rather
-// than a compute error — set it explicitly and simulate ourselves first.
+// than a compute error - set it explicitly and simulate ourselves first.
 const COMPUTE_UNITS = 600_000;
 
 async function finalize(
@@ -198,7 +198,7 @@ export async function preflight(transaction: Uint8Array): Promise<void> {
 	if (sim.value.err) {
 		const tail = (sim.value.logs ?? []).slice(-3).join(" ");
 		throw new Error(
-			`Transaction would fail: ${JSON.stringify(sim.value.err)}${tail ? ` — ${tail}` : ""}`,
+			`Transaction would fail: ${JSON.stringify(sim.value.err)}${tail ? ` - ${tail}` : ""}`,
 		);
 	}
 }
@@ -314,8 +314,8 @@ export async function buildClaim(
 			{ pubkey: ticketAddress(owner, trancheId, d), isSigner: false, isWritable: true },
 			{ pubkey: strategy?.program ?? SystemProgram.programId, isSigner: false, isWritable: false },
 			{ pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
-			// The program parses the strategy twice: once to accrue, then — because a
-			// payout may withdraw from the lending position — with the extra accounts
+			// The program parses the strategy twice: once to accrue, then - because a
+			// payout may withdraw from the lending position - with the extra accounts
 			// the marginfi withdraw CPI needs.
 			...(strategy
 				? [

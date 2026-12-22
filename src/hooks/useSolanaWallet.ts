@@ -19,6 +19,7 @@ import {
 } from "../lib/walletconnect.ts";
 import { preflight } from "../lib/solanaTx.ts";
 import { rememberAddress } from "../lib/addressMemory.ts";
+import { t } from "../i18n/index.ts";
 
 const STORAGE_KEY = "resu:solana-wallet";
 
@@ -105,7 +106,7 @@ export function useSolanaWallet() {
 			} catch {
 			}
 		} catch (e) {
-			const msg = e instanceof Error ? e.message : "Could not connect";
+			const msg = e instanceof Error ? e.message : t("Could not connect");
 
 			setError(/reject|denied|cancel|closed/i.test(msg) ? null : msg);
 		} finally {
@@ -131,7 +132,7 @@ export function useSolanaWallet() {
 
 			// Simulate on our side first. When the wallet's own simulation fails it
 			// shows a "this dApp may be malicious" screen; catching it here turns
-			// that into a readable error. A network hiccup must not block the send —
+			// that into a readable error. A network hiccup must not block the send -
 			// only a real simulation failure does.
 			try {
 				await preflight(transaction);

@@ -2,6 +2,8 @@ import type { TierState } from "../../hooks/useTier.ts";
 import { useId } from "react";
 import { POINTS_PER_USD_DAY, STARTER, TIERS } from "../../lib/tiers.ts";
 import css from "./TierBar.module.css";
+import { t } from "../../i18n/index.ts";
+import { navigate } from "../../lib/route.ts";
 
 function TierInfo({ current }: { current: string | null }) {
 	const id = useId();
@@ -11,8 +13,8 @@ function TierInfo({ current }: { current: string | null }) {
 				type="button"
 				className={css.info}
 				{...({ popovertarget: id } as object)}
-				aria-label="All tiers"
-				title="All tiers"
+				aria-label={t("All tiers")}
+				title={t("All tiers")}
 			>
 				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
 					<circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
@@ -21,12 +23,12 @@ function TierInfo({ current }: { current: string | null }) {
 			</button>
 			<div id={id} {...({ popover: "auto" } as object)} className={css.pop}>
 				<div className={css.popHead}>
-					<p className={css.popTitle}>Tiers</p>
+					<p className={css.popTitle}>{t("Tiers")}</p>
 					<button
 						type="button"
 						className={css.close}
 						{...({ popovertarget: id, popovertargetaction: "hide" } as object)}
-						aria-label="Close"
+						aria-label={t("Close")}
 					>
 						<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
 							<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -36,22 +38,22 @@ function TierInfo({ current }: { current: string | null }) {
 				<table className={css.popTable}>
 					<thead>
 						<tr>
-							<th>Tier</th>
-							<th>Deposit from</th>
-							<th>Points / day</th>
+							<th>{t("Tier")}</th>
+							<th>{t("Deposit from")}</th>
+							<th>{t("Points / day")}</th>
 						</tr>
 					</thead>
 					<tbody>
-						{TIERS.map((t) => (
-							<tr key={t.id} className={t.id === current ? css.popOn : undefined}>
-								<td>{t.name}</td>
-								<td className="num">${t.at.toLocaleString("en-US")}</td>
-								<td className="num">{Math.round(t.at * POINTS_PER_USD_DAY * t.boost).toLocaleString("en-US")}</td>
+						{TIERS.map((x) => (
+							<tr key={x.id} className={x.id === current ? css.popOn : undefined}>
+								<td>{x.name}</td>
+								<td className="num">${x.at.toLocaleString("en-US")}</td>
+								<td className="num">{Math.round(x.at * POINTS_PER_USD_DAY * x.boost).toLocaleString("en-US")}</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
-				<p className={css.popNote}>At the tier's minimum deposit. Every $1 earns 1 point a day, and higher tiers multiply it.</p>
+				<p className={css.popNote}>{t("At the tier's minimum deposit. Every $1 earns 1 point a day, and higher tiers multiply it.")}</p>
 			</div>
 		</>
 	);
@@ -60,13 +62,13 @@ function TierInfo({ current }: { current: string | null }) {
 function note(state: TierState) {
   const goal = (have: number, next: { at: number; name: string }) => (
     <>
-      {have}/<span className={css.goal}>{next.at}</span> <span className={css.to}>to {next.name}</span>
+      {have}/<span className={css.goal}>{next.at}</span> <span className={css.to}>{t("to {tier}", { tier: next.name })}</span>
     </>
   );
   if (!state.connected) return goal(0, { at: 100, name: "Novice" });
-  if (state.loading || state.deposited === null) return "Reading your deposits";
+  if (state.loading || state.deposited === null) return t("Reading your deposits");
   const { next } = state.progress;
-  if (!next) return "Top tier reached";
+  if (!next) return t("Top tier reached");
   return goal(Math.floor(state.deposited), next);
 }
 
@@ -75,7 +77,7 @@ function openWalletPicker() {
 		'[data-tour="wallet"] button, [data-tour="wallet"] [role="button"]',
 	);
 	if (el) el.click();
-	else location.hash = "#/";
+	else navigate("/");
 }
 
 export const TierBar = ({ state, plain = false }: { state: TierState; plain?: boolean }) => {
@@ -86,18 +88,18 @@ export const TierBar = ({ state, plain = false }: { state: TierState; plain?: bo
   return (
     <section
       className={`${css.wrap} ${locked ? css.locked : ""} ${plain ? css.plain : ""}`}
-      aria-label="Your tier"
+      aria-label={t("Your tier")}
       data-tier
     >
       {locked && (
 				<button type="button" className={css.overlay} onClick={openWalletPicker}>
-					<span className={css.cta}>Connect wallet</span>
+					<span className={css.cta}>{t("Connect wallet")}</span>
 				</button>
 			)}
       <div className={css.body} aria-hidden={locked || undefined}>
         <header className={css.head}>
           <span className={css.name}>
-            <span className={css.caption}>Tier</span>
+            <span className={css.caption}>{t("Tier")}</span>
             {tier?.name ?? STARTER}
             <TierInfo current={tier?.id ?? null} />
           </span>
@@ -110,7 +112,7 @@ export const TierBar = ({ state, plain = false }: { state: TierState; plain?: bo
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={known ? Math.round(ratio * 100) : 0}
-          aria-valuetext={`${tier?.name ?? STARTER}, ${Math.round(ratio * 100)} percent to the next tier`}
+          aria-valuetext={t("{tier}, {pct} percent to the next tier", { tier: tier?.name ?? STARTER, pct: Math.round(ratio * 100) })}
         >
           <div
             className={css.fill}

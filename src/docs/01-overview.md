@@ -11,7 +11,7 @@ numbers you can check.
 
 In staking and in most on-chain vaults, everyone loses the same.
 
-You put money in a pool, the pool loses 10% — you lose 10%. Your neighbour, who
+You put money in a pool, the pool loses 10% - you lose 10%. Your neighbour, who
 accepts any risk for yield, also loses 10%. And the retiree, who cares more about
 preserving than earning, also loses 10%.
 
@@ -31,7 +31,7 @@ in which they take a loss.
 | **Middle** | second, once Junior is burned | the middle one |
 | **Senior** | last, almost never | the lowest, but protected |
 
-Junior is not an "aggressive strategy" — it literally stands under the whole sum.
+Junior is not an "aggressive strategy" - it literally stands under the whole sum.
 Senior is protected not by a promise but by arithmetic: to reach its money, a
 loss must first eat both tiers below it.
 
@@ -60,7 +60,7 @@ Middle   −25%   took the remaining 500
 Senior     0%   did not notice
 ```
 
-**The pool loses $10,000.** Then everyone loses, fully — the protocol works no
+**The pool loses $10,000.** Then everyone loses, fully - the protocol works no
 miracles.
 
 ## Why Junior agrees to this
@@ -81,7 +81,7 @@ The exact arithmetic is in [Math](03-math.md).
 ## Where the money comes from
 
 From one honest place: the asset itself. A staking token appreciates on its own;
-a price asset moves with its market. Resu does **not** create yield — it
+a price asset moves with its market. Resu does **not** create yield - it
 **redistributes risk** and, with it, part of that yield, from whoever wants to
 sleep soundly to whoever is willing to backstop.
 
@@ -101,15 +101,15 @@ Details in [Chains](05-chains.md); addresses in [Deployments](06-deployments.md)
 
 ## What we don't promise
 
-This matters more than everything above — the full version is in
+This matters more than everything above - the full version is in
 [Limits](07-limits.md). In short:
 
 - **We don't protect the market price.** Resu orders losses **inside** the pool.
   If the asset itself falls against the dollar, all three tiers lose in dollars.
-- **Junior can lose everything** — not "dip", go to zero, first.
+- **Junior can lose everything** - not "dip", go to zero, first.
 - **There is a ceiling** on some pools: a loss beyond it is not absorbed and
   stays on depositors.
-- **The protocol earns nothing yet** — by design, so the market prices
+- **The protocol earns nothing yet** - by design, so the market prices
   protection first.
 
 ---

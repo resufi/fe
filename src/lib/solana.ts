@@ -102,7 +102,7 @@ function reader(buf: Uint8Array) {
 /**
  * Read a pool's state. The vault address is passed in, not taken from the
  * global artifact: Solana has several pools (JitoSOL, the P0 USDC vault) and a
- * fixed address here made every pool after the first read the wrong account —
+ * fixed address here made every pool after the first read the wrong account -
  * or, when that one was undeployed, show the wrong numbers silently.
  */
 export async function readSolanaVault(vaultAddress: string): Promise<SolanaVaultState> {
@@ -214,7 +214,7 @@ async function fetchAccountData(address: string): Promise<Uint8Array | null> {
  *
  * The keeper that ran `sync` every ten minutes is gone. Marginfi raises
  * `asset_share_value` on its own, so the position is worth more than the vault's
- * stored totals until someone touches the pool — and deposits and claims now
+ * stored totals until someone touches the pool - and deposits and claims now
  * sync on-chain in their own transaction. For display, the same pro-rata split is
  * computed here, with dust to senior, so the numbers on the page match what the
  * user's next transaction will book.
@@ -277,7 +277,7 @@ async function creditLiveYield(
 /**
  * The on-chain addresses a Solana pool needs. There is more than one
  * deployment (JitoSOL and the P0 USDC vault), and the global artifact is
- * empty whenever that particular vault was never deployed — so every PDA
+ * empty whenever that particular vault was never deployed - so every PDA
  * must be derived from the *pool's own* artifact, never the global one.
  */
 export type SolanaContracts = {

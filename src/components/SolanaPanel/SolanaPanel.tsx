@@ -9,6 +9,7 @@ import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
 import pos from "../PositionsPanel/PositionsPanel.module.css";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	data: ProtocolData;
@@ -50,17 +51,17 @@ export function SolanaPanel({
 	const w = data.wallet;
 
 	const problem = !wallet.address
-		? "Connect a wallet"
+		? t("Connect a wallet")
 		: !contracts
-			? "Pool is not deployed"
+			? t("Pool is not deployed")
 		: !w
-			? "Loading balance…"
+			? t("Loading balance…")
 			: raw && amount === null
-				? "Invalid amount"
+				? t("Invalid amount")
 				: amount !== null && amount < MIN_DEPOSIT
-					? "Amount too small"
+					? t("Amount too small")
 					: amount !== null && amount > w.balance
-						? "Exceeds your balance"
+						? t("Exceeds your balance")
 						: null;
 
 	async function submit(build: (owner: PublicKey) => Promise<Uint8Array>, done: string) {
@@ -77,12 +78,12 @@ export function SolanaPanel({
 				pool_name: asset,
 				eventProperties: done === "Deposited" ? { tranche: trancheId, amount: amount?.toString() } : undefined,
 			});
-			setNote(`${done} · ${sig.slice(0, 8)}…`);
+			setNote(`${t(done)} · ${sig.slice(0, 8)}…`);
 			setRaw("");
 
 			setTimeout(onDone, 3000);
 		} catch (e) {
-			const msg = e instanceof Error ? e.message : "Transaction failed";
+			const msg = e instanceof Error ? e.message : t("Transaction failed");
 
 			setNote(/reject|denied|cancel/i.test(msg) ? null : msg);
 		} finally {
@@ -94,7 +95,7 @@ export function SolanaPanel({
 		<>
 			<section className={css.panel}>
 				<header className={css.head}>
-					<h2 className={css.title}>Deposit into {meta.name}</h2>
+					<h2 className={css.title}>{t("Deposit into {tier}", { tier: meta.name })}</h2>
 					<button
 						type="button"
 						className={`${css.linkish} num`}
@@ -111,7 +112,7 @@ export function SolanaPanel({
 					placeholder="0"
 					value={raw}
 					onChange={(e) => setRaw(e.target.value)}
-					aria-label="Deposit amount"
+					aria-label={t("Deposit amount")}
 				/>
 
 				<button
@@ -124,16 +125,16 @@ export function SolanaPanel({
 						)
 					}
 				>
-					{busy ? "Sending…" : (problem ?? "Deposit")}
+					{busy ? t("Sending…") : (problem ?? t("Deposit"))}
 				</button>
 
 				{note && <p className={css.note}>{note}</p>}
-				<p className="muted small">Shares arrive as an SPL token you can transfer</p>
+				<p className="muted small">{t("Shares arrive as an SPL token you can transfer")}</p>
 			</section>
 
 			{w && w.positions.length > 0 && (
 				<section className={pos.panel}>
-					<h2 className={pos.title}>Your positions</h2>
+					<h2 className={pos.title}>{t("Your positions")}</h2>
 					<div className={pos.list}>
 						{w.positions.map((p) => {
 							const now = Math.floor(Date.now() / 1000);
@@ -149,15 +150,14 @@ export function SolanaPanel({
 												<span className="muted"> {asset}</span>
 											</div>
 											<div className="muted small num">
-												{fmtAmount(p.shares + p.pendingShares, 4, sd)} shares
+												{t("{amount} shares", { amount: fmtAmount(p.shares + p.pendingShares, 4, sd) })}
 											</div>
 										</div>
 									</div>
 
 									{waiting && (
 										<p className={pos.hint}>
-											{fmtAmount(p.pendingShares, 4, sd)} exiting · available in{" "}
-											{fmtDuration(p.unlockAt - now)}
+											{t("{amount} exiting · available in {time}", { amount: fmtAmount(p.pendingShares, 4, sd), time: fmtDuration(p.unlockAt - now) })}
 										</p>
 									)}
 
@@ -174,7 +174,7 @@ export function SolanaPanel({
 													)
 												}
 											>
-												Withdraw
+												{t("Withdraw")}
 											</button>
 										)}
 										{matured && (
@@ -185,15 +185,14 @@ export function SolanaPanel({
 													void submit((owner) => buildClaim(owner, p.trancheId, contracts!), "Claimed")
 												}
 											>
-												Claim
+												{t("Claim")}
 											</button>
 										)}
 									</div>
 
 									{p.shares > 0n && p.pendingShares === 0n && (
 										<p className={pos.hint}>
-											Shares are transferable · withdrawal takes{" "}
-											{fmtDuration(data.vault.withdrawDelay)}
+											{t("Shares are transferable · withdrawal takes {time}", { time: fmtDuration(data.vault.withdrawDelay) })}
 										</p>
 									)}
 								</div>

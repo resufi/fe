@@ -13,6 +13,7 @@ import {
 	restoreEvmWalletConnect,
 } from "../lib/evmWalletConnect.ts";
 import { rememberAddress } from "../lib/addressMemory.ts";
+import { t } from "../i18n/index.ts";
 
 const REMEMBER_KEY = "resu:evm-wallet";
 
@@ -23,6 +24,13 @@ export type EvmEntry = {
 	installed: boolean;
 
 	url?: string;
+};
+
+export type TypedDataPayload = {
+	domain: Record<string, unknown>;
+	types: Record<string, { name: string; type: string }[]>;
+	primaryType: string;
+	message: Record<string, unknown>;
 };
 
 export type EvmWallet = {
@@ -40,6 +48,7 @@ export type EvmWallet = {
 
 	chainName: string;
 	send: (to: string, data: string) => Promise<string>;
+	signTypedData: (typed: TypedDataPayload) => Promise<string>;
 };
 
 const WC = "walletconnect";
@@ -150,7 +159,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				setAddress(accounts[0]);
 				await readChain(w.provider);
 			} catch {
-				/* stay disconnected — a manual connect still works */
+				/* stay disconnected - a manual connect still works */
 			}
 		})();
 	}, [found, readChain]);
@@ -204,7 +213,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				}
 				localStorage?.setItem(REMEMBER_KEY, id);
 			} catch (e) {
-				if (!(e instanceof Error && e.message === "Connection cancelled")) setError(e instanceof Error ? e.message : "Connection rejected");
+				if (!(e instanceof Error && e.message === "Connection cancelled")) setError(e instanceof Error ? e.message : t("Connection rejected"));
 			} finally {
 				setConnecting(null);
 			}
@@ -233,7 +242,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		} catch (e) {
 			if (missingChain(e)) {
 				throw new Error(
-					`Your wallet session has no ${target.name} account. Disconnect and reconnect the wallet.`,
+					t("Your wallet session has no {chain} account. Disconnect and reconnect the wallet.", { chain: target.name }),
 				);
 			}
 			if ((e as { code?: number })?.code !== 4902) throw e;
@@ -256,9 +265,9 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 	const send = useCallback(
 		async (to: string, data: string): Promise<string> => {
 			const p = active?.provider;
-			if (!p || !address) throw new Error("Wallet is not connected");
+			if (!p || !address) throw new Error(t("Wallet is not connected"));
 			if (chainId !== target.chainId) {
-				throw new Error(`Switch the wallet to ${target.name} first`);
+				throw new Error(t("Switch the wallet to {chain} first", { chain: target.name }));
 			}
 			const sendOnce = () =>
 				p.request({
@@ -274,7 +283,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				// wallet to switch: WalletKit answers with a session_update that adds
 				// the chain's accounts, after which the same request goes through.
 				// The switch itself is sent on the same session, so it fails with the
-				// same raw "Missing or invalid. request() chainId" — that is not a user
+				// same raw "Missing or invalid. request() chainId" - that is not a user
 				// action, it means this session can never serve the chain.
 				try {
 					await p.request({
@@ -284,7 +293,7 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				} catch (e) {
 					if (!missingChain(e)) throw e;
 					throw new Error(
-						`Your wallet session has no ${target.name} account. Disconnect and reconnect the wallet.`,
+						t("Your wallet session has no {chain} account. Disconnect and reconnect the wallet.", { chain: target.name }),
 					);
 				}
 				try {
@@ -292,12 +301,31 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 				} catch (e2) {
 					if (missingChain(e2)) {
 						throw new Error(
-							`Your wallet session has no ${target.name} account. Disconnect and reconnect the wallet.`,
+							t("Your wallet session has no {chain} account. Disconnect and reconnect the wallet.", { chain: target.name }),
 						);
 					}
 					throw e2;
 				}
 			}
+		},
+		[active, address, chainId, target],
+	);
+
+	const signTypedData = useCallback(
+		async (typed: TypedDataPayload): Promise<string> => {
+			const p = active?.provider;
+			if (!p || !address) throw new Error(t("Wallet is not connected"));
+			if (chainId !== target.chainId) {
+				throw new Error(t("Switch the wallet to {chain} first", { chain: target.name }));
+			}
+			const sig = (await p.request({
+				method: "eth_signTypedData_v4",
+				params: [address, JSON.stringify(typed)],
+			})) as string;
+			if (typeof sig !== "string" || !/^0x[0-9a-fA-F]{130}$/.test(sig)) {
+				throw new Error(t("Signature rejected"));
+			}
+			return sig;
 		},
 		[active, address, chainId, target],
 	);
@@ -315,5 +343,6 @@ export function useEvmWallet(target: EvmChainParams): EvmWallet {
 		disconnect,
 		switchChain,
 		send,
+		signTypedData,
 	};
 }

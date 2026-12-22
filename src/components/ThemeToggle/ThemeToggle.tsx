@@ -1,6 +1,7 @@
 import { setTheme, useTheme } from "../../hooks/useTheme.ts";
 import css from "./ThemeToggle.module.css";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
+import { t } from "../../i18n/index.ts";
 
 export function ThemeToggle() {
 	const theme = useTheme();
@@ -15,7 +16,7 @@ export function ThemeToggle() {
 				setTheme(next);
 				trackMetrics({ eventMessage: "Theme switched", eventProperties: { theme: next } });
 			}}
-			aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+			aria-label={dark ? t("Switch to light theme") : t("Switch to dark theme")}
 		>
 			{dark ? (
 

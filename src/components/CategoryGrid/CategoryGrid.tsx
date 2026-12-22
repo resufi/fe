@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { CategoryId } from "../../lib/categories.ts";
 import { CATEGORIES } from "../../lib/categories.ts";
 import css from "./CategoryGrid.module.css";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	active: CategoryId;
@@ -51,7 +52,7 @@ export function CategoryGrid({ active, onPick }: Props) {
 			ref={track}
 			className={css.track}
 			role="radiogroup"
-			aria-label="Asset type"
+			aria-label={t("Asset type")}
 			data-tour="categories"
 		>
 			{box && (
@@ -75,7 +76,7 @@ export function CategoryGrid({ active, onPick }: Props) {
 					aria-checked={active === c.id}
 					onClick={() => onPick(c.id)}
 				>
-					{c.label}
+					{t(c.label)}
 				</button>
 			))}
 		</div>

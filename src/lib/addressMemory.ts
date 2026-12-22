@@ -30,7 +30,7 @@ function save(book: Book) {
  * Remember the last wallet address connected on this device for a chain.
  * Balances, positions and points only need a public address, so an address
  * remembered from an earlier connection keeps the Account page complete while
- * a wallet reconnects in the background — or when it cannot reconnect at all.
+ * a wallet reconnects in the background - or when it cannot reconnect at all.
  * Explicit disconnects clear it.
  */
 export function rememberAddress(chain: AddressChain, address: string | null): void {

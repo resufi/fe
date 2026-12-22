@@ -30,7 +30,8 @@ import { loadCategory, saveCategory, type CategoryId } from "./lib/categories.ts
 import { poolsOfCategory } from "./lib/pools.ts";
 import { CategoryGrid } from "./components/CategoryGrid/CategoryGrid.tsx";
 import { evmChain, EVM_CHAINS, valueDecimals } from "./lib/evm.ts";
-import { loadPool, savePool, shareDecimalsOf, type Pool } from "./lib/pools.ts";
+import { findPool, loadPool, savePool, shareDecimalsOf, type Pool } from "./lib/pools.ts";
+import { navigate, parseRoute, useRoute } from "./lib/route.ts";
 import {
 	DetailsSkeleton,
 	FormSkeleton,
@@ -45,26 +46,40 @@ import { trackMetrics } from "./hooks/useMetricsTracker.ts";
 import { useTrackerOnMount } from "./hooks/useTrackerOnMount.ts";
 import { useTrackPageTime } from "./hooks/useTrackPageTime.ts";
 import { useAnalyticsUser } from "./hooks/useAnalyticsUser.ts";
+import { t } from "./i18n/index.ts";
+import { LangSwitch } from "./components/LangSwitch/LangSwitch.tsx";
 
 function connectPrompt(chain: ChainId, network: string): string {
 	if (chain in EVM_CHAINS)
-		return "Connect an EVM wallet to deposit. Pool state above is live on-chain.";
+		return t("Connect an EVM wallet to deposit. Pool state above is live on-chain.");
 	if (chain === "solana")
-		return `Connect a Solana wallet to deposit. Pool state above is live from ${network}.`;
-	return "Pick a tranche, then connect a wallet to deposit.";
+		return t("Connect a Solana wallet to deposit. Pool state above is live from {network}.", { network });
+	return t("Pick a tranche, then connect a wallet to deposit.");
 }
 
 const APP_OPENED = { event_type: "App page opened" };
 
+const initialLinkPool = () => {
+	const r = parseRoute(
+		typeof location === "undefined" ? "" : location.pathname,
+		typeof location === "undefined" ? "" : location.hash,
+	);
+	return r.kind === "app" && r.pool ? findPool(r.pool) : undefined;
+};
+
 export default function App() {
+	const route = useRoute();
 	const [pool, setPoolState] = useState<Pool>(() => {
+		// A link like /base-cbbtc wins over everything else.
+		const fromLink = initialLinkPool();
+		if (fromLink) return fromLink;
 		// A remembered category decides the starting pool: coming back to the app
 		// must land where the person left, not on the first pool overall.
 		const saved = loadCategory();
 		return (saved ? poolsOfCategory(saved)[0] : undefined) ?? loadPool();
 	});
 	const [category, setCategoryState] = useState<CategoryId>(
-		() => loadCategory() ?? pool.category,
+		() => initialLinkPool()?.category ?? loadCategory() ?? pool.category,
 	);
 	const solana = useSolanaWallet();
 	const held = useHeightHold();
@@ -85,7 +100,31 @@ export default function App() {
 		setPoolState(p);
 		savePool(p.id);
 		saveChain(p.chain);
+		// Keep the address bar shareable: every asset has its own link.
+		navigate(`/${p.id}`, { replace: true });
 	}
+
+	// A pasted / edited link, or the browser's Back button returning from docs.
+	useEffect(() => {
+		if (route.kind !== "app" || !route.pool) return;
+		const p = findPool(route.pool);
+		if (!p) return;
+		setPoolState((cur) => (cur.id === p.id ? cur : p));
+		setCategoryState(p.category);
+		savePool(p.id);
+		saveCategory(p.category);
+		saveChain(p.chain);
+	}, [route]);
+
+	// Plain entry: put the current pool into the URL so it can be copied. Old
+	// hash links (#/base-cbbtc) are rewritten to the clean path too.
+	useEffect(() => {
+		const clean = route.kind === "app" && route.pool && findPool(route.pool);
+		if (clean && !location.hash.startsWith("#/")) return;
+		navigate(`/${pool.id}`, { replace: true });
+		// Only on mount; later pool changes go through switchPool.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
 
 	function pickCategory(id: CategoryId) {
 		if (id === category) return;
@@ -169,22 +208,23 @@ export default function App() {
 				</span>
 				<span className={css.actions}>
 					<TourButton />
-					<ThemeToggle />
+					<span className={css.desktopOnly}>
+						<LangSwitch />
+						<ThemeToggle />
+					</span>
 					<AccountButton />
 					<NetworkControls chain={chain} solana={solana} evm={evm} />
 				</span>
 			</header>
 
 			<h1 className={css.lede} data-lede>
-				Choose your risk on any asset -{" "}
+				{t("Choose your risk on any asset -")}{" "}
 				<br />
-				from protected to high-upside
+				{t("from protected to high-upside")}
 			</h1>
 
 			<p className={css.subhead}>
-				Built first for tokenized real-world assets — and just as at home with
-				ETH, staking tokens and yield-bearing stablecoins. One deposit, your
-				choice of risk.
+				{t("Built first for tokenized real-world assets - and just as at home with ETH, staking tokens and yield-bearing stablecoins. One deposit, your choice of risk.")}
 			</p>
 
 			<div className={css.tier}>
@@ -198,7 +238,7 @@ export default function App() {
 			</div>
 
 			<section className={css.openCard} aria-labelledby="open-position">
-			<h2 id="open-position" className={css.openTitle}>Open position</h2>
+			<h2 id="open-position" className={css.openTitle}>{t("Open position")}</h2>
 			<CategoryGrid active={category} onPick={pickCategory} />
 
 			<div ref={held.outer} className={css.content}>
@@ -219,7 +259,7 @@ export default function App() {
 							<p className={css.state}>
 								{error}{" "}
 								<button className={css.linkish} onClick={() => void refresh()}>
-									Retry
+									{t("Retry")}
 								</button>
 							</p>
 						</div>
@@ -237,6 +277,8 @@ export default function App() {
 										decimals={valueDecimals(pool)}
 										kind={pool.kind}
 										priceFeed={pool.priceFeed}
+										underlying={pool.asset}
+										stock={pool.category === "stocks"}
 										controls={controls}
 										selected={selected}
 										onSelect={(id) => {
@@ -316,10 +358,10 @@ export default function App() {
 							{live && (error || (chain === "ton" && !hasApiKey)) && (
 								<p className={`${css.state} small`}>
 									{error
-										? `Couldn't read live data: ${error}`
-										: "Public node is rate-limited, so reads are slow. A toncenter API key removes the limit."}{" "}
+										? t("Couldn't read live data: {error}", { error })
+										: t("Public node is rate-limited, so reads are slow. A toncenter API key removes the limit.")}{" "}
 									<button className={css.linkish} onClick={() => void refresh()}>
-										Refresh
+										{t("Refresh")}
 									</button>
 								</p>
 							)}
@@ -402,29 +444,29 @@ function Details({
 				})
 			}
 		>
-			<summary>Rules and addresses{loading ? " · refreshing" : ""}</summary>
+			<summary>{t("Rules and addresses")}{loading ? ` · ${t("refreshing")}` : ""}</summary>
 
 			<dl className={css.facts}>
 				<div>
-					<dt>Loss cap</dt>
+					<dt>{t("Loss cap")}</dt>
 					<dd className="num">{fmtBps(vault.maxLossBps)}</dd>
 				</div>
 				<div>
-					<dt>Withdrawal</dt>
+					<dt>{t("Withdrawal")}</dt>
 					<dd className="num">{fmtDuration(vault.withdrawDelay)}</dd>
 				</div>
 				<div>
-					<dt>Protected fee</dt>
+					<dt>{t("Protected fee")}</dt>
 					<dd className="num">{fmtBps(m.seniorFeeBps)}</dd>
 				</div>
 				<div>
-					<dt>Total deposited</dt>
+					<dt>{t("Total deposited")}</dt>
 					<dd className="num">
 						{fmtAmount(vault.principalDeposited, 2, BigInt(valueDecimals(pool)))}
 					</dd>
 				</div>
 				<div>
-					<dt>Losses applied</dt>
+					<dt>{t("Losses applied")}</dt>
 					<dd className="num">
 						{fmtAmount(vault.cumulativeLoss, 2, BigInt(valueDecimals(pool)))}
 					</dd>
@@ -432,27 +474,26 @@ function Details({
 			</dl>
 
 			<p className="muted small">
-				The mandate is immutable: different rules mean a different vault, not an
-				edit.
+				{t("The mandate is immutable: different rules mean a different vault, not an edit.")}
 			</p>
 
 			<ul className={css.addrs}>
 				<li>
-					Vault <Addr pool={pool} addr={pool.vault} />
+					{t("Vault")} <Addr pool={pool} addr={pool.vault} />
 				</li>
 
 				{pool.registry && (
 					<li>
-						Registry <Addr pool={pool} addr={pool.registry} />
+						{t("Registry")} <Addr pool={pool} addr={pool.registry} />
 					</li>
 				)}
 				<li>
-					Asset ({pool.asset}) <Addr pool={pool} addr={pool.jettonMaster} />
+					{t("Asset")} ({pool.asset}) <Addr pool={pool} addr={pool.jettonMaster} />
 				</li>
 
 				{pool.trancheMasters.map((addr, i) => (
 					<li key={addr}>
-						{TRANCHES[i].tech} shares <Addr pool={pool} addr={addr} />
+						{t("{tier} shares", { tier: t(TRANCHES[i].tech) })} <Addr pool={pool} addr={addr} />
 					</li>
 				))}
 			</ul>
@@ -461,7 +502,7 @@ function Details({
 }
 
 function Addr({ pool, addr }: { pool: Pool; addr: string | null }) {
-	if (!addr) return <code>—</code>;
+	if (!addr) return <code>-</code>;
 	return (
 		<a
 			className={css.addrLink}
@@ -478,10 +519,9 @@ function Addr({ pool, addr }: { pool: Pool; addr: string | null }) {
 function NotDeployed({ pool }: { pool: Pool }) {
 	return (
 		<section>
-			<h2 className={css.title}>{pool.label} is not live yet</h2>
+			<h2 className={css.title}>{t("{pool} is not live yet", { pool: pool.label })}</h2>
 			<p className="muted small">
-				The contracts are ready and this pool is next in line. Pick another pool
-				above to deposit today.
+				{t("The contracts are ready and this pool is next in line. Pick another pool above to deposit today.")}
 			</p>
 		</section>
 	);

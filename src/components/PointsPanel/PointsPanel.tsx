@@ -3,6 +3,7 @@ import { canonPointAddress } from "../../lib/points.ts";
 import { shortAddress } from "../../lib/format.ts";
 import { fetchPoints, entriesOf, fmtPoints, totalPointsOf, type PointsResult } from "../../lib/points.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
+import { locale, t } from "../../i18n/index.ts";
 
 export function PointsPanel({ addresses }: { addresses: string[] }) {
 	const key = addresses.join(",");
@@ -35,13 +36,12 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 	return (
 		<section className={css.panel}>
 			<header className={css.head}>
-				<h2 className={css.title}>Activity points</h2>
-				<span className="num muted" style={{ fontSize: 13, cursor: "default", userSelect: "none" }}>{data.holders} holders</span>
+				<h2 className={css.title}>{t("Activity points")}</h2>
+				<span className="num muted" style={{ fontSize: 13, cursor: "default", userSelect: "none" }}>{t("{count} holders", { count: data.holders })}</span>
 			</header>
 
 			<p className="small muted" style={{ marginBottom: 10 }}>
-				Earn points for value held over time — Aggressive ×3, Balanced ×2, Protected ×1. Points go
-				toward the future $RESU allocation.
+				{t("Earn points for value held over time - Aggressive ×3, Balanced ×2, Protected ×1. Points go toward the future $RESU allocation.")}
 			</p>
 
 			{mine.length > 0 ? (
@@ -51,8 +51,8 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 							className={css.balance}
 							style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", marginBottom: 6 }}
 						>
-							<span>You · all wallets</span>
-							<b className="num">{fmtPoints(total)} pts</b>
+							<span>{t("You · all wallets")}</span>
+							<b className="num">{t("{points} pts", { points: fmtPoints(total) })}</b>
 						</div>
 					)}
 					{mine.map((e) => (
@@ -62,17 +62,17 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 							style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", marginBottom: 6 }}
 						>
 							<span>
-								{mine.length > 1 ? <code>{shortAddress(e.address)}</code> : "You"} · <b>#{e.rank}</b>
+								{mine.length > 1 ? <code>{shortAddress(e.address)}</code> : t("You")} · <b>#{e.rank}</b>
 							</span>
-							<b className="num">{fmtPoints(e.points)} pts</b>
+							<b className="num">{t("{points} pts", { points: fmtPoints(e.points) })}</b>
 						</div>
 					))}
 				</div>
 			) : (
 				<p className="small muted" style={{ marginBottom: 12 }}>
 					{addresses.length
-						? "No points yet — deposit into a pool or basket to start earning."
-						: "Connect a wallet to see your points."}
+						? t("No points yet - deposit into a pool or basket to start earning.")
+						: t("Connect a wallet to see your points.")}
 				</p>
 			)}
 
@@ -106,12 +106,12 @@ export function PointsPanel({ addresses }: { addresses: string[] }) {
 					onClick={() => setOpen((v) => !v)}
 					style={{ marginTop: 8, padding: "4px 10px" }}
 				>
-					{open ? "Show less" : `Show top 25`}
+					{open ? t("Show less") : t("Show top 25")}
 				</button>
 			)}
 
 			{data.generatedAt && (
-				<p className={css.gas}>Updated {new Date(data.generatedAt).toLocaleString()}.</p>
+				<p className={css.gas}>{t("Updated {time}.", { time: new Date(data.generatedAt).toLocaleString(locale()) })}</p>
 			)}
 		</section>
 	);

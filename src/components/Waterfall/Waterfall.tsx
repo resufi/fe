@@ -4,8 +4,13 @@ import { TrancheState } from "../../lib/chain.ts";
 import { Mandate, TRANCHES } from "../../lib/config.ts";
 import type { Pool, PoolKind } from "../../lib/pools.ts";
 import { fmtAmount, fmtApy, fmtBps, toGram } from "../../lib/format.ts";
+import { tierRate, trancheApy } from "../../lib/earnings.ts";
+import { Earnings } from "../Earnings/Earnings.tsx";
+export { trancheApy };
+import { YieldHint } from "../YieldHint/YieldHint.tsx";
 import s from "./Waterfall.module.css";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
+import { t } from "../../i18n/index.ts";
 
 type Props = {
 	tranches: TrancheState[];
@@ -20,6 +25,10 @@ type Props = {
 
 	kind: PoolKind;
 	priceFeed?: Pool["priceFeed"];
+	/** Underlying asset the pool holds (SPY, cbBTC, ...), for the explanation. */
+	underlying?: string;
+	/** True for stock pools - the explanation names dividends. */
+	stock?: boolean;
 
 	controls?: ReactNode;
 	selected: number;
@@ -27,50 +36,6 @@ type Props = {
 };
 
 type RateView = { label: string; caption: string };
-
-/**
- * What a tranche earns per year under the current mix, mirroring
- * accrue_protection() in the vault: the senior fee is taken from senior
- * assets and passed down (to mezz first, then junior); the mezz fee is
- * charged only while a junior tranche exists. No protected tranche means no
- * fee at all, so senior simply earns the base yield.
- *
- * Returns null when the tranche has no deposits — nobody earns there yet.
- */
-export function trancheApy(
-	id: number,
-	m: Mandate,
-	tranches: TrancheState[],
-	baseApy: number,
-): number | null {
-	const hasJ = tranches[0].totalShares > 0n;
-	const hasM = tranches[1].totalShares > 0n;
-	const protectedExists = hasJ || hasM;
-
-	const seniorFee = m.seniorFeeBps / 10000;
-	const mezzFee = m.mezzFeeBps / 10000;
-	const toMezz = m.seniorFeeToMezzBps / 10000;
-
-	const S = Number(tranches[2].totalAssets);
-	const M = Number(tranches[1].totalAssets);
-	const J = Number(tranches[0].totalAssets);
-
-	if (id === 2) return protectedExists ? baseApy - seniorFee : baseApy;
-
-	if (id === 1) {
-		if (!hasM || M <= 0) return null;
-		// With no junior tranche the whole senior fee lands on mezz.
-		const fromSenior = seniorFee * (hasJ ? toMezz : 1) * (S / M);
-		// The mezz fee is only charged while junior exists to protect.
-		return baseApy + fromSenior - (hasJ ? mezzFee : 0);
-	}
-
-	if (!hasJ || J <= 0) return null;
-	// With no mezz tranche its share of the senior fee goes to junior.
-	const fromSenior = seniorFee * (hasM ? 1 - toMezz : 1) * (S / J);
-	const fromMezz = hasM ? mezzFee * (M / J) : 0;
-	return baseApy + fromSenior + fromMezz;
-}
 
 function rateView(
 	id: number,
@@ -91,17 +56,17 @@ function rateView(
 			};
 		if (m.weights && m.weights[0] > 0)
 			return { label: `${(100 / m.weights[0]).toFixed(1)}×`, caption: "price leverage" };
-		return { label: "—", caption: "price leverage" };
+		return { label: "-", caption: "price leverage" };
 	}
 
-	if (baseApy === null) return { label: "—", caption: "no live APY feed" };
+	if (baseApy === null) return { label: "-", caption: "no live APY feed" };
 
 	// Nothing deposited at all: the first depositor keeps the full base yield,
-	// whichever tier they pick — no fee is charged without protected assets.
+	// whichever tier they pick - no fee is charged without protected assets.
 	if (total === 0n) return { label: fmtApy(baseApy), caption: "est. APY · base yield" };
 
 	const apy = trancheApy(id, m, tranches, baseApy);
-	if (apy === null) return { label: "—", caption: "waiting for deposits" };
+	if (apy === null) return { label: "-", caption: "waiting for deposits" };
 
 	return { label: fmtApy(apy), caption: "est. APY · current mix" };
 }
@@ -121,6 +86,8 @@ export function Waterfall({
 	decimals,
 	kind,
 	priceFeed,
+	underlying,
+	stock,
 	controls,
 	selected,
 	onSelect,
@@ -140,15 +107,15 @@ export function Waterfall({
 				{controls}
 				<div className={s.headline}>
 					<h2 className={s.title}>
-						Risk tiers
+						{t("Risk tiers")}
 						<span className="muted">
 							{" "}
-							— protected on top, a loss hits the bottom first
+							{t("- protected on top, a loss hits the bottom first")}
 						</span>
 					</h2>
 					{!empty && (
 						<span className="muted small">
-							{fmtAmount(total, 2, BigInt(decimals))} {asset} pooled
+							{t("{amount} {asset} pooled", { amount: fmtAmount(total, 2, BigInt(decimals)), asset })}
 						</span>
 					)}
 				</div>
@@ -172,12 +139,20 @@ export function Waterfall({
 								<span className={s.name}>
 									{meta.name} <span className="muted small">· {meta.tech}</span>
 								</span>
-								<span className={s.order}>{meta.order}</span>
+								<span className={s.order}>{t(meta.order)}</span>
 							</span>
 
 							<span className={s.figures}>
 								{(() => {
 									const view = rateView(
+										id,
+										mandate,
+										kind,
+										tranches,
+										total,
+										baseApy,
+									);
+									const rateNow = tierRate(
 										id,
 										mandate,
 										kind,
@@ -192,7 +167,8 @@ export function Waterfall({
 											>
 												{view.label}
 											</span>
-											<span className={s.caption}>{view.caption}</span>
+											<span className={s.caption}>{t(view.caption)}</span>
+											<Earnings usd={1000} yearlyRate={rateNow} per />
 										</>
 									);
 								})()}
@@ -210,12 +186,11 @@ export function Waterfall({
 
 			{empty ? (
 				<p className="muted small">
-					No deposits yet — be the first. Your deposit sets the starting mix.
+					{t("No deposits yet - be the first. Your deposit sets the starting mix.")}
 				</p>
 			) : kind === "coupon" ? (
 				<p className={s.capNote}>
-					Your tier's value tracks the pool live. Aggressive absorbs a drop
-					first, then Balanced, and Protected only if both are used up.
+					{t("Your tier's value tracks the pool live. Aggressive absorbs a drop first, then Balanced, and Protected only if both are used up.")}
 				</p>
 			) : (
 				<div className={s.cap}>
@@ -223,17 +198,18 @@ export function Waterfall({
 						<div className={s.fill} style={{ width: `${headroomPct}%` }} />
 					</div>
 					<p className={s.capNote}>
-						Loss buffer:{" "}
+						{t("Loss buffer:")}{" "}
 						<span className="num">
 							{fmtAmount(headroom, 2, BigInt(decimals))}
 						</span>
-						. A loss larger than this is rejected outright.
+						{t(". A loss larger than this is rejected outright.")}
 					</p>
 				</div>
 			)}
+			<YieldHint kind={kind} asset={underlying ?? asset} stock={stock} />
 			{priceFeed === "chainlink" && (
 				<p className={s.feed}>
-					Prices provided by{" "}
+					{t("Prices provided by")}{" "}
 					<svg className={s.feedMark} viewBox="0 0 24 24" aria-hidden="true">
 						<path
 							fill="currentColor"

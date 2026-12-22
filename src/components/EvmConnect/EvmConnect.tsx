@@ -7,6 +7,11 @@ import { isMobile } from "../../lib/evmWallets.ts";
 import { CHAIN_BRAND } from "../../lib/chainBrand.ts";
 import type { ChainId } from "../../lib/chains.ts";
 import css from "../SolanaConnect/SolanaConnect.module.css";
+import { t } from "../../i18n/index.ts";
+import rabbyIcon from "../../icons/wallets/rabby.svg";
+import metamaskIcon from "../../icons/wallets/metamask.svg";
+import okxIcon from "../../icons/wallets/okx.svg";
+import bitgetIcon from "../../icons/wallets/bitget.svg";
 
 type Props = { wallet: EvmWallet; chain: ChainId };
 
@@ -40,14 +45,18 @@ function brandStyle(chain: ChainId): CSSProperties | undefined {
 	};
 }
 
-/** Brand colours for wallets that announce no icon (the suggestions + WalletConnect).
+/** Brand marks for known wallets that announce no icon (the suggestions).
  * Installed wallets ship their own icon via EIP-6963, so they skip this. */
+const WALLET_ICON: Record<string, string> = {
+	"io.rabby": rabbyIcon,
+	"io.metamask": metamaskIcon,
+	"com.okex.wallet": okxIcon,
+	"com.bitget.web3": bitgetIcon,
+};
+
+/** Brand tile for WalletConnect, which has no icon image of its own. */
 const WALLET_BRAND: Record<string, { bg: string; fg: string }> = {
 	walletconnect: { bg: "#3396ff", fg: "#ffffff" },
-	"io.rabby": { bg: "#7084ff", fg: "#ffffff" },
-	"io.metamask": { bg: "#f6851b", fg: "#ffffff" },
-	"com.okex.wallet": { bg: "#1f1f1f", fg: "#ffffff" },
-	"com.bitget.web3": { bg: "#00c2ff", fg: "#042233" },
 };
 
 /** Official WalletConnect mark. */
@@ -65,6 +74,10 @@ function WalletConnectGlyph() {
 function Mark({ id, icon, name }: { id: string; icon: string; name: string }) {
 	if (icon) {
 		return <img className={css.icon} src={icon} alt="" width={20} height={20} />;
+	}
+	const brandIcon = WALLET_ICON[id];
+	if (brandIcon) {
+		return <img className={css.icon} src={brandIcon} alt="" width={36} height={36} />;
 	}
 	const brand = WALLET_BRAND[id];
 	if (brand) {
@@ -119,7 +132,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 				className={css.button}
 				style={brandStyle(chain)}
 				onClick={() => void wallet.disconnect()}
-				title={`${wallet.address} · click to disconnect`}
+				title={t("{address} · click to disconnect", { address: wallet.address })}
 			>
 				<ChainMark chain={chain} />
 				{short(wallet.address)}
@@ -136,7 +149,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 				onClick={() => setOpen(true)}
 			>
 				<ChainMark chain={chain} />
-				Connect Wallet
+				{t("wallet.button")}
 			</button>
 
 			{open && createPortal(
@@ -148,7 +161,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 						className={css.modal}
 						role="dialog"
 						aria-modal="true"
-						aria-label="Connect wallet"
+						aria-label={t("Connect wallet")}
 					>
 						<ConnectHead onClose={() => setOpen(false)} />
 
@@ -156,14 +169,14 @@ export function EvmConnect({ wallet, chain }: Props) {
 							{wallet.entries.map((w) => {
 								const busy = wallet.connecting === w.id;
 								const state = busy
-									? "connecting…"
+									? t("connecting…")
 									: w.id === "walletconnect"
 										? isMobile()
-											? "open app"
-											: "scan QR"
+											? t("open app")
+											: t("scan QR")
 										: w.installed
-											? "ready"
-											: "install";
+											? t("ready")
+											: t("install");
 								return (
 									<button
 										key={w.id}
@@ -172,7 +185,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 										disabled={wallet.connecting !== null}
 										onClick={() => {
 											// WalletConnect opens its own modal and an
-											// uninstalled wallet opens a new tab — in both cases
+											// uninstalled wallet opens a new tab - in both cases
 											// our picker should get out of the way instead of
 											// stacking behind theirs. Installed wallets keep the
 											// picker open to show the "connecting…" state, and it
@@ -185,7 +198,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 										<span className={css.name}>{w.name}</span>
 										<span className={css.state}>
 											{wallet.remembered === w.id && !busy && (
-												<span className={css.last}>last used</span>
+												<span className={css.last}>{t("last used")}</span>
 											)}
 											{state}
 										</span>

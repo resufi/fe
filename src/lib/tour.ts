@@ -1,6 +1,7 @@
 import { driver, type Config, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
 import "../styles/tour.css";
+import { t } from "../i18n/index.ts";
 
 const KEY = "resu_tour_done_v1";
 
@@ -86,7 +87,10 @@ function remember() {
 }
 
 export function startTour(): void {
-	const steps = STEPS.filter(
+	const steps = STEPS.map((s) => ({
+		...s,
+		popover: { ...s.popover, title: t(String(s.popover?.title ?? "")), description: t(String(s.popover?.description ?? "")) },
+	})).filter(
 		(s) => typeof s.element === "string" && document.querySelector(s.element),
 	);
 	if (steps.length === 0) return;
@@ -109,9 +113,9 @@ export function startTour(): void {
 		popoverOffset: 10,
 		showProgress: true,
 		progressText: "{{current}} / {{total}}",
-		nextBtnText: "Next",
-		prevBtnText: "Back",
-		doneBtnText: "Done",
+		nextBtnText: t("Next"),
+		prevBtnText: t("Back"),
+		doneBtnText: t("Done"),
 		popoverClass: "resu-tour",
 		onPopoverPositioned: (popover) => {
 			const el = popover.wrapper;

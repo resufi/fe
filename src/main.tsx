@@ -1,4 +1,5 @@
 import './polyfills';
+import { useLang } from './i18n/index.ts';
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -7,7 +8,7 @@ import App from './App';
 import './styles/tokens.css';
 import { env } from "./lib/env.ts";
 import { useTheme } from "./hooks/useTheme.ts";
-import { useRoute } from "./lib/route.ts";
+import { installLinkInterceptor, useRoute } from "./lib/route.ts";
 import { DocsPage } from "./components/Docs/DocsPage.tsx";
 import { AccountPage } from "./components/Account/AccountPage.tsx";
 import { initAnalytics } from "./lib/analytics/initAnalytics.ts";
@@ -15,6 +16,7 @@ import { initChartPalette } from "./lib/chartPalette.ts";
 
 initAnalytics();
 initChartPalette();
+installLinkInterceptor();
 
 const manifestUrl =
 	env("VITE_TONCONNECT_MANIFEST_URL") ??
@@ -27,10 +29,12 @@ const manifestUrl =
 function Root() {
     const theme = useTheme();
     const route = useRoute();
+    const lang = useLang();
 
     return (
         <TonConnectUIProvider
             manifestUrl={manifestUrl}
+            language={lang === "ru" ? "ru" : "en"}
             uiPreferences={{ theme: theme === "dark" ? THEME.DARK : THEME.LIGHT }}
         >
             {route.kind === "app" ? (

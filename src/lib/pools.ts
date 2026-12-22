@@ -19,6 +19,8 @@ import {
 	WAETH_MANDATE as ARBITRUM_WAETH_MANDATE,
 } from "./arbitrum.ts";
 import {
+	CBBTC as BASE_CBBTC,
+	CBBTC_MANDATE,
 	MSFT as BASE_MSFT,
 	MSFT_MANDATE,
 	NVDA as BASE_NVDA,
@@ -40,7 +42,7 @@ export type Pool = {
 	id: string;
 	chain: ChainId;
 	kind: PoolKind;
-	/** Asset type — what the navigation is organised by. */
+	/** Asset type - what the navigation is organised by. */
 	category: CategoryId;
 	/** Shown as a badge; P0 pools are partner integrations. */
 	partner?: string;
@@ -332,6 +334,28 @@ export const POOLS: Pool[] = [
 		trancheMasters: [...BASE_NVDA.trancheTokens],
 	},
 	{
+		id: "base-cbbtc",
+		category: "crypto",
+		chain: "base",
+		kind: "coupon",
+		label: "cbBTC",
+
+		asset: "cbBTC",
+		unit: "USD",
+		decimals: 8,
+		// Base vaults mint 18-decimal shares regardless of the asset's decimals.
+		shareDecimals: 18,
+		network: "mainnet",
+		deployed: true,
+		priceFeed: "chainlink",
+		mandate: CBBTC_MANDATE,
+		minDeposit: 22_140n, // ~$10 at the current cbBTC price
+		vault: BASE_CBBTC.vault,
+		registry: null,
+		jettonMaster: BASE_CBBTC.asset,
+		trancheMasters: [...BASE_CBBTC.trancheTokens],
+	},
+	{
 		id: "base-waeth",
 		category: "crypto",
 		chain: "base",
@@ -430,7 +454,7 @@ export const findPool = (id: string): Pool | undefined =>
 
 /**
  * Decimals to format tranche shares with. Do not reach for `pool.decimals`
- * directly anywhere shares are displayed or parsed — they coincide today for
+ * directly anywhere shares are displayed or parsed - they coincide today for
  * every pool except Base, where they do not.
  */
 export const shareDecimalsOf = (pool: Pool): number =>
@@ -446,7 +470,7 @@ export function loadPool(): Pool {
 			if (found) return found;
 		}
 	} catch {
-		// private mode or blocked storage — no reason to crash
+		// private mode or blocked storage - no reason to crash
 	}
 	return POOLS[0];
 }
