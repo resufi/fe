@@ -19,7 +19,7 @@ export const setupMixpanel = (): boolean => {
 		stop_utm_persistence: true,
 		autocapture: { pageview: false, click: false },
 	} as Partial<Config>);
-	mixpanel.register({ source: "app" });
+	mixpanel.register({ source: "site", platform: "web" });
 	return true;
 };
 
