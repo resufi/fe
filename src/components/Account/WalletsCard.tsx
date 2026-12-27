@@ -89,7 +89,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 					onClick={() => void tonUI.openModal()}
 				>
 					<TonMark size={13} />
-					{t("Connect Wallet")}
+					{t("Connect")}
 				</button>
 			);
 		if (id === "solana")
@@ -142,7 +142,7 @@ export function WalletsCard({ ton, solana, evm }: Props) {
 	}
 
 	return (
-		<section className={`${css.card} ${css.wide}`} aria-label={t("Wallets")}>
+		<section className={`${css.card} ${css.wide}`} aria-label={t("Wallets")} data-tour="wallets">
 			<header className={css.cardHead}>
 				<h2 className={css.cardTitle}>{t("Wallets")}</h2>
 				<span className={`${css.count} num`}>

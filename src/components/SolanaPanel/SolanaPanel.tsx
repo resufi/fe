@@ -51,7 +51,7 @@ export function SolanaPanel({
 	const w = data.wallet;
 
 	const problem = !wallet.address
-		? t("Connect a wallet")
+		? t("Connect")
 		: !contracts
 			? t("Pool is not deployed")
 		: !w

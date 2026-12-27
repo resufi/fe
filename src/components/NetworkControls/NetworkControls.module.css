@@ -75,3 +75,19 @@
 .wallet :global([data-tc-dropdown-button]):hover {
 	transform: none !important;
 }
+
+.ton {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #ffffff;
+	background: #0098ea;
+	border: 1px solid #0098ea;
+	cursor: pointer;
+	transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ton:active {
+	transform: scale(0.97);
+	transition-duration: 90ms;
+}

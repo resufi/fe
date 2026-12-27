@@ -229,7 +229,6 @@
 	"to make a deposit. Its value is tracked here over time.": "и внесите депозит. Его стоимость будет отслеживаться здесь.",
 	"to {tier}": "до {tier}",
 	"waiting for deposits": "ждём депозитов",
-	"wallet.button": "Подключить",
 	"week": "нед.",
 	"{address} · click to disconnect": "{address} · нажмите, чтобы отключить",
 	"{amount} exiting · available in {time}": "{amount} выводится · доступно через {time}",
@@ -267,5 +266,14 @@
 	"Home": "Главная",
 	"Use {asset} · {tier}": "Выбрать {asset} · {tier}",
 	"Less details": "Свернуть",
-	"No assets match these filters": "Нет активов под эти фильтры"
+	"No assets match these filters": "Нет активов под эти фильтры",
+	"Connect": "Подключить",
+	"How the value of your deposits changed over time, split by risk tier: protected, balanced and aggressive.": "Как менялась стоимость ваших депозитов со временем, с разбивкой по уровню риска: защитный, сбалансированный и агрессивный.",
+	"Your name, the addresses you are signed in with, total balance, points and tier. Tap the pencil to rename the account.": "Ваше имя, адреса, через которые вы вошли, общий баланс, поинты и уровень. Нажмите на карандаш, чтобы переименовать аккаунт.",
+	"The TON, EVM and Solana wallets you have connected. Copy an address, or connect another wallet to see all your positions in one place.": "Подключённые вами кошельки TON, EVM и Solana. Скопируйте адрес или подключите ещё один кошелёк, чтобы видеть все позиции в одном месте.",
+	"Points are credited for deposits and grow over time; higher tiers earn faster.": "Поинты начисляются за депозиты и растут со временем; на более высоких уровнях - быстрее.",
+	"Keep All pools for a combined view, or pick one pool to see only its positions and charts.": "Оставьте «Все пулы» для общего обзора или выберите один пул, чтобы видеть только его позиции и графики.",
+	"Your wallets": "Ваши кошельки",
+	"Tap Change to open the picker: choose a risk tier, filter by chain or category, and pick an asset.": "Нажмите «Сменить», чтобы открыть выбор: выберите уровень риска, отфильтруйте по сети или категории и выберите актив.",
+	"Pick what you earn on": "Выберите, на чём зарабатывать"
 }

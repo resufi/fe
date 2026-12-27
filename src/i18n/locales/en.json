@@ -6,6 +6,5 @@
 	"in about {count} hours_one": "in about 1 hour",
 	"in about {count} hours_other": "in about {count} hours",
 	"{count} holders_one": "{count} holder",
-	"{count} holders_other": "{count} holders",
-	"wallet.button": "Connect Wallet"
+	"{count} holders_other": "{count} holders"
 }

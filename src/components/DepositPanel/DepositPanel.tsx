@@ -30,7 +30,7 @@ export function DepositPanel({ data, trancheId, pool, onDone }: Props) {
 	const w = data.wallet;
 
 	const problem = !wallet
-		? t("Connect a wallet")
+		? t("Connect")
 		: !w
 			? t("Loading balance…")
 			: raw && amount === null

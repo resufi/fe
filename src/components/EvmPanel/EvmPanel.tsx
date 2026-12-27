@@ -72,7 +72,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 		!zapReady && amount !== null && w?.allowance !== undefined && w.allowance < amount;
 
 	const problem = !wallet.address
-		? t("Connect a wallet")
+		? t("Connect")
 		: wallet.wrongChain
 			? t("Wrong network")
 			: usdgMode

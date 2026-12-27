@@ -81,7 +81,7 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 			: null;
 
 	const problem = !wallet.address
-		? "Connect a wallet"
+		? "Connect"
 		: wallet.wrongChain
 			? "Wrong network"
 			: !w

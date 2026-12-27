@@ -159,7 +159,7 @@ export function BasketsPanel({
 			: null;
 
 	const problem = !wallet.address
-		? "Connect a wallet"
+		? "Connect"
 		: wallet.wrongChain
 			? "Wrong network"
 			: !w
