@@ -1,6 +1,6 @@
 import { CHAINS, type ChainId } from "../../lib/chains.ts";
 import type { Pool } from "../../lib/pools.ts";
-import { AssetIcon } from "../AssetIcon/AssetIcon.tsx";
+import { AssetIcon } from "../AssetPicker/AssetIcon.tsx";
 import css from "./PoolControls.module.css";
 import { t } from "../../i18n/index.ts";
 
@@ -62,7 +62,7 @@ export function PoolControls({
 						className={`${css.block} ${pool.id === p.id ? css.on : ""}`}
 						onClick={() => onPoolChange(p)}
 					>
-						<AssetIcon asset={p.asset} />
+						<AssetIcon asset={p.asset} size={18} />
 						<span>{p.label}</span>
 						{p.partner && <span className={css.partner}>{t("by {partner}", { partner: p.partner })}</span>}
 						{!p.deployed && <span className={css.soon}>{t("soon")}</span>}

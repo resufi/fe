@@ -240,5 +240,20 @@
 	"{pool} is not live yet": "{pool} 尚未上线",
 	"{pool} yield over time": "{pool} 收益走势",
 	"{tier} shares": "{tier} 份额",
-	"{tier}, {pct} percent to the next tier": "{tier}，距下一等级 {pct}%"
+	"{tier}, {pct} percent to the next tier": "{tier}，距下一等级 {pct}%",
+	"Compare tier risks": "比较等级风险",
+	"Chain": "网络",
+	"Risk tier": "风险等级",
+	"Aave v3 on {chain}": "Aave v3 · {chain}",
+	"{tier} tier": "等级：{tier}",
+	"Choose what to earn on": "选择收益资产",
+	"Change": "更改",
+	"Change asset or tier": "更换资产或等级",
+	"More details": "更多详情",
+	"Use {asset} · {tier}": "选择 {asset} · {tier}",
+	"Less details": "收起详情",
+	"No assets match these filters": "没有符合筛选条件的资产",
+	"Main navigation": "主导航",
+	"Profile": "我的",
+	"Home": "首页"
 }

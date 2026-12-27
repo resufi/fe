@@ -248,5 +248,20 @@
 	"{pool} is not live yet": "{pool} aún no está activo",
 	"{pool} yield over time": "Rendimiento de {pool} en el tiempo",
 	"{tier} shares": "Participaciones {tier}",
-	"{tier}, {pct} percent to the next tier": "{tier}, {pct} % hasta el siguiente nivel"
+	"{tier}, {pct} percent to the next tier": "{tier}, {pct} % hasta el siguiente nivel",
+	"Compare tier risks": "Comparar riesgos de niveles",
+	"Chain": "Red",
+	"Risk tier": "Nivel de riesgo",
+	"Aave v3 on {chain}": "Aave v3 en {chain}",
+	"{tier} tier": "Nivel: {tier}",
+	"Choose what to earn on": "Elige en qué ganar",
+	"Change": "Cambiar",
+	"Change asset or tier": "Cambiar activo o nivel",
+	"More details": "Más detalles",
+	"Use {asset} · {tier}": "Usar {asset} · {tier}",
+	"Less details": "Menos detalles",
+	"No assets match these filters": "No hay activos con estos filtros",
+	"Main navigation": "Navegación principal",
+	"Profile": "Perfil",
+	"Home": "Inicio"
 }

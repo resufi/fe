@@ -37,7 +37,7 @@ type Props = {
 
 type RateView = { label: string; caption: string };
 
-function rateView(
+export function rateView(
 	id: number,
 	m: Mandate,
 	kind: PoolKind,

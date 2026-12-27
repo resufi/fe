@@ -11,6 +11,7 @@ import { useTheme } from "./hooks/useTheme.ts";
 import { installLinkInterceptor, useRoute } from "./lib/route.ts";
 import { DocsPage } from "./components/Docs/DocsPage.tsx";
 import { AccountPage } from "./components/Account/AccountPage.tsx";
+import { BottomNav } from "./components/BottomNav/BottomNav.tsx";
 import { initAnalytics } from "./lib/analytics/initAnalytics.ts";
 import { initChartPalette } from "./lib/chartPalette.ts";
 
@@ -43,6 +44,9 @@ function Root() {
                 <AccountPage />
             ) : (
                 <DocsPage route={route} />
+            )}
+            {(route.kind === "app" || route.kind === "account") && (
+                <BottomNav active={route.kind} />
             )}
         </TonConnectUIProvider>
     );

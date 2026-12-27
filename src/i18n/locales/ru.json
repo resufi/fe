@@ -252,5 +252,20 @@
 	"{pool} is not live yet": "{pool} ещё не запущен",
 	"{pool} yield over time": "Доходность {pool} во времени",
 	"{tier} shares": "Доли {tier}",
-	"{tier}, {pct} percent to the next tier": "{tier}, {pct}% до следующего уровня"
+	"{tier}, {pct} percent to the next tier": "{tier}, {pct}% до следующего уровня",
+	"Compare tier risks": "Сравнить риски уровней",
+	"Chain": "Сеть",
+	"Risk tier": "Уровень риска",
+	"Aave v3 on {chain}": "Aave v3 в сети {chain}",
+	"{tier} tier": "Уровень: {tier}",
+	"Main navigation": "Основная навигация",
+	"Choose what to earn on": "Выберите, на чём зарабатывать",
+	"Change": "Сменить",
+	"Change asset or tier": "Сменить актив или уровень",
+	"More details": "Подробнее",
+	"Profile": "Профиль",
+	"Home": "Главная",
+	"Use {asset} · {tier}": "Выбрать {asset} · {tier}",
+	"Less details": "Свернуть",
+	"No assets match these filters": "Нет активов под эти фильтры"
 }
