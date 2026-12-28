@@ -180,7 +180,7 @@ export function Waterfall({
 													);
 												})()}
 											</span>
-											<Earnings usd={1000} yearlyRate={rateNow} per dayOnlyOnMobile className={s.earn} />
+											<Earnings usd={1000} yearlyRate={rateNow} per dayOnly className={s.earn} />
 										</>
 									);
 								})()}
