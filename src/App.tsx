@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DepositedTotal } from "./components/Account/DepositedTotal.tsx";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
-import { fmtAmount, fmtBps, fmtDuration, shortAddress } from "./lib/format.ts";
+import { fmtAmount, fmtBps, fmtDuration, parseAmount, shortAddress } from "./lib/format.ts";
 import { explorerAddressUrl } from "./lib/explorer.ts";
 import { useProtocol } from "./hooks/useProtocol.ts";
 import { hasApiKey } from "./lib/chain.ts";
@@ -51,6 +51,9 @@ import { LangSwitch } from "./components/LangSwitch/LangSwitch.tsx";
 import { AssetPicker } from "./components/AssetPicker/AssetPicker.tsx";
 import { AssetIcon } from "./components/AssetPicker/AssetIcon.tsx";
 import { useMobile } from "./hooks/useMobile.ts";
+import { DepositHero, type PickerInfo } from "./components/DepositHero/DepositHero.tsx";
+import { sameStatus, type HeroBind, type PanelStatus } from "./components/DepositHero/types.ts";
+import { WithdrawAction } from "./components/WithdrawAction/WithdrawAction.tsx";
 
 function connectPrompt(chain: ChainId, network: string): string {
 	if (chain in EVM_CHAINS)
@@ -193,6 +196,52 @@ export default function App() {
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(APP_OPENED);
 	useTrackPageTime("App page");
+
+	// Mobile hero card: one amount field and button for deposit and withdraw.
+	const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
+	const [rawDeposit, setRawDeposit] = useState("");
+	const [rawWithdraw, setRawWithdraw] = useState("");
+	const [status, setStatusState] = useState<PanelStatus | null>(null);
+	const [wStatus, setWStatusState] = useState<PanelStatus | null>(null);
+	const depositSubmit = useRef<(() => void) | null>(null);
+	const withdrawRef = useRef<{ submit: () => void }>(null);
+	const onStatus = useCallback(
+		(next: PanelStatus) => setStatusState((cur) => sameStatus(cur, next)),
+		[],
+	);
+	const onWStatus = useCallback(
+		(next: PanelStatus) => setWStatusState((cur) => sameStatus(cur, next)),
+		[],
+	);
+	function changeTab(next: "deposit" | "withdraw") {
+		if (next === tab) return;
+		setTab(next);
+		setStatusState(null);
+		setWStatusState(null);
+	}
+	useEffect(() => {
+		setStatusState(null);
+		setWStatusState(null);
+		setRawDeposit("");
+		setRawWithdraw("");
+	}, [pool.id, selected]);
+
+	// Withdraw tab: prefill with the whole position in the chosen tier.
+	const wDec = BigInt(valueDecimals(pool));
+	const wSymbol = chain in EVM_CHAINS && pool.kind === "coupon" ? pool.unit : pool.asset;
+	const wPos = live?.wallet?.positions.find((p) => p.trancheId === selected) ?? null;
+	const wValue = wPos?.valueNow ?? 0n;
+	const wPending = wPos?.pendingShares ?? 0n;
+	const wMatured = wPending > 0n && Math.floor(Date.now() / 1000) >= (wPos?.unlockAt ?? 0);
+	const fillKey = useRef<string | null>(null);
+	useEffect(() => {
+		if (tab !== "withdraw" || wValue === 0n) return;
+		const key = `${pool.id}:${selected}`;
+		if (fillKey.current === key) return;
+		fillKey.current = key;
+		setRawWithdraw(fmtAmount(wValue, 2, wDec).replace(/[\s,]/g, ""));
+	}, [tab, pool.id, selected, wValue, wDec]);
+
 	const controls = (
 		<PoolControls
 			chains={[...new Set(poolsOfCategory(category).map((p) => p.chain))]}
@@ -319,7 +368,8 @@ export default function App() {
 					live.baseApy,
 				)
 			: null;
-		const rate = view && /\d/.test(view.label) ? `${view.label} ${t(view.caption).split(" · ")[0]}` : "";
+		const rateHead = view ? t(view.caption).split(" · ")[0] : "";
+		const rate = view ? (/\d/.test(view.label) ? `${view.label} ${rateHead}` : rateHead) : "";
 		const gate = !CHAINS[chain].deployed ? (
 			<ChainNotReady chain={chain} />
 		) : !pool.deployed ? (
@@ -332,6 +382,97 @@ export default function App() {
 				</button>
 			</p>
 		) : null;
+
+		const isEvm = chain in EVM_CHAINS;
+		const isSolana = chain === "solana";
+		const connected = isEvm ? !!evm.address : isSolana ? !!solana.address : !!wallet;
+		const heroLive = !gate && connected && live ? live : null;
+
+		const curStatus = tab === "deposit" ? status : wStatus;
+		const heroRaw = tab === "deposit" ? rawDeposit : rawWithdraw;
+		const bind: HeroBind = {
+			raw: rawDeposit,
+			onRawChange: setRawDeposit,
+			onStatus,
+			submit: depositSubmit,
+		};
+		const wTyped = tab === "withdraw" && rawWithdraw ? parseAmount(rawWithdraw, wDec) : null;
+		const picker: PickerInfo = {
+			asset: pool.asset,
+			chain: pool.chain,
+			chainName: CHAINS[chain].name,
+			tierId: selected,
+			tierName: t(TRANCHES[selected].name),
+			rate,
+			onPick: () => setPickerOpen(true),
+		};
+
+		const heroForm = !heroLive
+			? null
+			: tab === "withdraw" ? (
+					<WithdrawAction
+						ref={withdrawRef}
+						data={heroLive}
+						trancheId={selected}
+						pool={pool}
+						evm={evm}
+						solana={solana}
+						onDone={() => void refresh()}
+						raw={rawWithdraw}
+						onRawChange={setRawWithdraw}
+						onStatus={onWStatus}
+					/>
+				) : isEvm ? (
+					<EvmPanel
+						data={heroLive}
+						trancheId={selected}
+						pool={pool}
+						wallet={evm}
+						onDone={() => void refresh()}
+						hero={bind}
+					/>
+				) : isSolana ? (
+					<SolanaPanel
+						data={heroLive}
+						trancheId={selected}
+						asset={pool.asset}
+						decimals={pool.decimals}
+						shareDecimals={shareDecimalsOf(pool)}
+						contracts={pool.solana}
+						wallet={solana}
+						onDone={() => void refresh()}
+						hero={bind}
+					/>
+				) : (
+					<DepositPanel
+						data={heroLive}
+						trancheId={selected}
+						pool={pool}
+						onDone={() => void refresh()}
+						hero={bind}
+					/>
+				);
+
+		const heroMore = heroLive && (
+			<>
+				{chart()}
+				{isEvm ? (
+					<EvmPositions data={heroLive} pool={pool} wallet={evm} onDone={() => void refresh()} />
+				) : isSolana ? null : (
+					<PositionsPanel
+						data={heroLive}
+						withdrawDelay={heroLive.vault.withdrawDelay}
+						asset={pool.asset}
+						unit={pool.unit}
+						decimals={pool.decimals}
+						shareDecimals={shareDecimalsOf(pool)}
+						onDone={() => void refresh()}
+					/>
+				)}
+				{liveNote}
+				<Details vault={heroLive.vault} pool={pool} loading={loading} />
+			</>
+		);
 
 		return (
 			<div className={css.page}>
@@ -358,6 +499,66 @@ export default function App() {
 					<TierBar state={tier} />
 				</div>
 
+				{heroLive ? (
+					<div className={css.mobileFlow}>
+						<DepositHero
+							tab={tab}
+							onTab={changeTab}
+							amountLabel={tab === "deposit" ? t("You deposit") : t("You withdraw")}
+							symbol={curStatus?.symbol ?? (tab === "deposit" ? pool.asset : wSymbol)}
+							raw={heroRaw}
+							onRawChange={tab === "deposit" ? setRawDeposit : setRawWithdraw}
+							status={curStatus}
+							showForm
+							balanceLabel={tab === "deposit" ? t("Wallet balance:") : t("Position value:")}
+							balanceText={
+								tab === "deposit"
+									? curStatus
+										? `${fmtAmount(curStatus.balance ?? 0n, 2, curStatus.decimals)} ${curStatus.symbol}`
+										: "…"
+									: wPos
+										? `${fmtAmount(wValue, 2, wDec)} ${wSymbol}`
+										: t("Nothing to withdraw in this tier")
+							}
+							topUpOpen={false}
+							picker={picker}
+							onSubmit={() =>
+								tab === "deposit" ? depositSubmit.current?.() : withdrawRef.current?.submit()
+							}
+							summary={
+								tab === "deposit"
+									? [
+											{ label: t("You earn"), value: rate || "…" },
+											{ label: t("Paid in"), value: pool.asset },
+											{ label: t("Withdraw after"), value: fmtDuration(heroLive.vault.withdrawDelay) },
+										]
+									: [
+											{
+												label: t("You'll receive"),
+												value: `${fmtAmount(wTyped ?? wValue, 2, wDec)} ${wSymbol}`,
+											},
+											{
+												label: t("Ready in"),
+												value: wMatured ? t("Ready to claim") : fmtDuration(heroLive.vault.withdrawDelay),
+											},
+										]
+							}
+							note={
+								tab === "withdraw" && !wMatured
+									? t(
+											"Withdrawals are queued: funds become claimable {time} after you request them. You can track progress on the Profile tab.",
+											{ time: fmtDuration(heroLive.vault.withdrawDelay) },
+										)
+									: null
+							}
+							moreOpen={moreOpen}
+							onMore={() => setMoreOpen((v) => !v)}
+							more={heroMore}
+						>
+							{heroForm}
+						</DepositHero>
+					</div>
+				) : (
 				<div className={css.mobileFlow}>
 					<button
 						type="button"
@@ -405,6 +606,7 @@ export default function App() {
 						</>
 					)}
 				</div>
+				)}
 
 				<Footer />
 

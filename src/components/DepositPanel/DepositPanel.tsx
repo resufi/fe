@@ -7,6 +7,8 @@ import { fmtAmount, parseAmount } from "../../lib/format.ts";
 import { depositMessage, DEPOSIT_TOTAL_TON } from "../../lib/payloads.ts";
 import { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "./DepositPanel.module.css";
+import type { HeroBind } from "../DepositHero/types.ts";
+import { usePanelStatus } from "../DepositHero/usePanelStatus.ts";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 import { t } from "../../i18n/index.ts";
 
@@ -15,17 +17,21 @@ type Props = {
 	trancheId: number;
 	pool: Pool;
 	onDone: () => void;
+	/** Mobile: amount, button and submit live in the hero card. */
+	hero?: HeroBind;
 };
 
-export function DepositPanel({ data, trancheId, pool, onDone }: Props) {
+export function DepositPanel({ data, trancheId, pool, onDone, hero }: Props) {
 	const decimals = BigInt(pool.decimals);
 	const [tonConnectUI] = useTonConnectUI();
 	const wallet = useTonAddress();
-	const [raw, setRaw] = useState("");
+	const [ownRaw, setOwnRaw] = useState("");
+	const raw = hero ? hero.raw : ownRaw;
+	const setRaw = hero ? hero.onRawChange : setOwnRaw;
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
 
-	const amount = parseAmount(raw, decimals);
+	const amount = raw ? parseAmount(raw, decimals) : null;
 	const meta = TRANCHES[trancheId];
 	const w = data.wallet;
 
@@ -81,6 +87,31 @@ export function DepositPanel({ data, trancheId, pool, onDone }: Props) {
 			setBusy(false);
 		}
 	}
+
+	usePanelStatus(
+		{
+			label: busy ? t("Sending…") : t("Deposit"),
+			disabled: busy || !!problem || amount === null,
+			busy,
+			balance: w?.balance ?? null,
+			decimals,
+			symbol: pool.asset,
+			canTopUp: false,
+		},
+		hero?.onStatus,
+	);
+	if (hero) hero.submit.current = () => void send();
+
+	if (hero)
+		return (
+			<div className={css.heroBody}>
+				{problem && <p className={css.problem}>{problem}</p>}
+				{note && <p className={css.note}>{note}</p>}
+				<p className={css.gas}>
+					{t("+{amount} GRAM for gas, excess is refunded", { amount: fmtAmount(DEPOSIT_TOTAL_TON) })}
+				</p>
+			</div>
+		);
 
 	return (
 		<section className={css.panel}>

@@ -277,5 +277,21 @@
 	"Aggressive": "Agresivo",
 	"Junior": "Junior",
 	"Middle": "Intermedio",
-	"Senior": "Senior"
+	"Senior": "Senior",
+	"Amount slider": "Control deslizante de importe",
+	"Hide top-up": "Ocultar recarga",
+	"Nothing to withdraw in this tier": "No hay nada que retirar en este nivel",
+	"Paid in": "Pagado en",
+	"Position value:": "Valor de la posición:",
+	"Ready in": "Listo en",
+	"Ready to claim": "Listo para reclamar",
+	"Top up wallet": "Recargar cartera",
+	"Wallet balance:": "Saldo de la cartera:",
+	"Withdraw after": "Retiro después de",
+	"Withdraw queued": "Retiro en cola",
+	"Withdrawals are queued: funds become claimable {time} after you request them. You can track progress on the Profile tab.": "Los retiros van en cola: los fondos se pueden reclamar {time} después de solicitarlos. Puedes seguir el progreso en la pestaña Perfil.",
+	"You deposit": "Depositas",
+	"You earn": "Ganas",
+	"You withdraw": "Retiras",
+	"You'll receive": "Recibirás"
 }

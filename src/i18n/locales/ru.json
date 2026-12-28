@@ -278,5 +278,21 @@
 	"Pick what you earn on": "Выберите, на чём зарабатывать",
 	"Junior": "Младший",
 	"Middle": "Средний",
-	"Senior": "Старший"
+	"Senior": "Старший",
+	"Amount slider": "Ползунок суммы",
+	"Hide top-up": "Скрыть пополнение",
+	"Nothing to withdraw in this tier": "В этом уровне нечего выводить",
+	"Paid in": "Выплата в",
+	"Position value:": "Стоимость позиции:",
+	"Ready in": "Будет готово через",
+	"Ready to claim": "Можно получить",
+	"Top up wallet": "Пополнить кошелёк",
+	"Wallet balance:": "Баланс кошелька:",
+	"Withdraw after": "Вывод через",
+	"Withdraw queued": "Вывод в очереди",
+	"Withdrawals are queued: funds become claimable {time} after you request them. You can track progress on the Profile tab.": "Выводы ставятся в очередь: средства можно получить через {time} после запроса. Прогресс отслеживается на вкладке «Профиль».",
+	"You deposit": "Вы вносите",
+	"You earn": "Вы зарабатываете",
+	"You withdraw": "Вы выводите",
+	"You'll receive": "Вы получите"
 }

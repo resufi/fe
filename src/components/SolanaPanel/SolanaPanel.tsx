@@ -8,6 +8,8 @@ import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
 import type { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
 import pos from "../PositionsPanel/PositionsPanel.module.css";
+import type { HeroBind } from "../DepositHero/types.ts";
+import { usePanelStatus } from "../DepositHero/usePanelStatus.ts";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 import { t } from "../../i18n/index.ts";
 
@@ -21,6 +23,8 @@ type Props = {
 	contracts?: SolanaContracts;
 	wallet: ReturnType<typeof useSolanaWallet>;
 	onDone: () => void;
+	/** Mobile: amount, button and submit live in the hero card. */
+	hero?: HeroBind;
 };
 
 const MIN_DEPOSIT = 1_000_000n;
@@ -34,8 +38,11 @@ export function SolanaPanel({
 	contracts,
 	wallet,
 	onDone,
+	hero,
 }: Props) {
-	const [raw, setRaw] = useState("");
+	const [ownRaw, setOwnRaw] = useState("");
+	const raw = hero ? hero.raw : ownRaw;
+	const setRaw = hero ? hero.onRawChange : setOwnRaw;
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
 
@@ -46,7 +53,7 @@ export function SolanaPanel({
 	const d = BigInt(decimals);
 	// Shares are their own SPL token and may not share the asset's decimals.
 	const sd = BigInt(shareDecimals ?? decimals);
-	const amount = parseAmount(raw, d);
+	const amount = raw ? parseAmount(raw, d) : null;
 	const meta = TRANCHES[trancheId];
 	const w = data.wallet;
 
@@ -90,6 +97,32 @@ export function SolanaPanel({
 			setBusy(false);
 		}
 	}
+
+	const deposit = () =>
+		void submit((owner) => buildDeposit(owner, trancheId, amount!, contracts!), "Deposited");
+
+	usePanelStatus(
+		{
+			label: busy ? t("Sending…") : t("Deposit"),
+			disabled: busy || !!problem || amount === null,
+			busy,
+			balance: w?.balance ?? null,
+			decimals: d,
+			symbol: asset,
+			canTopUp: false,
+		},
+		hero?.onStatus,
+	);
+	if (hero) hero.submit.current = deposit;
+
+	if (hero)
+		return (
+			<div className={css.heroBody}>
+				{problem && <p className={css.problem}>{problem}</p>}
+				{note && <p className={css.note}>{note}</p>}
+				<p className={css.gas}>{t("Shares arrive as an SPL token you can transfer")}</p>
+			</div>
+		);
 
 	return (
 		<>

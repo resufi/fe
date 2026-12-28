@@ -21,6 +21,8 @@ import {
 	usdgAuthTypedData,
 } from "../../lib/robinhoodZap.ts";
 import css from "../DepositPanel/DepositPanel.module.css";
+import type { HeroBind } from "../DepositHero/types.ts";
+import { usePanelStatus } from "../DepositHero/usePanelStatus.ts";
 import { trackMetrics } from "../../hooks/useMetricsTracker.ts";
 import { t } from "../../i18n/index.ts";
 
@@ -30,6 +32,8 @@ type Props = {
 	pool: Pool;
 	wallet: EvmWallet;
 	onDone: () => void;
+	/** Mobile: amount, button and submit live in the hero card. */
+	hero?: HeroBind;
 };
 
 const MAX_UINT = (1n << 256n) - 1n;
@@ -37,8 +41,10 @@ const MAX_UINT = (1n << 256n) - 1n;
 /** Vault minDepositUsd is $10; USDG is a 6-decimal dollar stablecoin. */
 const USDG_MIN = 10_000_000n;
 
-export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
-	const [raw, setRaw] = useState("");
+export function EvmPanel({ data, trancheId, pool, wallet, onDone, hero }: Props) {
+	const [ownRaw, setOwnRaw] = useState("");
+	const raw = hero ? hero.raw : ownRaw;
+	const setRaw = hero ? hero.onRawChange : setOwnRaw;
 	const [busy, setBusy] = useState(false);
 	const [note, setNote] = useState<string | null>(null);
 	const [payWith, setPayWith] = useState<"spy" | "usdg">("spy");
@@ -52,7 +58,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 	const vaultAddr = pool.vault!;
 	const wrap = pool.wrap;
 	const gasSymbol = evmChain(pool.chain).nativeCurrency.symbol;
-	const amount = parseAmount(raw, decimals);
+	const amount = raw ? parseAmount(raw, decimals) : null;
 	const meta = TRANCHES[trancheId];
 	const w = data.wallet;
 
@@ -259,8 +265,33 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 		setNote(null);
 	}
 
+	const submitLabel = busy
+		? t("Sending…")
+		: needsApproval
+			? t("Approve {asset}", { asset: pool.asset })
+			: usdgMode
+				? t("Swap & deposit")
+				: t("Deposit");
+	const submitOff = busy || !!problem || amount === null;
+	const onSubmit = () => void (needsApproval ? approve() : deposit());
+
+	usePanelStatus(
+		{
+			label: submitLabel,
+			disabled: submitOff,
+			busy,
+			balance: bal ?? null,
+			decimals,
+			symbol: usdgMode ? "USDG" : pool.asset,
+			canTopUp: false,
+		},
+		hero?.onStatus,
+	);
+	if (hero) hero.submit.current = onSubmit;
+
 	return (
-		<section className={css.panel}>
+		<section className={hero ? css.heroBody : css.panel}>
+			{!hero && (
 			<header className={css.head}>
 				<h2 className={css.title}>{t("Deposit into {tier}", { tier: meta.name })}</h2>
 				<button
@@ -276,6 +307,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 					{bal !== null && bal !== undefined ? fmtAmount(bal, 2, decimals) : "…"}
 				</button>
 			</header>
+			)}
 
 			{zapReady && (
 				<div className={css.modes}>
@@ -298,14 +330,16 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 				</div>
 			)}
 
-			<input
-				className={`${css.input} num`}
-				inputMode="decimal"
-				placeholder="0"
-				value={raw}
-				onChange={(e) => setRaw(e.target.value)}
-				aria-label={t("Deposit amount")}
-			/>
+			{!hero && (
+				<input
+					className={`${css.input} num`}
+					inputMode="decimal"
+					placeholder="0"
+					value={raw}
+					onChange={(e) => setRaw(e.target.value)}
+					aria-label={t("Deposit amount")}
+				/>
+			)}
 
 			{wrap && w && (
 				<div className={css.wrapRow}>
@@ -342,19 +376,11 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone }: Props) {
 				</div>
 			)}
 
-			<button
-				className={css.submit}
-				onClick={() => void (needsApproval ? approve() : deposit())}
-				disabled={busy || !!problem || amount === null}
-			>
-				{busy
-					? t("Sending…")
-					: needsApproval
-						? t("Approve {asset}", { asset: pool.asset })
-						: usdgMode
-							? t("Swap & deposit")
-							: t("Deposit")}
-			</button>
+			{!hero && (
+				<button className={css.submit} onClick={onSubmit} disabled={submitOff}>
+					{submitLabel}
+				</button>
+			)}
 
 			{problem && <p className={css.problem}>{problem}</p>}
 			{note && <p className={css.note}>{note}</p>}

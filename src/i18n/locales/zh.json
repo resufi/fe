@@ -269,5 +269,21 @@
 	"Aggressive": "进取型",
 	"Junior": "次级",
 	"Middle": "中间级",
-	"Senior": "优先"
+	"Senior": "优先",
+	"Amount slider": "金额滑块",
+	"Hide top-up": "隐藏充值",
+	"Nothing to withdraw in this tier": "此等级暂无可提取资产",
+	"Paid in": "支付币种",
+	"Position value:": "持仓价值：",
+	"Ready in": "就绪时间",
+	"Ready to claim": "可领取",
+	"Top up wallet": "充值钱包",
+	"Wallet balance:": "钱包余额：",
+	"Withdraw after": "提取等待",
+	"Withdraw queued": "提取排队中",
+	"Withdrawals are queued: funds become claimable {time} after you request them. You can track progress on the Profile tab.": "提现已加入队列：申请后 {time} 资金可领取。可在「个人资料」标签页查看进度。",
+	"You deposit": "存入",
+	"You earn": "收益",
+	"You withdraw": "提取",
+	"You'll receive": "你将收到"
 }
