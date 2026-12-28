@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ChainId } from "../../lib/chains.ts";
 import { CHAIN_BRAND } from "../../lib/chainBrand.ts";
 import { TonMark } from "../TonMark/TonMark.tsx";
@@ -71,9 +72,9 @@ export function ChainDot({ chain, size = 16 }: { chain: ChainId; size?: number }
 
 	let mark = null;
 	if (chain === "ton") {
-		mark = <TonMark size={Math.round(size * 0.62)} />;
+		mark = <TonMark size={Math.round(size * 0.58)} />;
 	} else if (chain === "solana") {
-		mark = <SolanaMark size={Math.round(size * 0.6)} />;
+		mark = <SolanaMark size={Math.round(size * 0.52)} />;
 	} else if (evm?.mono) {
 		mark = (
 			<span
@@ -97,7 +98,7 @@ export function ChainDot({ chain, size = 16 }: { chain: ChainId; size?: number }
 	);
 }
 
-/** Large asset circle with the chain badge tucked into its bottom-right corner. */
+/** Large asset circle; its chain badge, plus any protocol mark, overlap in the bottom-right corner. */
 export function AssetIcon({
 	asset,
 	chain,
@@ -108,6 +109,7 @@ export function AssetIcon({
 	size?: number;
 }) {
 	const brand = TOKEN_BRAND[asset];
+	const badge = Math.max(10, Math.round(size * 0.44));
 
 	return (
 		<span
@@ -131,14 +133,21 @@ export function AssetIcon({
 			) : (
 				<span className={css.glyph}>{asset.slice(0, 1).toUpperCase()}</span>
 			)}
-			{brand?.tag && (
-				<span className={css.tagSlot} style={{ width: size * 0.38, height: size * 0.38 }}>
-					<img className={css.tagImg} src={brand.tag} alt="" />
-				</span>
-			)}
-			{chain && (
-				<span className={css.chainSlot}>
-					<ChainDot chain={chain} size={Math.round(size * 0.46)} />
+			{(chain || brand?.tag) && (
+				<span
+					className={css.badges}
+					style={{ "--badge": `${badge}px` } as CSSProperties}
+				>
+					{brand?.tag && (
+						<span className={css.badge}>
+							<img className={css.tagImg} src={brand.tag} alt="" />
+						</span>
+					)}
+					{chain && (
+						<span className={css.badge}>
+							<ChainDot chain={chain} size={badge} />
+						</span>
+					)}
 				</span>
 			)}
 		</span>
