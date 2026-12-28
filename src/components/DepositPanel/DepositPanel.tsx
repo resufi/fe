@@ -3,7 +3,7 @@ import { Address } from "@ton/core";
 import { useTonConnectUI, useTonAddress } from "@tonconnect/ui-react";
 import { addrOf, TRANCHES } from "../../lib/config.ts";
 import type { Pool } from "../../lib/pools.ts";
-import { fmtAmount, parseAmount } from "../../lib/format.ts";
+import { fmtAmount, parseAmount, amountInput } from "../../lib/format.ts";
 import { depositMessage, DEPOSIT_TOTAL_TON } from "../../lib/payloads.ts";
 import { ProtocolData } from "../../hooks/useProtocol.ts";
 import css from "./DepositPanel.module.css";
@@ -134,7 +134,7 @@ export function DepositPanel({ data, trancheId, pool, onDone, hero }: Props) {
 				inputMode="decimal"
 				placeholder="0"
 				value={raw}
-				onChange={(e) => setRaw(e.target.value)}
+				onChange={(e) => setRaw(amountInput(e.target.value))}
 				aria-label={t("Deposit amount")}
 			/>
 

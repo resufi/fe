@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { TRANCHES } from "../../lib/config.ts";
-import { fmtAmount, parseAmount } from "../../lib/format.ts";
+import { fmtAmount, parseAmount, amountInput } from "../../lib/format.ts";
 import { SIG, encode, evmChain } from "../../lib/evm.ts";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
 import type { ProtocolData } from "../../hooks/useProtocol.ts";
@@ -336,7 +336,7 @@ export function EvmPanel({ data, trancheId, pool, wallet, onDone, hero }: Props)
 					inputMode="decimal"
 					placeholder="0"
 					value={raw}
-					onChange={(e) => setRaw(e.target.value)}
+					onChange={(e) => setRaw(amountInput(e.target.value))}
 					aria-label={t("Deposit amount")}
 				/>
 			)}

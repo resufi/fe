@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { TRANCHES, hueStyle } from "../../lib/config.ts";
-import { fmtAmount, fmtDuration, parseAmount } from "../../lib/format.ts";
+import { fmtAmount, fmtDuration, parseAmount, amountInput } from "../../lib/format.ts";
 import { buildClaim, buildDeposit, buildRequestWithdrawal } from "../../lib/solanaTx.ts";
 import type { SolanaContracts } from "../../lib/solana.ts";
 import type { useSolanaWallet } from "../../hooks/useSolanaWallet.ts";
@@ -144,7 +144,7 @@ export function SolanaPanel({
 					inputMode="decimal"
 					placeholder="0"
 					value={raw}
-					onChange={(e) => setRaw(e.target.value)}
+					onChange={(e) => setRaw(amountInput(e.target.value))}
 					aria-label={t("Deposit amount")}
 				/>
 
