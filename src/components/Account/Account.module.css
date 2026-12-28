@@ -202,6 +202,11 @@
 	grid-column: 1 / -3;
 }
 
+.poolBarHead > .palette {
+	grid-column: -3 / -1;
+	justify-self: end;
+}
+
 .poolBarHead .pools {
 	display: contents;
 }
@@ -526,5 +531,53 @@
 
 	.wallet {
 		gap: var(--s3);
+	}
+}
+
+/* Chart palette: one small segmented capsule, swatches only. */
+.palette {
+	display: inline-flex;
+	padding: 2px;
+	gap: 2px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--switch-bg);
+}
+
+.paletteOpt {
+	display: inline-grid;
+	place-items: center;
+	height: 24px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	cursor: pointer;
+	opacity: 0.55;
+	transition: opacity 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.paletteOpt[aria-checked="true"] {
+	opacity: 1;
+	background: var(--bg);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 60%, transparent);
+}
+
+.paletteOpt:focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.paletteOpt:hover {
+		opacity: 1;
+	}
+}
+
+
+/* On phones the bottom nav already leads home. */
+@media (max-width: 560px) {
+	.back {
+		display: none;
 	}
 }

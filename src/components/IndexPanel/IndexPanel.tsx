@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ChainId } from "../../lib/chains.ts";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
-import { fmtAmount, parseAmount } from "../../lib/format.ts";
+import { fmtAmount, parseAmount, amountInput } from "../../lib/format.ts";
 import {
 	indexesOfChain,
 	readIndex,
@@ -81,7 +81,7 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 			: null;
 
 	const problem = !wallet.address
-		? "Connect a wallet"
+		? "Connect"
 		: wallet.wrongChain
 			? "Wrong network"
 			: !w
@@ -223,7 +223,7 @@ export function IndexPanel({ chain, wallet }: { chain: ChainId; wallet: EvmWalle
 						inputMode="decimal"
 						placeholder="0"
 						value={raws[i] ?? ""}
-						onChange={(e) => setLeg(i, e.target.value)}
+						onChange={(e) => setLeg(i, amountInput(e.target.value))}
 						aria-label={`${leg.assetSymbol} deposit amount`}
 					/>
 				</div>

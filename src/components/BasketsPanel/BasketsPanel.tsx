@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ChainId } from "../../lib/chains.ts";
 import type { EvmWallet } from "../../hooks/useEvmWallet.ts";
-import { fmtAmount, parseAmount } from "../../lib/format.ts";
+import { fmtAmount, parseAmount, amountInput } from "../../lib/format.ts";
 import {
 	basketsOfChain,
 	readBasket,
@@ -159,7 +159,7 @@ export function BasketsPanel({
 			: null;
 
 	const problem = !wallet.address
-		? "Connect a wallet"
+		? "Connect"
 		: wallet.wrongChain
 			? "Wrong network"
 			: !w
@@ -335,7 +335,7 @@ export function BasketsPanel({
 				inputMode="decimal"
 				placeholder="0"
 				value={raw}
-				onChange={(e) => setRaw(e.target.value)}
+				onChange={(e) => setRaw(amountInput(e.target.value))}
 				aria-label={payUsdc ? "USDC amount" : "Deposit amount"}
 			/>
 

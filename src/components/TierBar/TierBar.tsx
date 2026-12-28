@@ -93,7 +93,7 @@ export const TierBar = ({ state, plain = false }: { state: TierState; plain?: bo
     >
       {locked && (
 				<button type="button" className={css.overlay} onClick={openWalletPicker}>
-					<span className={css.cta}>{t("Connect wallet")}</span>
+					<span className={css.cta}>{t("Connect")}</span>
 				</button>
 			)}
       <div className={css.body} aria-hidden={locked || undefined}>

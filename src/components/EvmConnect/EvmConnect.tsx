@@ -149,7 +149,7 @@ export function EvmConnect({ wallet, chain }: Props) {
 				onClick={() => setOpen(true)}
 			>
 				<ChainMark chain={chain} />
-				{t("wallet.button")}
+				{t("Connect")}
 			</button>
 
 			{open && createPortal(
