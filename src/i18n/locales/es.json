@@ -271,5 +271,11 @@
 	"Keep All pools for a combined view, or pick one pool to see only its positions and charts.": "Deja Todos los pools para una vista combinada o elige un pool para ver solo sus posiciones y gráficos.",
 	"Your wallets": "Tus billeteras",
 	"Tap Change to open the picker: choose a risk tier, filter by chain or category, and pick an asset.": "Toca Cambiar para abrir el selector: elige un nivel de riesgo, filtra por red o categoría y elige un activo.",
-	"Pick what you earn on": "Elige en qué ganar"
+	"Pick what you earn on": "Elige en qué ganar",
+	"Protected": "Protegido",
+	"Balanced": "Equilibrado",
+	"Aggressive": "Agresivo",
+	"Junior": "Junior",
+	"Middle": "Intermedio",
+	"Senior": "Senior"
 }

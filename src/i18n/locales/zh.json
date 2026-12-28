@@ -263,5 +263,11 @@
 	"Keep All pools for a combined view, or pick one pool to see only its positions and charts.": "保持“全部资金池”查看合并视图，或选择单个资金池只看其持仓和图表。",
 	"Your wallets": "你的钱包",
 	"Tap Change to open the picker: choose a risk tier, filter by chain or category, and pick an asset.": "点击「更改」打开选择器：选择风险等级，按网络或类别筛选，然后选择资产。",
-	"Pick what you earn on": "选择收益资产"
+	"Pick what you earn on": "选择收益资产",
+	"Protected": "保护型",
+	"Balanced": "平衡型",
+	"Aggressive": "进取型",
+	"Junior": "次级",
+	"Middle": "中间级",
+	"Senior": "优先"
 }

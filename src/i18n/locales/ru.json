@@ -275,5 +275,8 @@
 	"Keep All pools for a combined view, or pick one pool to see only its positions and charts.": "Оставьте «Все пулы» для общего обзора или выберите один пул, чтобы видеть только его позиции и графики.",
 	"Your wallets": "Ваши кошельки",
 	"Tap Change to open the picker: choose a risk tier, filter by chain or category, and pick an asset.": "Нажмите «Сменить», чтобы открыть выбор: выберите уровень риска, отфильтруйте по сети или категории и выберите актив.",
-	"Pick what you earn on": "Выберите, на чём зарабатывать"
+	"Pick what you earn on": "Выберите, на чём зарабатывать",
+	"Junior": "Младший",
+	"Middle": "Средний",
+	"Senior": "Старший"
 }
