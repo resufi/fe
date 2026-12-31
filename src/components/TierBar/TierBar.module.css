@@ -39,6 +39,10 @@
 	cursor: pointer;
 }
 
+.static {
+	cursor: default;
+}
+
 .cta {
 	padding: 7px 16px;
 	font-size: 13px;
@@ -56,7 +60,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.overlay:hover .cta {
+	button.overlay:hover .cta {
 		box-shadow: 0 4px 20px color-mix(in srgb, var(--brand) 45%, transparent);
 	}
 }
