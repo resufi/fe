@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchPoints, fmtPoints, totalPointsOf } from "../../lib/points.ts";
 import type { TierState } from "../../hooks/useTier.ts";
 import { shortAddress } from "../../lib/format.ts";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 import { TierBar } from "../TierBar/TierBar.tsx";
 import css from "./Account.module.css";
 import { t } from "../../i18n/index.ts";
@@ -94,6 +95,7 @@ export function TierCard({
 	address: string | null;
 	addresses?: string[];
 }) {
+	const [tonUI] = useTonConnectUI();
 	const pointAddresses = addresses ?? (address ? [address] : []);
 	const key = pointAddresses.join(",");
 	const [points, setPoints] = useState<number | null>(null);
@@ -119,7 +121,7 @@ export function TierCard({
 			: "-";
 
 	return (
-		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label={t("Account")}>
+		<section className={`${css.card} ${css.profile} ${css.wide}`} aria-label={t("Account")} data-tour="account">
 			<div className={css.profileHead}>
 				<div className={css.who}>
 					<AccountName key={address ?? "none"} address={address} />
@@ -154,7 +156,7 @@ export function TierCard({
 			</div>
 
 			<div className={css.tier}>
-				<TierBar state={state} plain />
+				<TierBar state={state} plain onConnect={() => void tonUI.openModal()} />
 			</div>
 		</section>
 	);

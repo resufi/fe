@@ -138,3 +138,14 @@
 
 	}
 }
+
+/* Mobile hero card: only the panel's extras sit under the slider. */
+.heroBody {
+	display: grid;
+	gap: 6px;
+	margin-top: 10px;
+}
+
+.heroBody:empty {
+	display: none;
+}

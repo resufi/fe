@@ -1,0 +1,370 @@
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: stretch;
+	/* The strip above the sheet shows the dimmed page: it's a layer, not a screen. */
+	padding: calc(12px + env(safe-area-inset-top, 0px)) 0 0;
+	background: rgb(0 0 0 / 45%);
+	backdrop-filter: blur(8px);
+	opacity: 1;
+	transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@starting-style {
+	.backdrop {
+		opacity: 0;
+	}
+}
+
+.modal {
+	position: relative;
+	width: 100%;
+	/* Near-full-screen sheet. Only the asset list scrolls, the confirm buttons
+	   stay pinned to the bottom. */
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0;
+	background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+	color: var(--fg);
+	/* Rounded top with a lit edge and a soft brand glow, so it reads as raised. */
+	border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+	border-bottom: 0;
+	border-radius: 20px 20px 0 0;
+	box-shadow:
+		inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+		0 -12px 40px color-mix(in srgb, var(--brand) 22%, transparent);
+	transform: translateY(0);
+	/* Slides up from the bottom: strong ease-out, like a native sheet. */
+	transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@starting-style {
+	.modal {
+		transform: translateY(100%);
+	}
+}
+
+/* Leaving: faster, ease-in, so it gets out of the way. */
+.closing {
+	background: transparent;
+	backdrop-filter: blur(0);
+	transition: background 260ms ease, backdrop-filter 260ms ease;
+}
+
+.closing .modal {
+	transform: translateY(100%);
+	transition: transform 260ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.modal {
+		transition: none;
+	}
+}
+
+.corner {
+	position: absolute;
+	top: 24px;
+	left: calc(18px + env(safe-area-inset-left, 0px));
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	font: inherit;
+	font-size: 15px;
+	color: var(--muted);
+	background: transparent;
+	border: 1.5px solid currentColor;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.corner:focus-visible {
+	outline: 2px solid var(--fg);
+	outline-offset: 2px;
+}
+
+.close {
+	width: 36px;
+	height: 36px;
+	top: 20px;
+	font-size: 24px;
+	line-height: 1;
+	left: auto;
+	right: calc(18px + env(safe-area-inset-right, 0px));
+	z-index: 2;
+	/* Stays readable over content scrolling beneath it. */
+	background: color-mix(in srgb, var(--fg) 8%, var(--bg));
+	border-color: transparent;
+}
+
+.title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+}
+
+.label {
+	margin: 18px 0 8px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--muted);
+}
+
+.tiers {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.tier {
+	display: grid;
+	gap: 2px;
+	padding: 10px 8px;
+	font: inherit;
+	color: var(--fg);
+	background: var(--switch-bg);
+	border: 1.5px solid var(--line);
+	border-radius: 12px;
+	cursor: pointer;
+	text-align: center;
+	transition: border-color 120ms ease, background 120ms ease;
+}
+
+.tierOn {
+	border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+	background: color-mix(in srgb, var(--brand) 16%, var(--bg));
+}
+
+.tierName {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.tierRate {
+	font-family: var(--sans);
+	font-variant-numeric: tabular-nums;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--fg);
+}
+
+.tierOn .tierRate {
+	color: var(--brand-vivid);
+}
+
+.tierCap {
+	font-size: 11px;
+	color: var(--muted);
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+	height: 30px;
+	padding: 0 11px;
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 500;
+	white-space: nowrap;
+	color: var(--muted);
+	background: var(--switch-bg);
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	cursor: pointer;
+	transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.chipOn {
+	color: var(--fg);
+	background: color-mix(in srgb, var(--brand) 16%, var(--bg));
+	border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+/* Everything above the buttons scrolls as one area. */
+.body {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	padding: 30px calc(20px + env(safe-area-inset-right, 0px)) 12px calc(20px + env(safe-area-inset-left, 0px));
+}
+
+/* Buttons stay pinned to the bottom, with a fade so the list slides under them. */
+.foot {
+	flex: none;
+	position: relative;
+	padding: 4px calc(20px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px))
+		calc(20px + env(safe-area-inset-left, 0px));
+	background: inherit;
+}
+
+.foot::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	height: 20px;
+	background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fg) 4%, var(--bg)));
+	pointer-events: none;
+}
+
+.list {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	margin: 0 -4px;
+	padding: 0 4px;
+}
+
+.item {
+	--badge-ring: var(--bg);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 8px 10px;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	cursor: pointer;
+	transition: background 120ms ease, border-color 120ms ease;
+}
+
+.itemOn {
+	--badge-ring: var(--switch-bg);
+	background: var(--switch-bg);
+	border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+.itemOff {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.empty {
+	margin: 18px 0;
+	text-align: center;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.itemText {
+	display: grid;
+	gap: 1px;
+	min-width: 0;
+}
+
+.itemName {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.itemSub {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.itemRight {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+	flex: none;
+}
+
+.chain {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.soon {
+	font-size: 10px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--muted);
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	padding: 1px 5px;
+}
+
+.confirm {
+	width: 100%;
+	height: 48px;
+	margin-top: 8px;
+	border: 1px solid var(--brand);
+	border-radius: 999px;
+	background: var(--brand);
+	color: white;
+	font-family: var(--sans);
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: opacity 120ms ease, transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.confirm:active {
+	transform: scale(0.97);
+	transition-duration: 90ms;
+}
+
+.compare {
+	display: block;
+	margin: 8px auto 0;
+	padding: 6px 10px;
+	font: inherit;
+	font-size: 13px;
+	color: var(--muted);
+	background: none;
+	border: 0;
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.corner:hover {
+		color: var(--fg);
+	}
+
+	.tier:not(.tierOn):hover {
+		border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+	}
+
+	.item:not(:disabled):hover {
+		background: var(--switch-bg);
+	}
+
+	.chip:not(.chipOn):hover {
+		color: var(--fg);
+	}
+
+	.confirm:hover {
+		opacity: 0.9;
+	}
+
+	.compare:hover {
+		color: var(--fg);
+	}
+}
+

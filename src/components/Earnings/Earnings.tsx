@@ -8,20 +8,26 @@ type Props = {
 	yearlyRate: number | null;
 	/** Show the "Per $1,000" caption above the figures. */
 	per?: boolean;
+	/** Show only the daily figure. */
+	dayOnly?: boolean;
 	className?: string;
 };
 
 /** Yearly rate split into +$ per day / week / month. */
-export function Earnings({ usd, yearlyRate, per = false, className }: Props) {
+export function Earnings({ usd, yearlyRate, per = false, dayOnly, className }: Props) {
 	const e = splitEarnings(usd, yearlyRate);
 	if (!e) return null;
 	const items = [
 		{ key: "day", label: t("day"), value: e.day },
-		{ key: "week", label: t("week"), value: e.week },
-		{ key: "month", label: t("month"), value: e.month },
+		...(dayOnly
+			? []
+			: [
+					{ key: "week", label: t("week"), value: e.week },
+					{ key: "month", label: t("month"), value: e.month },
+				]),
 	];
 	return (
-		<span className={`${s.wrap} ${className ?? ""}`}>
+		<span className={`${s.wrap} ${dayOnly ? s.dayOnly : ""} ${className ?? ""}`}>
 			{per && <span className={s.per}>{t("Per $1,000")}</span>}
 			<span className={s.items}>
 				{items.map((it) => (

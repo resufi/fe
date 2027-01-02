@@ -16,6 +16,15 @@ const STEPS: DriveStep[] = [
 		},
 	},
 	{
+		element: '[data-tour="picker"]',
+		data: { pad: 8, shape: 16 },
+		popover: {
+			title: "Pick what you earn on",
+			description:
+				"Tap Change to open the picker: choose a risk tier, filter by chain or category, and pick an asset.",
+		},
+	},
+	{
 		element: '[data-tour="categories"]',
 		data: { pad: 8, shape: 12 },
 		popover: {
@@ -57,6 +66,54 @@ const STEPS: DriveStep[] = [
 
 const GUTTER = 12;
 
+const ACCOUNT_STEPS: DriveStep[] = [
+	{
+		element: '[data-tour="account"]',
+		data: { pad: 8, shape: 12 },
+		popover: {
+			title: "Your account",
+			description:
+				"Your name, the addresses you are signed in with, total balance, points and tier. Tap the pencil to rename the account.",
+		},
+	},
+	{
+		element: '[data-tour="pools"]',
+		data: { pad: 8, shape: 12 },
+		popover: {
+			title: "Pick a pool",
+			description:
+				"Keep All pools for a combined view, or pick one pool to see only its positions and charts.",
+		},
+	},
+	{
+		element: '[data-tour="positions"]',
+		data: { pad: 8, shape: 12 },
+		popover: {
+			title: "Your positions",
+			description:
+				"How the value of your deposits changed over time, split by risk tier: protected, balanced and aggressive.",
+		},
+	},
+	{
+		element: '[data-tour="wallets"]',
+		data: { pad: 8, shape: 12 },
+		popover: {
+			title: "Your wallets",
+			description:
+				"The TON, EVM and Solana wallets you have connected. Copy an address, or connect another wallet to see all your positions in one place.",
+		},
+	},
+	{
+		element: '[data-tour="points"]',
+		data: { pad: 8, shape: 12 },
+		popover: {
+			title: "Points",
+			description:
+				"Points are credited for deposits and grow over time; higher tiers earn faster.",
+		},
+	},
+];
+
 const DEFAULT_PAD = 0;
 
 const DEFAULT_SHAPE = 10;
@@ -87,11 +144,18 @@ function remember() {
 }
 
 export function startTour(): void {
-	const steps = STEPS.map((s) => ({
+	const source = document.querySelector('[data-tour="account"]') ? ACCOUNT_STEPS : STEPS;
+	const steps = source.map((s) => ({
 		...s,
 		popover: { ...s.popover, title: t(String(s.popover?.title ?? "")), description: t(String(s.popover?.description ?? "")) },
 	})).filter(
-		(s) => typeof s.element === "string" && document.querySelector(s.element),
+		(s) => {
+			if (typeof s.element !== "string") return false;
+			const el = document.querySelector(s.element);
+			if (!(el instanceof HTMLElement)) return false;
+			const box = el.getBoundingClientRect();
+			return box.width > 0 && box.height > 0 && el.getClientRects().length > 0;
+		},
 	);
 	if (steps.length === 0) return;
 

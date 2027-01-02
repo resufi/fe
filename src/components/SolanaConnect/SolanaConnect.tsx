@@ -43,7 +43,7 @@ export function SolanaConnect({ wallet }: Props) {
 		<>
 			<button type="button" className={css.button} onClick={() => setOpen(true)}>
 				<span className={css.mark} aria-hidden="true" />
-				{t("wallet.button")}
+				{t("Connect")}
 			</button>
 
 			{open && createPortal(

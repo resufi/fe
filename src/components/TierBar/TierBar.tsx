@@ -3,7 +3,6 @@ import { useId } from "react";
 import { POINTS_PER_USD_DAY, STARTER, TIERS } from "../../lib/tiers.ts";
 import css from "./TierBar.module.css";
 import { t } from "../../i18n/index.ts";
-import { navigate } from "../../lib/route.ts";
 
 function TierInfo({ current }: { current: string | null }) {
 	const id = useId();
@@ -72,15 +71,16 @@ function note(state: TierState) {
   return goal(Math.floor(state.deposited), next);
 }
 
-function openWalletPicker() {
-	const el = document.querySelector<HTMLElement>(
-		'[data-tour="wallet"] button, [data-tour="wallet"] [role="button"]',
-	);
-	if (el) el.click();
-	else navigate("/");
-}
-
-export const TierBar = ({ state, plain = false }: { state: TierState; plain?: boolean }) => {
+export const TierBar = ({
+  state,
+  plain = false,
+  onConnect,
+}: {
+  state: TierState;
+  plain?: boolean;
+  /** Opens the wallet connect modal; without it the prompt is just a label. */
+  onConnect?: () => void;
+}) => {
   const { tier, ratio } = state.progress;
   const known = state.connected && !state.loading && state.deposited !== null;
   const locked = !state.connected;
@@ -91,11 +91,16 @@ export const TierBar = ({ state, plain = false }: { state: TierState; plain?: bo
       aria-label={t("Your tier")}
       data-tier
     >
-      {locked && (
-				<button type="button" className={css.overlay} onClick={openWalletPicker}>
-					<span className={css.cta}>{t("Connect wallet")}</span>
-				</button>
-			)}
+      {locked &&
+        (onConnect ? (
+          <button type="button" className={css.overlay} onClick={onConnect}>
+            <span className={css.cta}>{t("Connect your wallet")}</span>
+          </button>
+        ) : (
+          <div className={`${css.overlay} ${css.static}`}>
+            <span className={css.cta}>{t("Connect your wallet")}</span>
+          </div>
+        ))}
       <div className={css.body} aria-hidden={locked || undefined}>
         <header className={css.head}>
           <span className={css.name}>

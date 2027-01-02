@@ -35,7 +35,7 @@
 
 .band {
 	display: grid;
-	grid-template-columns: 1fr auto;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
 	gap: var(--s3) var(--s5);
 	flex: 1 1 0;
@@ -158,14 +158,61 @@
 }
 
 @media (max-width: 780px) {
+	.wf {
+		gap: var(--s4);
+	}
+
 	.stack {
 		min-height: 0;
 	}
 
 	.band {
 		flex: 0 0 auto;
-		gap: var(--s2) var(--s4);
-		padding: var(--s4);
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"name rate"
+			"name caption"
+			"earn earn"
+			"pool pool";
+		align-items: start;
+		gap: 3px var(--s3);
+		padding: var(--s3);
+	}
+
+	.band > span:first-child {
+		grid-area: name;
+		min-width: 0;
+	}
+
+	.figures {
+		display: contents;
+	}
+
+	.rate {
+		grid-area: rate;
+		justify-self: end;
+	}
+
+	.caption {
+		grid-area: caption;
+		justify-self: end;
+		font-size: 10px;
+	}
+
+	.earn {
+		grid-area: earn;
+		justify-self: start;
+		margin-top: 3px;
+	}
+
+	.pool {
+		grid-area: pool;
+		justify-self: start;
+	}
+
+	.order {
+		margin-top: 2px;
+		font-size: 12px;
 	}
 
 	.rate {
@@ -178,5 +225,11 @@
 
 	.band .name {
 		font-size: 14px;
+	}
+
+	.subtitle,
+	.captionExtra,
+	.capExtra {
+		display: none;
 	}
 }

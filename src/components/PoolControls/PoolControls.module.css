@@ -62,13 +62,14 @@
 }
 
 .block {
+	--badge-ring: var(--switch-bg);
 	flex: 0 0 auto;
 	min-width: 116px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
-	padding: 6px 14px;
+	gap: 8px;
+	padding: 5px 14px 5px 6px;
 
 	text-overflow: ellipsis;
 	font: inherit;

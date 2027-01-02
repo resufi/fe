@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DepositedTotal } from "./components/Account/DepositedTotal.tsx";
 
 import { BALANCED, TRANCHES } from "./lib/config.ts";
-import { fmtAmount, fmtBps, fmtDuration, shortAddress } from "./lib/format.ts";
+import { fmtAmount, fmtBps, fmtDuration, parseAmount, shortAddress } from "./lib/format.ts";
 import { explorerAddressUrl } from "./lib/explorer.ts";
 import { useProtocol } from "./hooks/useProtocol.ts";
 import { hasApiKey } from "./lib/chain.ts";
-import { Waterfall } from "./components/Waterfall/Waterfall.tsx";
+import { Waterfall, rateView } from "./components/Waterfall/Waterfall.tsx";
 import { DepositPanel } from "./components/DepositPanel/DepositPanel.tsx";
 import { PositionsPanel } from "./components/PositionsPanel/PositionsPanel.tsx";
 import { Logo } from "./components/Logo/Logo.tsx";
@@ -48,6 +48,12 @@ import { useTrackPageTime } from "./hooks/useTrackPageTime.ts";
 import { useAnalyticsUser } from "./hooks/useAnalyticsUser.ts";
 import { t } from "./i18n/index.ts";
 import { LangSwitch } from "./components/LangSwitch/LangSwitch.tsx";
+import { AssetPicker } from "./components/AssetPicker/AssetPicker.tsx";
+import { AssetIcon } from "./components/AssetPicker/AssetIcon.tsx";
+import { useMobile } from "./hooks/useMobile.ts";
+import { DepositHero, type PickerInfo } from "./components/DepositHero/DepositHero.tsx";
+import { sameStatus, type HeroBind, type PanelStatus } from "./components/DepositHero/types.ts";
+import { WithdrawAction } from "./components/WithdrawAction/WithdrawAction.tsx";
 
 function connectPrompt(chain: ChainId, network: string): string {
 	if (chain in EVM_CHAINS)
@@ -83,6 +89,9 @@ export default function App() {
 	);
 	const solana = useSolanaWallet();
 	const held = useHeightHold();
+	const mobile = useMobile();
+	const [pickerOpen, setPickerOpen] = useState(false);
+	const [moreOpen, setMoreOpen] = useState(false);
 
 	const evm = useEvmWallet(EVM_CHAINS[pool.chain] ?? evmChain("hyperevm"));
 	const { data, error, loading, refresh, network } = useProtocol(
@@ -187,6 +196,52 @@ export default function App() {
 	useAnalyticsUser({ solana, evm, evmNetwork: evm.chainName });
 	useTrackerOnMount(APP_OPENED);
 	useTrackPageTime("App page");
+
+	// Mobile hero card: one amount field and button for deposit and withdraw.
+	const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
+	const [rawDeposit, setRawDeposit] = useState("");
+	const [rawWithdraw, setRawWithdraw] = useState("");
+	const [status, setStatusState] = useState<PanelStatus | null>(null);
+	const [wStatus, setWStatusState] = useState<PanelStatus | null>(null);
+	const depositSubmit = useRef<(() => void) | null>(null);
+	const withdrawRef = useRef<{ submit: () => void }>(null);
+	const onStatus = useCallback(
+		(next: PanelStatus) => setStatusState((cur) => sameStatus(cur, next)),
+		[],
+	);
+	const onWStatus = useCallback(
+		(next: PanelStatus) => setWStatusState((cur) => sameStatus(cur, next)),
+		[],
+	);
+	function changeTab(next: "deposit" | "withdraw") {
+		if (next === tab) return;
+		setTab(next);
+		setStatusState(null);
+		setWStatusState(null);
+	}
+	useEffect(() => {
+		setStatusState(null);
+		setWStatusState(null);
+		setRawDeposit("");
+		setRawWithdraw("");
+	}, [pool.id, selected]);
+
+	// Withdraw tab: prefill with the whole position in the chosen tier.
+	const wDec = BigInt(valueDecimals(pool));
+	const wSymbol = chain in EVM_CHAINS && pool.kind === "coupon" ? pool.unit : pool.asset;
+	const wPos = live?.wallet?.positions.find((p) => p.trancheId === selected) ?? null;
+	const wValue = wPos?.valueNow ?? 0n;
+	const wPending = wPos?.pendingShares ?? 0n;
+	const wMatured = wPending > 0n && Math.floor(Date.now() / 1000) >= (wPos?.unlockAt ?? 0);
+	const fillKey = useRef<string | null>(null);
+	useEffect(() => {
+		if (tab !== "withdraw" || wValue === 0n) return;
+		const key = `${pool.id}:${selected}`;
+		if (fillKey.current === key) return;
+		fillKey.current = key;
+		setRawWithdraw(fmtAmount(wValue, 2, wDec).replace(/[\s,]/g, ""));
+	}, [tab, pool.id, selected, wValue, wDec]);
+
 	const controls = (
 		<PoolControls
 			chains={[...new Set(poolsOfCategory(category).map((p) => p.chain))]}
@@ -197,6 +252,388 @@ export default function App() {
 			onPoolChange={switchPool}
 		/>
 	);
+
+	const selectTranche = (id: number) => {
+		setSelected(id);
+		trackMetrics({
+			eventMessage: "Tranche selected",
+			chain: pool.chain,
+			pool_id: pool.id,
+			pool_name: pool.label,
+			eventProperties: { tranche: TRANCHES[id].name },
+		});
+	};
+
+	const chart = (top?: ReactNode) =>
+		live ? (
+			<Waterfall
+				tranches={live.tranches}
+				headroom={live.headroom}
+				mandate={pool.mandate}
+				rate={live.rate}
+				baseApy={live.baseApy}
+				asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+				decimals={valueDecimals(pool)}
+				kind={pool.kind}
+				priceFeed={pool.priceFeed}
+				underlying={pool.asset}
+				stock={pool.category === "stocks"}
+				controls={top}
+				selected={selected}
+				onSelect={selectTranche}
+			/>
+		) : (
+			<HeroSkeleton
+				controls={top}
+				kind={pool.kind}
+				empty={emptyByPool.current.get(pool.id) ?? pool.kind === "coupon"}
+				asset={pool.kind === "coupon" ? pool.unit : pool.asset}
+				priceFeed={pool.priceFeed}
+			/>
+		);
+
+	const side = (
+		<>
+			{chain in EVM_CHAINS ? (
+				<EvmActions
+					chain={chain}
+					data={live}
+					selected={selected}
+					pool={pool}
+					evm={evm}
+					onDone={() => void refresh()}
+				/>
+			) : chain === "solana" ? (
+				!solana.address ? (
+					<p className={css.state}>{connectPrompt(chain, network)}</p>
+				) : live ? (
+					<SolanaPanel
+						data={live}
+						trancheId={selected}
+						asset={pool.asset}
+						decimals={pool.decimals}
+						shareDecimals={shareDecimalsOf(pool)}
+						contracts={pool.solana}
+						wallet={solana}
+						onDone={() => void refresh()}
+					/>
+				) : (
+					<FormSkeleton />
+				)
+			) : !wallet ? (
+				<p className={css.state}>{connectPrompt(chain, network)}</p>
+			) : live ? (
+				<>
+					<DepositPanel
+						data={live}
+						trancheId={selected}
+						pool={pool}
+						onDone={() => void refresh()}
+					/>
+					<PositionsPanel
+						data={live}
+						withdrawDelay={live.vault.withdrawDelay}
+						asset={pool.asset}
+						unit={pool.unit}
+						decimals={pool.decimals}
+						shareDecimals={shareDecimalsOf(pool)}
+						onDone={() => void refresh()}
+					/>
+				</>
+			) : (
+				<FormSkeleton />
+			)}
+		</>
+	);
+
+	const liveNote = live && (error || (chain === "ton" && !hasApiKey)) && (
+		<p className={`${css.state} small`}>
+			{error
+				? t("Couldn't read live data: {error}", { error })
+				: t("Public node is rate-limited, so reads are slow. A toncenter API key removes the limit.")}{" "}
+			<button className={css.linkish} onClick={() => void refresh()}>
+				{t("Refresh")}
+			</button>
+		</p>
+	);
+
+	if (mobile) {
+		const view = live
+			? rateView(
+					selected,
+					pool.mandate,
+					pool.kind,
+					live.tranches,
+					live.tranches.reduce((sum, x) => sum + x.totalAssets, 0n),
+					live.baseApy,
+				)
+			: null;
+		const rateHead = view ? t(view.caption).split(" · ")[0] : "";
+		const rate = view ? (/\d/.test(view.label) ? `${view.label} ${rateHead}` : rateHead) : "";
+		const gate = !CHAINS[chain].deployed ? (
+			<ChainNotReady chain={chain} />
+		) : !pool.deployed ? (
+			<NotDeployed pool={pool} />
+		) : !live && error ? (
+			<p className={css.state}>
+				{error}{" "}
+				<button className={css.linkish} onClick={() => void refresh()}>
+					{t("Retry")}
+				</button>
+			</p>
+		) : null;
+
+		const isEvm = chain in EVM_CHAINS;
+		const isSolana = chain === "solana";
+		const connected = isEvm ? !!evm.address : isSolana ? !!solana.address : !!wallet;
+		const heroLive = !gate && connected && live ? live : null;
+
+		const curStatus = tab === "deposit" ? status : wStatus;
+		const heroRaw = tab === "deposit" ? rawDeposit : rawWithdraw;
+		const bind: HeroBind = {
+			raw: rawDeposit,
+			onRawChange: setRawDeposit,
+			onStatus,
+			submit: depositSubmit,
+		};
+		const wTyped = tab === "withdraw" && rawWithdraw ? parseAmount(rawWithdraw, wDec) : null;
+		const picker: PickerInfo = {
+			asset: pool.asset,
+			chain: pool.chain,
+			chainName: CHAINS[chain].name,
+			tierId: selected,
+			tierName: t(TRANCHES[selected].name),
+			rate,
+			onPick: () => setPickerOpen(true),
+		};
+
+		const heroForm = !heroLive
+			? null
+			: tab === "withdraw" ? (
+					<WithdrawAction
+						ref={withdrawRef}
+						data={heroLive}
+						trancheId={selected}
+						pool={pool}
+						evm={evm}
+						solana={solana}
+						onDone={() => void refresh()}
+						raw={rawWithdraw}
+						onRawChange={setRawWithdraw}
+						onStatus={onWStatus}
+					/>
+				) : isEvm ? (
+					<EvmPanel
+						data={heroLive}
+						trancheId={selected}
+						pool={pool}
+						wallet={evm}
+						onDone={() => void refresh()}
+						hero={bind}
+					/>
+				) : isSolana ? (
+					<SolanaPanel
+						data={heroLive}
+						trancheId={selected}
+						asset={pool.asset}
+						decimals={pool.decimals}
+						shareDecimals={shareDecimalsOf(pool)}
+						contracts={pool.solana}
+						wallet={solana}
+						onDone={() => void refresh()}
+						hero={bind}
+					/>
+				) : (
+					<DepositPanel
+						data={heroLive}
+						trancheId={selected}
+						pool={pool}
+						onDone={() => void refresh()}
+						hero={bind}
+					/>
+				);
+
+		const heroMore = heroLive && (
+			<>
+				{chart()}
+				{isEvm ? (
+					<EvmPositions data={heroLive} pool={pool} wallet={evm} onDone={() => void refresh()} />
+				) : isSolana ? null : (
+					<PositionsPanel
+						data={heroLive}
+						withdrawDelay={heroLive.vault.withdrawDelay}
+						asset={pool.asset}
+						unit={pool.unit}
+						decimals={pool.decimals}
+						shareDecimals={shareDecimalsOf(pool)}
+						onDone={() => void refresh()}
+					/>
+				)}
+				{liveNote}
+				<Details vault={heroLive.vault} pool={pool} loading={loading} />
+			</>
+		);
+
+		return (
+			<div className={css.page}>
+				<header className={`${css.topbar} ${css.mobileTop}`}>
+					<span className={css.brand}>
+						<Logo />
+						{network === "testnet" && <span className={css.chip}>testnet</span>}
+					</span>
+					<span className={css.actions}>
+						<TourButton />
+						<LangSwitch />
+						<ThemeToggle />
+						<NetworkControls chain={chain} solana={solana} evm={evm} />
+					</span>
+				</header>
+
+				<div className={`${css.tier} ${css.mobileTier}`}>
+					<DepositedTotal
+						ton={wallet || null}
+						solana={solana.address ?? null}
+						evm={evm.address ?? null}
+						onTotal={setDeposited}
+					/>
+					<TierBar state={tier} />
+				</div>
+
+				{heroLive ? (
+					<div className={css.mobileFlow}>
+						<DepositHero
+							tab={tab}
+							onTab={changeTab}
+							amountLabel={tab === "deposit" ? t("You deposit") : t("You withdraw")}
+							symbol={curStatus?.symbol ?? (tab === "deposit" ? pool.asset : wSymbol)}
+							raw={heroRaw}
+							onRawChange={tab === "deposit" ? setRawDeposit : setRawWithdraw}
+							status={curStatus}
+							showForm
+							balanceLabel={tab === "deposit" ? t("Wallet balance:") : t("Position value:")}
+							balanceText={
+								tab === "deposit"
+									? curStatus
+										? `${fmtAmount(curStatus.balance ?? 0n, 2, curStatus.decimals)} ${curStatus.symbol}`
+										: "…"
+									: wPos
+										? `${fmtAmount(wValue, 2, wDec)} ${wSymbol}`
+										: t("Nothing to withdraw in this tier")
+							}
+							topUpOpen={false}
+							picker={picker}
+							onSubmit={() =>
+								tab === "deposit" ? depositSubmit.current?.() : withdrawRef.current?.submit()
+							}
+							summary={
+								tab === "deposit"
+									? [
+											{ label: t("You earn"), value: rate || "…" },
+											{ label: t("Paid in"), value: pool.asset },
+											{ label: t("Withdraw after"), value: fmtDuration(heroLive.vault.withdrawDelay) },
+										]
+									: [
+											{
+												label: t("You'll receive"),
+												value: `${fmtAmount(wTyped ?? wValue, 2, wDec)} ${wSymbol}`,
+											},
+											{
+												label: t("Ready in"),
+												value: wMatured ? t("Ready to claim") : fmtDuration(heroLive.vault.withdrawDelay),
+											},
+										]
+							}
+							note={
+								tab === "withdraw" && !wMatured
+									? t(
+											"Withdrawals are queued: funds become claimable {time} after you request them. You can track progress on the Profile tab.",
+											{ time: fmtDuration(heroLive.vault.withdrawDelay) },
+										)
+									: null
+							}
+							moreOpen={moreOpen}
+							onMore={() => setMoreOpen((v) => !v)}
+							more={heroMore}
+						>
+							{heroForm}
+						</DepositHero>
+					</div>
+				) : (
+				<div className={css.mobileFlow}>
+					<button
+						type="button"
+						className={css.pick}
+						data-tour="picker"
+						aria-label={t("Change asset or tier")}
+						onClick={() => setPickerOpen(true)}
+					>
+						<AssetIcon asset={pool.asset} chain={pool.chain} size={40} />
+						<span className={css.pickText}>
+							<span className={css.pickTitle}>
+								{pool.asset} · {CHAINS[chain].name}
+							</span>
+							<span className={css.pickSub}>
+								{t("{tier} tier", { tier: t(TRANCHES[selected].name) })}
+								{rate ? ` · ${rate}` : ""}
+							</span>
+						</span>
+						<span className={css.pickChange}>{t("Change")} ⌄</span>
+					</button>
+
+					<div className={css.mobileCard}>{gate ?? side}</div>
+
+					{!gate && (
+						<>
+							<button
+								type="button"
+								className={css.more}
+								aria-expanded={moreOpen}
+								onClick={() => setMoreOpen((v) => !v)}
+							>
+								{moreOpen ? t("Less details") : t("More details")} {moreOpen ? "⌃" : "⌄"}
+							</button>
+							{moreOpen && (
+								<div className={css.moreBody}>
+									{chart()}
+									{liveNote}
+									{live ? (
+										<Details vault={live.vault} pool={pool} loading={loading} />
+									) : (
+										<DetailsSkeleton />
+									)}
+								</div>
+							)}
+						</>
+					)}
+				</div>
+				)}
+
+				<Footer />
+
+				{pickerOpen && (
+					<AssetPicker
+						pool={pool}
+						tierId={selected}
+						live={live}
+						onClose={() => setPickerOpen(false)}
+						onConfirm={(p, id) => {
+							setPickerOpen(false);
+							if (id !== selected) selectTranche(id);
+							if (p.id !== pool.id) {
+								switchPool(p);
+								setCategoryState(p.category);
+								saveCategory(p.category);
+							}
+						}}
+						onCompare={() => {
+							setPickerOpen(false);
+							setMoreOpen(true);
+						}}
+					/>
+				)}
+			</div>
+		);
+	}
 
 	return (
 		<div className={css.page}>
@@ -266,105 +703,14 @@ export default function App() {
 					) : (
 						<>
 							<div className={css.hero}>
-								{live ? (
-									<Waterfall
-										tranches={live.tranches}
-										headroom={live.headroom}
-										mandate={pool.mandate}
-										rate={live.rate}
-										baseApy={live.baseApy}
-										asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-										decimals={valueDecimals(pool)}
-										kind={pool.kind}
-										priceFeed={pool.priceFeed}
-										underlying={pool.asset}
-										stock={pool.category === "stocks"}
-										controls={controls}
-										selected={selected}
-										onSelect={(id) => {
-											setSelected(id);
-											trackMetrics({
-												eventMessage: "Tranche selected",
-												chain: pool.chain,
-												pool_id: pool.id,
-												pool_name: pool.label,
-												eventProperties: { tranche: TRANCHES[id].name },
-											});
-										}}
-									/>
-								) : (
-									<HeroSkeleton
-										controls={controls}
-										kind={pool.kind}
-										empty={emptyByPool.current.get(pool.id) ?? pool.kind === "coupon"}
-										asset={pool.kind === "coupon" ? pool.unit : pool.asset}
-										priceFeed={pool.priceFeed}
-									/>
-								)}
+								{chart(controls)}
 
 								<div className={css.side}>
-									{chain in EVM_CHAINS ? (
-										<EvmActions
-											chain={chain}
-											data={live}
-											selected={selected}
-											pool={pool}
-											evm={evm}
-											onDone={() => void refresh()}
-										/>
-									) : chain === "solana" ? (
-										!solana.address ? (
-											<p className={css.state}>{connectPrompt(chain, network)}</p>
-										) : live ? (
-											<SolanaPanel
-												data={live}
-												trancheId={selected}
-												asset={pool.asset}
-												decimals={pool.decimals}
-												shareDecimals={shareDecimalsOf(pool)}
-												contracts={pool.solana}
-												wallet={solana}
-												onDone={() => void refresh()}
-											/>
-										) : (
-											<FormSkeleton />
-										)
-									) : !wallet ? (
-										<p className={css.state}>{connectPrompt(chain, network)}</p>
-									) : live ? (
-										<>
-											<DepositPanel
-												data={live}
-												trancheId={selected}
-												pool={pool}
-												onDone={() => void refresh()}
-											/>
-											<PositionsPanel
-												data={live}
-												withdrawDelay={live.vault.withdrawDelay}
-												asset={pool.asset}
-												unit={pool.unit}
-												decimals={pool.decimals}
-												shareDecimals={shareDecimalsOf(pool)}
-												onDone={() => void refresh()}
-											/>
-										</>
-									) : (
-										<FormSkeleton />
-									)}
+									{side}
 								</div>
 							</div>
 
-							{live && (error || (chain === "ton" && !hasApiKey)) && (
-								<p className={`${css.state} small`}>
-									{error
-										? t("Couldn't read live data: {error}", { error })
-										: t("Public node is rate-limited, so reads are slow. A toncenter API key removes the limit.")}{" "}
-									<button className={css.linkish} onClick={() => void refresh()}>
-										{t("Refresh")}
-									</button>
-								</p>
-							)}
+							{liveNote}
 
 							{live ? (
 								<Details vault={live.vault} pool={pool} loading={loading} />
